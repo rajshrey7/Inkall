@@ -1,0 +1,38 @@
+# Inkall roadmap
+
+## Phase 1
+
+- [ ] 1.1 `feat/project-scaffold`
+- [ ] 1.2 `feat/core-types`
+- [ ] 1.3 `feat/db-schema`
+- [ ] 1.4 `feat/repositories`
+- [ ] 1.5 `feat/srs-core`
+- [ ] 1.6 `feat/capture-flow`
+- [ ] 1.7 `feat/ocr-mlkit`
+- [ ] 1.8 `feat/ocr-edit-screen`
+- [ ] 1.9 `feat/rule-card-generator`
+- [ ] 1.10 `feat/card-preview-save`
+- [ ] 1.11 `feat/decks-screen`
+- [ ] 1.12 `feat/review-screen`
+- [ ] 1.13 `feat/home-today`
+- [ ] 1.14 `docs/mvp-readme`
+
+## Phase 2
+
+- [ ] 2.1 `feat/db-phase2-migration`
+- [ ] 2.2 `feat/model-registry`
+- [ ] 2.3 `feat/download-manager`
+- [ ] 2.4 `feat/model-setup-ui`
+- [ ] 2.5 `feat/llm-runtime`
+- [ ] 2.6 `feat/llm-card-generator`
+- [ ] 2.7 `feat/quiz-generator`
+- [ ] 2.8 `feat/quiz-screen`
+- [ ] 2.9 `feat/exam-date-ui`
+- [ ] 2.10 `feat/exam-weighted-srs`
+- [ ] 2.11 `feat/plan-screen`
+- [ ] 2.12 `feat/local-notifications`
+- [ ] 2.13 `feat/ui-polish`
+- [ ] 2.14 `feat/backup-export`
+- [ ] 2.15 `docs/v0.2-release`
+
+Task 1.1 requires a successful device launch showing Today, plus passing typecheck, lint and tests.
