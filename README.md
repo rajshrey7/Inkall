@@ -24,3 +24,7 @@ npm test
 ```
 
 For the device acceptance check, launch the development client, confirm that **Inkall**, **Today**, and **Your review plan** appear, and confirm there is no error overlay. See AGENTS.md for the branch and commit workflow.
+
+## Note preview
+
+On Today, enter one term and definition per line, for example `Stack: Last in, first out`, then select **Preview flashcards**. This offline preview stays in memory. Editing the notes clears the previous preview.

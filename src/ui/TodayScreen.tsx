@@ -1,3 +1,4 @@
+import { NotePreview } from '../features/generation/NotePreview';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +18,7 @@ export default function TodayScreen() {
             Your flashcards will appear here when they’re ready to review.
           </Text>
         </View>
+        <NotePreview />
       </ScrollView>
     </SafeAreaView>
   );
