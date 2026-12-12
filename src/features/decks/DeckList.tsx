@@ -1,108 +1,97 @@
 import { useState } from 'react';
-import {
-  Button,
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, View } from 'react-native';
+import { ChevronRight, Layers, Plus } from 'lucide-react-native';
 import type { DeckSummary } from '../../db/repositories';
-import { useDeckCards } from './useDecks';
+import { Action, Field, Notice, c, s } from '../../ui/kit';
+import { DeckDetail } from './DeckDetail';
+import { deckService } from './index';
+import { useMutation } from './useDecks';
 
-type DetailProps = { deck: DeckSummary; close: () => void };
-
-function cardCount(count: number) {
-  return `${count} ${count === 1 ? 'card' : 'cards'}`;
-}
-
-function DeckDetail({ deck, close }: DetailProps) {
-  const { items: cards, error, refresh } = useDeckCards(deck.id);
+const shades = [c.mint, '#FBEAC7', '#E7E3FA', '#F9DFD2', '#DCECF5'];
+function DeckRow({ deck, open }: { deck: DeckSummary; open: () => void }) {
+  const shade = shades[deck.id.charCodeAt(0) % shades.length];
   return (
-    <Modal visible onRequestClose={close} animationType="slide">
-      <SafeAreaView style={styles.page}>
-        <View style={styles.row}>
-          <Text accessibilityRole="header" style={styles.heading}>
-            {deck.name}
-          </Text>
-          <Button title="Close" onPress={close} color="#31584D" />
-        </View>
-        {error ? (
-          <View>
-            <Text accessibilityRole="alert">{error}</Text>
-            <Button title="Try again" onPress={refresh} color="#31584D" />
-          </View>
-        ) : (
-          <FlatList
-            data={cards ?? []}
-            keyExtractor={(card) => card.id}
-            ListEmptyComponent={
-              <Text>{cards ? 'This deck is empty.' : 'Loading cards…'}</Text>
-            }
-            renderItem={({ item }) => (
-              <View style={styles.card}>
-                <Text style={styles.question}>{item.front}</Text>
-                <Text style={styles.answer}>{item.back}</Text>
-              </View>
-            )}
-          />
-        )}
-      </SafeAreaView>
-    </Modal>
+    <Pressable
+      accessibilityRole="button"
+      onPress={open}
+      style={({ pressed }) => [
+        s.panel,
+        s.row,
+        { padding: 14, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <View style={{ padding: 13, backgroundColor: shade, borderRadius: 16 }}>
+        <Layers color={c.ink} size={23} />
+      </View>
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text style={s.title} numberOfLines={2}>
+          {deck.name}
+        </Text>
+        <Text style={s.hint}>
+          {deck.cardCount} {deck.cardCount === 1 ? 'card' : 'cards'}
+        </Text>
+      </View>
+      <ChevronRight color={c.muted} size={20} />
+    </Pressable>
   );
 }
 
-export function DeckList({ decks }: { decks: DeckSummary[] }) {
-  const [selected, setSelected] = useState<DeckSummary | null>(null);
-  if (!decks.length) {
-    return (
-      <Text style={styles.answer}>
-        Save your first deck from the preview below.
-      </Text>
-    );
+export function NewDeck({ refresh }: { refresh: () => void }) {
+  const [show, toggle] = useState(false);
+  const [name, setName] = useState('');
+  const { busy, error, perform, clear } = useMutation(refresh);
+  function close() {
+    clear();
+    toggle(false);
+    setName('');
   }
+  if (!show)
+    return <Action icon={Plus} title="New deck" onPress={() => toggle(true)} />;
   return (
-    <View>
-      {decks.map((deck) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Open ${deck.name}, ${cardCount(deck.cardCount)}`}
-          key={deck.id}
-          style={styles.row}
-          onPress={() => setSelected(deck)}
-        >
-          <Text style={styles.name}>{deck.name}</Text>
-          <Text style={styles.answer}>{cardCount(deck.cardCount)} ›</Text>
-        </Pressable>
-      ))}
-      {selected && (
-        <DeckDetail deck={selected} close={() => setSelected(null)} />
-      )}
+    <View style={s.panel}>
+      <Text style={s.title}>New deck</Text>
+      <Field
+        autoFocus
+        accessibilityLabel="New deck name"
+        placeholder="Deck name"
+        value={name}
+        onChangeText={setName}
+      />
+      <Notice message={error} />
+      <View style={s.spread}>
+        <Action title="Cancel" tone="plain" disabled={busy} onPress={close} />
+        <Action
+          title="Create deck"
+          disabled={busy || !name.trim()}
+          onPress={() => perform(() => deckService.create(name), close)}
+        />
+      </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, paddingHorizontal: 24, backgroundColor: '#FAF8F1' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingVertical: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#B7C5BD',
-  },
-  name: { flex: 1, fontSize: 17, fontWeight: '600', color: '#31584D' },
-  heading: { flex: 1, fontFamily: 'serif', fontSize: 28, color: '#182D27' },
-  card: {
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    gap: 8,
-    borderRadius: 8,
-    marginTop: 12,
-  },
-  question: { fontSize: 17, fontWeight: '600', color: '#182D27' },
-  answer: { fontSize: 16, lineHeight: 23, color: '#485B53' },
-});
+export function DeckList({
+  decks,
+  refresh,
+}: {
+  decks: DeckSummary[];
+  refresh: () => void;
+}) {
+  const [id, select] = useState('');
+  const selected = decks.find((deck) => deck.id === id);
+  return (
+    <View style={s.col}>
+      {decks.map((deck) => (
+        <DeckRow deck={deck} key={deck.id} open={() => select(deck.id)} />
+      ))}
+      {selected && (
+        <DeckDetail
+          key={id}
+          deck={selected}
+          close={() => select('')}
+          refresh={refresh}
+        />
+      )}
+    </View>
+  );
+}

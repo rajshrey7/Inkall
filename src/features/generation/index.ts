@@ -1,4 +1,5 @@
 export interface DraftCard {
+  source?: 'rule' | 'llm';
   front: string;
   back: string;
 }

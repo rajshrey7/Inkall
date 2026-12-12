@@ -77,3 +77,8 @@ export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+
+export const studyDays = sqliteTable('study_days', {
+  day: text('day').primaryKey(),
+  total: integer('total').notNull(),
+});

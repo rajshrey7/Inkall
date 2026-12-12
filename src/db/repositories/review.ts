@@ -1,3 +1,4 @@
+import { recordStudy } from './progress';
 import { and, eq, gt, lte, sql } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { scheduleReview, type Grade } from '../../features/srs';
@@ -51,6 +52,8 @@ function currentState(
     .where(
       and(
         eq(cards.id, item.id),
+        eq(cards.front, item.front),
+        eq(cards.back, item.back),
         eq(cards.suspended, 0),
         eq(cardStates.reps, item.reps),
         lte(cardStates.due, now),
@@ -87,6 +90,7 @@ export function createReviewRepository(
                 nextState: JSON.stringify(next),
               })
               .run();
+            recordStudy(tx, now);
             return next;
           },
           { behavior: 'immediate' },

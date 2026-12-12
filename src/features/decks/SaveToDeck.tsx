@@ -1,17 +1,12 @@
 import { useState } from 'react';
-import {
-  Button,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DeckSummary } from '../../db/repositories';
 import type { DraftCard } from '../generation';
 import { useSaveCards } from './useDecks';
 
+import { Action, Field, f } from '../../ui/kit';
 interface Props {
+  valid: boolean;
   decks: DeckSummary[];
   cards: DraftCard[];
   onSaved: (message: string) => void;
@@ -65,7 +60,7 @@ function useDestination(decks: DeckSummary[], clearError: () => void) {
   return { deck, name, target, select, draftName, changeName };
 }
 
-export function SaveToDeck({ cards, decks, onSaved }: Props) {
+export function SaveToDeck({ cards, decks, onSaved, valid }: Props) {
   const { saving, save, error, clearError } = useSaveCards(onSaved);
   const choice = useDestination(decks, clearError);
   return (
@@ -80,7 +75,7 @@ export function SaveToDeck({ cards, decks, onSaved }: Props) {
         select={choice.select}
       />
       {!choice.deck && (
-        <TextInput
+        <Field
           accessibilityLabel="Deck name"
           style={styles.name}
           value={choice.draftName}
@@ -95,10 +90,10 @@ export function SaveToDeck({ cards, decks, onSaved }: Props) {
           {error}
         </Text>
       ) : null}
-      <Button
+      <Action
         title={saving ? 'Saving…' : 'Save to deck'}
-        color="#31584D"
-        disabled={!choice.name || saving}
+
+        disabled={!choice.name || saving || !valid}
         onPress={() => save(choice.target, choice.name, cards)}
       />
     </View>
@@ -107,7 +102,7 @@ export function SaveToDeck({ cards, decks, onSaved }: Props) {
 
 const styles = StyleSheet.create({
   form: { gap: 12, marginTop: 8 },
-  label: { color: '#182D27', fontSize: 17, fontWeight: '600' },
+  label: { color: '#182D27', fontSize: 17, fontFamily: f.bold },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: {
     maxWidth: '100%',
@@ -119,7 +114,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   selected: { backgroundColor: '#31584D' },
-  light: { fontWeight: '600', color: '#FFFFFF' },
+  light: { fontFamily: f.bold, color: '#FFFFFF' },
   dark: { color: '#31584D' },
   name: {
     fontSize: 16,

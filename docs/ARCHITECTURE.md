@@ -4,7 +4,7 @@ Inkall turns handwritten notes into editable text and locally generated flashcar
 
 ## Phase 1
 
-Use an Expo development build with React Native, strict TypeScript and Expo Router. Keep screens in app/, shared components in src/ui/, and implementation in src/features/. Screens call hooks, hooks call services, and services use SQLite repositories. Store note images on disk and their paths in SQLite.
+Use an Expo development build with React Native, strict TypeScript and Expo Router. Keep screens in app/, shared components in src/ui/, and implementation in src/features/. Screens call hooks, hooks call services, and services use SQLite repositories. Keep imported images and PDFs in temporary app cache. Persist the selected cards without retaining the source documents.
 
 The MVP exit test runs in airplane mode. Capture a page, correct its OCR, generate and save cards, review them, then restart the app and verify the state persists.
 
