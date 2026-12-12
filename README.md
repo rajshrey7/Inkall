@@ -2,7 +2,18 @@
 
 Inkall turns typed notes into flashcards and saves decks on your device. The roadmap in docs/TASKS.md covers handwritten notes and spaced repetition.
 
-## Run on Windows or macOS
+## Build an Android APK in the cloud
+
+From the project folder with dependencies installed, sign in to your Expo account and start a preview build.
+
+```sh
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+```
+
+On the first build, link Inkall to your Expo account and let EAS generate an Android signing key. Open the finished build link on your Android phone and install the APK. The preview includes the JavaScript bundle so you can test saved decks in airplane mode.
+
+## Run locally on Windows or macOS
 
 Install Node.js 24 LTS, Git, and the Android Studio SDK and JDK required by Expo SDK 58. Start an Android emulator or connect an Android phone with USB debugging enabled. Android 8.0 (API 26) is the minimum target.
 
