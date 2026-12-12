@@ -1,6 +1,6 @@
 # Inkall
 
-Inkall turns typed notes into flashcards and saves decks on your device. The roadmap in docs/TASKS.md covers handwritten notes and spaced repetition.
+Inkall turns typed notes into flashcards and saves decks on your device. The roadmap in docs/TASKS.md covers handwritten notes and exam planning.
 
 ## Build an Android APK in the cloud
 
@@ -47,3 +47,7 @@ Run `npm run android` once when updating from the preview-only version to includ
 5. Preview another note and select **DSA** to add it, or choose **+ New deck**. Saving an identical card to the same deck skips that card and preserves its review progress.
 
 Only saved flashcards persist. Editing the input clears the preview.
+
+## Review saved cards
+
+Tap **Start review** on Today. Each session includes the cards due when you start, across all decks. Recall the answer, tap **Show answer**, then choose **Again**, **Hard**, **Good**, or **Easy**. Each rating saves immediately. You can end a session early and return to any outstanding cards. When the queue is empty, Today shows your next scheduled review.

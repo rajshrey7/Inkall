@@ -5,6 +5,7 @@ export type AppErrorCode =
   | 'DECK_NAME_TAKEN'
   | 'INVALID_DECK_NAME'
   | 'INVALID_CARDS'
+  | 'REVIEW_STALE'
   | 'DISK_FULL'
   | 'STORAGE_FAILED';
 

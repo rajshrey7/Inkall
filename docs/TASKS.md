@@ -7,14 +7,14 @@
 - [ ] 1.2 `feat/core-types`
 - [ ] 1.3 `feat/db-schema`
 - [ ] 1.4 `feat/repositories`
-- [ ] 1.5 `feat/srs-core`
+- [x] 1.5 `feat/srs-core`
 - [ ] 1.6 `feat/capture-flow`
 - [ ] 1.7 `feat/ocr-mlkit`
 - [ ] 1.8 `feat/ocr-edit-screen`
 - [ ] 1.9 `feat/rule-card-generator`
 - [ ] 1.10 `feat/card-preview-save`
 - [ ] 1.11 `feat/decks-screen`
-- [ ] 1.12 `feat/review-screen`
+- [x] 1.12 `feat/review-screen`
 - [ ] 1.13 `feat/home-today`
 - [ ] 1.14 `docs/mvp-readme`
 
