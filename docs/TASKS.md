@@ -15,7 +15,7 @@
 - [ ] 1.10 `feat/card-preview-save`
 - [x] 1.11 `feat/decks-screen`
 - [x] 1.12 `feat/review-screen`
-- [ ] 1.13 `feat/home-today`
+- [x] 1.13 `feat/home-today`
 - [ ] 1.14 `docs/mvp-readme`
 
 ## Phase 2
@@ -32,7 +32,7 @@
 - [ ] 2.10 `feat/exam-weighted-srs`
 - [ ] 2.11 `feat/plan-screen`
 - [ ] 2.12 `feat/local-notifications`
-- [ ] 2.13 `feat/ui-polish`
+- [x] 2.13 `feat/ui-polish`
 - [ ] 2.14 `feat/backup-export`
 - [ ] 2.15 `docs/v0.2-release`
 

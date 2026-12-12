@@ -1,3 +1,4 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Result } from '../../core';
 import type { DeckTarget } from '../../db/repositories';
@@ -19,12 +20,19 @@ function useLocalList<T>(read: () => Promise<Result<T[]>>) {
   return {
     items: result?.ok ? result.value : null,
     error: result && !result.ok ? storageMessage(result.error.code) : '',
-    refresh: () => setRevision((value) => value + 1),
+    refresh: useCallback(() => setRevision((value) => value + 1), []),
   };
 }
 
 export function useDecks() {
-  return useLocalList(deckService.list);
+  const list = useLocalList(deckService.list);
+  const { refresh } = list;
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
+  return list;
 }
 
 export function useDeckCards(deckId: string) {

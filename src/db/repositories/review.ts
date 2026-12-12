@@ -1,3 +1,4 @@
+import { recordStudy } from './progress';
 import { and, eq, gt, lte, sql } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { scheduleReview, type Grade } from '../../features/srs';
@@ -89,6 +90,7 @@ export function createReviewRepository(
                 nextState: JSON.stringify(next),
               })
               .run();
+            recordStudy(tx, now);
             return next;
           },
           { behavior: 'immediate' },

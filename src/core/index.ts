@@ -1,4 +1,5 @@
 export type AppErrorCode =
+  | 'INVALID_GOAL'
   | 'OCR_EMPTY'
   | 'OCR_FAILED'
   | 'DECK_NOT_FOUND'
