@@ -16,20 +16,27 @@ export interface StoredCard extends DraftCard {
   source: 'rule' | 'llm' | 'manual';
 }
 
+export interface DeckSummary extends Deck {
+  cardCount: number;
+}
+
+export type DeckTarget = { deckId: string } | { deckName: string };
+
+export type GeneratedBatch = DeckTarget & {
+  captureId: string | null;
+  cards: readonly (DraftCard & {
+    type: StoredCard['type'];
+    source: 'rule' | 'llm';
+  })[];
+};
+
 export interface DeckRepository {
   create(name: string): Promise<Result<Deck>>;
-  list(): Promise<Result<Deck[]>>;
+  list(): Promise<Result<DeckSummary[]>>;
 }
 
 export interface CardRepository {
   listByDeck(deckId: string): Promise<Result<StoredCard[]>>;
   /** Save the batch and its initial review states in one transaction. */
-  saveGenerated(input: {
-    deckId: string;
-    captureId: string | null;
-    cards: readonly (DraftCard & {
-      type: StoredCard['type'];
-      source: 'rule' | 'llm';
-    })[];
-  }): Promise<Result<StoredCard[]>>;
+  saveGenerated(input: GeneratedBatch): Promise<Result<StoredCard[]>>;
 }
