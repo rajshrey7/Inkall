@@ -2,7 +2,7 @@ import { ReviewPlan } from '../features/review/ReviewPlan';
 import { NotePreview } from '../features/generation/NotePreview';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { DeckList } from '../features/decks/DeckList';
+import { DeckList, NewDeck } from '../features/decks/DeckList';
 import { useDecks } from '../features/decks/useDecks';
 
 export default function TodayScreen() {
@@ -32,7 +32,8 @@ export default function TodayScreen() {
           ) : decks ? (
             <>
               {decks.length > 0 && <ReviewPlan decks={decks} />}
-              <DeckList decks={decks} />
+              <NewDeck refresh={refresh} />
+              <DeckList decks={decks} refresh={refresh} />
             </>
           ) : (
             <Text style={styles.description}>Loading decks…</Text>

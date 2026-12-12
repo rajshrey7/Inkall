@@ -51,6 +51,8 @@ function currentState(
     .where(
       and(
         eq(cards.id, item.id),
+        eq(cards.front, item.front),
+        eq(cards.back, item.back),
         eq(cards.suspended, 0),
         eq(cardStates.reps, item.reps),
         lte(cardStates.due, now),

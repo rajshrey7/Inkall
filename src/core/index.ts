@@ -4,6 +4,8 @@ export type AppErrorCode =
   | 'DECK_NOT_FOUND'
   | 'DECK_NAME_TAKEN'
   | 'INVALID_DECK_NAME'
+  | 'CARD_TAKEN'
+  | 'CARD_NOT_FOUND'
   | 'INVALID_CARDS'
   | 'REVIEW_STALE'
   | 'DISK_FULL'

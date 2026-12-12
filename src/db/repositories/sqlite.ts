@@ -1,4 +1,4 @@
-import { count, desc, eq, getTableColumns, sql } from 'drizzle-orm';
+import { and, ne, count, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { run, StorageError } from './result';
 import { createInitialState } from '../../features/srs';
@@ -82,11 +82,84 @@ function listDecks(db: Connection) {
     .all();
 }
 
+function rename(db: Connection, id: string, input: string) {
+  const name = input.trim();
+  if (!name) throw new StorageError('INVALID_DECK_NAME');
+  findDeck(db, id);
+  if (
+    db
+      .select()
+      .from(decks)
+      .where(and(eq(decks.name, name), ne(decks.id, id)))
+      .get()
+  )
+    throw new StorageError('DECK_NAME_TAKEN');
+  db.update(decks)
+    .set({ name, updatedAt: Date.now() })
+    .where(eq(decks.id, id))
+    .run();
+}
+
+function editCard(
+  db: Connection,
+  id: string,
+  input: Pick<StoredCard, 'front' | 'back'>,
+) {
+  const front = input.front.trim(),
+    back = input.back.trim();
+  if (!front || !back) throw new StorageError('INVALID_CARDS');
+  const card = db.select().from(cards).where(eq(cards.id, id)).get();
+  if (!card) throw new StorageError('CARD_NOT_FOUND');
+  const duplicate = db
+    .select()
+    .from(cards)
+    .where(
+      and(
+        eq(cards.deckId, card.deckId),
+        eq(cards.type, card.type),
+        eq(cards.front, front),
+        eq(cards.back, back),
+        ne(cards.id, id),
+      ),
+    )
+    .get();
+  if (duplicate) throw new StorageError('CARD_TAKEN');
+  db.update(cards)
+    .set({ front, back, source: 'manual' })
+    .where(eq(cards.id, id))
+    .run();
+  db.update(decks)
+    .set({ updatedAt: Date.now() })
+    .where(eq(decks.id, card.deckId))
+    .run();
+}
+
 export function createRepositories(
   getDatabase: () => ExpoSQLiteDatabase,
   nextId: () => string,
 ): DeckRepository & CardRepository {
   return {
+    rename: (id, name) =>
+      run(() => getDatabase().transaction((tx) => rename(tx, id, name))),
+    editCard: (id, draft) =>
+      run(() => getDatabase().transaction((tx) => editCard(tx, id, draft))),
+    removeDeck: (id) =>
+      run(() => {
+        if (!getDatabase().delete(decks).where(eq(decks.id, id)).run().changes)
+          throw new StorageError('DECK_NOT_FOUND');
+      }),
+    removeCard: (id) =>
+      run(() =>
+        getDatabase().transaction((tx) => {
+          const card = tx.select().from(cards).where(eq(cards.id, id)).get();
+          if (!card) throw new StorageError('CARD_NOT_FOUND');
+          tx.delete(cards).where(eq(cards.id, id)).run();
+          tx.update(decks)
+            .set({ updatedAt: Date.now() })
+            .where(eq(decks.id, card.deckId))
+            .run();
+        }),
+      ),
     create: (name) =>
       run(() => createDeck(getDatabase(), nextId(), name, Date.now())),
     list: () => run(() => listDecks(getDatabase())),

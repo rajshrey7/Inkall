@@ -58,3 +58,25 @@ export function useSaveCards(onSaved: (message: string) => void) {
 
   return { saving, error, save, clearError: () => setError('') };
 }
+
+export function useMutation(refresh: () => void) {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  async function perform<T>(
+    action: () => Promise<Result<T>>,
+    done?: () => void,
+  ) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    const result = await action();
+    lock.current = false;
+    setBusy(false);
+    if (!result.ok) return setError(storageMessage(result.error.code));
+    setError('');
+    refresh();
+    done?.();
+  }
+  return { error, busy, perform, clear: () => setError('') };
+}

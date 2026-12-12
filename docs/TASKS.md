@@ -3,7 +3,7 @@
 ## Phase 1
 
 - [x] `feat/save-to-deck` Save typed-note previews to local decks and test SQLite close, reopen and rollback.
-- [ ] 1.1 `feat/project-scaffold`
+- [x] 1.1 `feat/project-scaffold`
 - [ ] 1.2 `feat/core-types`
 - [ ] 1.3 `feat/db-schema`
 - [ ] 1.4 `feat/repositories`
@@ -13,7 +13,7 @@
 - [ ] 1.8 `feat/ocr-edit-screen`
 - [ ] 1.9 `feat/rule-card-generator`
 - [ ] 1.10 `feat/card-preview-save`
-- [ ] 1.11 `feat/decks-screen`
+- [x] 1.11 `feat/decks-screen`
 - [x] 1.12 `feat/review-screen`
 - [ ] 1.13 `feat/home-today`
 - [ ] 1.14 `docs/mvp-readme`
