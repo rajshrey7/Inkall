@@ -8,7 +8,7 @@ export interface Deck {
   updatedAt: number;
 }
 
-export interface StoredCard extends DraftCard {
+export interface StoredCard extends Omit<DraftCard, 'source'> {
   id: string;
   deckId: string;
   captureId: string | null;
@@ -24,7 +24,7 @@ export type DeckTarget = { deckId: string } | { deckName: string };
 
 export type GeneratedBatch = DeckTarget & {
   captureId: string | null;
-  cards: readonly (DraftCard & {
+  cards: readonly (Omit<DraftCard, 'source'> & {
     type: StoredCard['type'];
     source: StoredCard['source'];
   })[];

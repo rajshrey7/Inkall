@@ -11,8 +11,8 @@
 - [x] 1.6 `feat/capture-flow`
 - [x] 1.7 `feat/ocr-mlkit`
 - [x] 1.8 `feat/ocr-edit-screen`
-- [ ] 1.9 `feat/rule-card-generator`
-- [ ] 1.10 `feat/card-preview-save`
+- [x] 1.9 `feat/rule-card-generator`
+- [x] 1.10 `feat/card-preview-save`
 - [x] 1.11 `feat/decks-screen`
 - [x] 1.12 `feat/review-screen`
 - [x] 1.13 `feat/home-today`

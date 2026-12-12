@@ -25,11 +25,11 @@ export const deckService = {
     return storage.saveGenerated({
       ...target,
       captureId: null,
-      cards: cards.map(({ front, back }) => ({
-        front,
-        back,
+      cards: cards.map(({ front, back, source }) => ({
+        front: front.trim(),
+        back: back.trim(),
         type: 'basic',
-        source: 'rule',
+        source: source ?? 'rule',
       })),
     });
   },
