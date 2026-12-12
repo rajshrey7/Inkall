@@ -1,4 +1,9 @@
 export type AppErrorCode =
+  | 'CANCELLED'
+  | 'AI_LIMIT'
+  | 'MODEL_INTEGRITY'
+  | 'DOWNLOAD_FAILED'
+  | 'CARD_LIMIT'
   | 'CAMERA_DENIED'
   | 'PICK_FAILED'
   | 'INVALID_GOAL'

@@ -1,8 +1,4 @@
-const {
-  beforeEach,
-  afterEach,
-  jest: runner,
-} = require('@jest/globals');
+const { beforeEach, afterEach, jest: runner } = require('@jest/globals');
 const { mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
@@ -72,4 +68,13 @@ afterEach(() => {
   rmSync(directory, { recursive: true, force: true });
 });
 
-module.exports = {batch,restart,get file(){return file},get storage(){return storage}};
+module.exports = {
+  batch,
+  restart,
+  get file() {
+    return file;
+  },
+  get storage() {
+    return storage;
+  },
+};

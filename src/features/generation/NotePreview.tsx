@@ -6,7 +6,8 @@ import type { DeckSummary } from '../../db/repositories';
 import { ImportBar } from '../capture/ImportBar';
 import { useCapture } from '../capture/useCapture';
 import { Preview } from './Preview';
-import { fromNotes } from './rules';
+import { useModel } from '../models/useModel';
+import { ModelPanel } from '../models/ModelPanel';
 import type { DraftCard } from './index';
 
 interface Props {
@@ -16,10 +17,10 @@ interface Props {
 export function NotePreview({ decks, refresh }: Props) {
   const [notes, setNotes] = useState('');
   const [draft, setDraft] = useState<{ cards: DraftCard[]; message: string }>();
-  const [error, warn] = useState('');
+  const ai = useModel();
   const [notice, notify] = useState('');
   function reset() {
-    warn('');
+    ai.clear();
     notify('');
   }
   const capture = useCapture((text) => {
@@ -36,23 +37,15 @@ export function NotePreview({ decks, refresh }: Props) {
   function preview() {
     Keyboard.dismiss();
     reset();
-    const cards = fromNotes(notes);
-    if (!cards.length)
-      return warn(
-        'Try a complete sentence or a term followed by a colon and its meaning.',
-      );
-    if (cards.length > 40)
-      return warn(
-        'Preview up to 40 cards at a time. Split your notes into smaller sections.',
-      );
-    setDraft({ cards, message: 'Generated from your notes.' });
+    void ai.preview(notes.trim(), setDraft);
   }
   return (
     <View style={{ gap: 16 }}>
-      <ImportBar capture={capture} disabled={false} />
+      <ImportBar capture={capture} disabled={ai.running} />
       <View style={s.col}>
         <Text style={s.title}>Your notes</Text>
         <Field
+          editable={!ai.running}
           multiline
           accessibilityLabel="Your notes"
           placeholder="Paste a paragraph or type a fact, like “Plants use sunlight to make food.”"
@@ -68,18 +61,27 @@ export function NotePreview({ decks, refresh }: Props) {
           on this device.
         </Text>
       </View>
-      <Notice message={error} />
+      <ModelPanel ai={ai} disabled={capture.busy} />
+      <Notice message={ai.error} />
       {!!notice && (
         <Text accessibilityLiveRegion="polite" style={s.text}>
           {notice}
         </Text>
       )}
-      <Action
-        title="Preview cards"
-        icon={ArrowRight}
-        disabled={!notes.trim() || capture.busy || !decks}
-        onPress={preview}
-      />
+      {ai.running ? (
+        <Action
+          title="Generating… Tap to cancel"
+          tone="soft"
+          onPress={ai.cancel}
+        />
+      ) : (
+        <Action
+          title={ai.enabled ? 'Generate with AI' : 'Preview quick cards'}
+          icon={ArrowRight}
+          disabled={!notes.trim() || ai.busy || capture.busy || !decks}
+          onPress={preview}
+        />
+      )}
       {draft && decks && (
         <Preview
           {...draft}

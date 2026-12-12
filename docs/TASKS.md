@@ -21,11 +21,11 @@
 ## Phase 2
 
 - [ ] 2.1 `feat/db-phase2-migration`
-- [ ] 2.2 `feat/model-registry`
-- [ ] 2.3 `feat/download-manager`
-- [ ] 2.4 `feat/model-setup-ui`
-- [ ] 2.5 `feat/llm-runtime`
-- [ ] 2.6 `feat/llm-card-generator`
+- [x] 2.2 `feat/model-registry`
+- [x] 2.3 `feat/download-manager`
+- [x] 2.4 `feat/model-setup-ui`
+- [x] 2.5 `feat/llm-runtime`
+- [x] 2.6 `feat/llm-card-generator`
 - [ ] 2.7 `feat/quiz-generator`
 - [ ] 2.8 `feat/quiz-screen`
 - [ ] 2.9 `feat/exam-date-ui`
