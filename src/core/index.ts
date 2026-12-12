@@ -1,4 +1,6 @@
 export type AppErrorCode =
+  | 'CAMERA_DENIED'
+  | 'PICK_FAILED'
   | 'INVALID_GOAL'
   | 'OCR_EMPTY'
   | 'OCR_FAILED'

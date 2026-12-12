@@ -8,9 +8,9 @@
 - [ ] 1.3 `feat/db-schema`
 - [ ] 1.4 `feat/repositories`
 - [x] 1.5 `feat/srs-core`
-- [ ] 1.6 `feat/capture-flow`
-- [ ] 1.7 `feat/ocr-mlkit`
-- [ ] 1.8 `feat/ocr-edit-screen`
+- [x] 1.6 `feat/capture-flow`
+- [x] 1.7 `feat/ocr-mlkit`
+- [x] 1.8 `feat/ocr-edit-screen`
 - [ ] 1.9 `feat/rule-card-generator`
 - [ ] 1.10 `feat/card-preview-save`
 - [x] 1.11 `feat/decks-screen`

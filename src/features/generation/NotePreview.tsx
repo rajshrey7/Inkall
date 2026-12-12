@@ -1,3 +1,5 @@
+import { ImportBar } from '../capture/ImportBar';
+import { useCapture } from '../capture/useCapture';
 import { useState } from 'react';
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { DeckSummary } from '../../db/repositories';
@@ -65,6 +67,9 @@ export function NotePreview({ decks, refresh }: Props) {
   const [notes, setNotes] = useState('');
   const [cards, setCards] = useState<DraftCard[] | null>(null);
   const [notice, setNotice] = useState('');
+  const capture = useCapture((text) =>
+    edit([notes, text].filter(Boolean).join('\n')),
+  );
   function edit(value: string) {
     setNotes(value);
     setCards(null);
@@ -81,6 +86,7 @@ export function NotePreview({ decks, refresh }: Props) {
   }
   return (
     <View style={styles.section}>
+      <ImportBar capture={capture} disabled={false} />
       <NoteInput notes={notes} edit={edit} preview={preview} />
       {notice ? (
         <Text accessibilityLiveRegion="polite" style={styles.question}>

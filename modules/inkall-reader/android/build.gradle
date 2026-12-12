@@ -1,0 +1,17 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.inkall.reader'
+version = '1.0.0'
+
+android {
+  namespace 'app.inkall.reader'
+  defaultConfig { minSdk 26 }
+}
+
+dependencies {
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  implementation 'androidx.exifinterface:exifinterface:1.4.1'
+}
