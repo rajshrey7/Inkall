@@ -1,0 +1,39 @@
+# Inkall roadmap
+
+## Phase 1
+
+- [x] `feat/save-to-deck` Save typed-note previews to local decks and test SQLite close, reopen and rollback.
+- [x] 1.1 `feat/project-scaffold`
+- [ ] 1.2 `feat/core-types`
+- [ ] 1.3 `feat/db-schema`
+- [ ] 1.4 `feat/repositories`
+- [x] 1.5 `feat/srs-core`
+- [x] 1.6 `feat/capture-flow`
+- [x] 1.7 `feat/ocr-mlkit`
+- [x] 1.8 `feat/ocr-edit-screen`
+- [x] 1.9 `feat/rule-card-generator`
+- [x] 1.10 `feat/card-preview-save`
+- [x] 1.11 `feat/decks-screen`
+- [x] 1.12 `feat/review-screen`
+- [x] 1.13 `feat/home-today`
+- [x] 1.14 `docs/mvp-readme`
+
+## Phase 2
+
+- [ ] 2.1 `feat/db-phase2-migration`
+- [x] 2.2 `feat/model-registry`
+- [x] 2.3 `feat/download-manager`
+- [x] 2.4 `feat/model-setup-ui`
+- [x] 2.5 `feat/llm-runtime`
+- [x] 2.6 `feat/llm-card-generator`
+- [ ] 2.7 `feat/quiz-generator`
+- [ ] 2.8 `feat/quiz-screen`
+- [ ] 2.9 `feat/exam-date-ui`
+- [ ] 2.10 `feat/exam-weighted-srs`
+- [ ] 2.11 `feat/plan-screen`
+- [ ] 2.12 `feat/local-notifications`
+- [x] 2.13 `feat/ui-polish`
+- [ ] 2.14 `feat/backup-export`
+- [ ] 2.15 `docs/v0.2-release`
+
+Task 1.1 requires a successful device launch showing Today, plus passing typecheck, lint and tests.

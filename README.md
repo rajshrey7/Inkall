@@ -1,3 +1,53 @@
-# Inkall
+# Inkall for Android
 
-Offline-first flashcards from handwritten notes. Development is on `feat/note-preview` while the Android device launch check is pending.
+Inkall turns notes into editable flashcards and schedules reviews with FSRS. Typed notes, image recognition, PDF page recognition and reviews work offline. Optional AI uses a one-time model download and runs locally on supported 64-bit Android devices.
+
+## Install the 0.0.2 preview
+
+Keep the installed app and its data. Use the same Expo project, Android package and signing key as your first preview. Do not uninstall the old app to resolve a signature error. Uninstalling clears local decks.
+
+From your existing Git checkout on Windows, use the following commands in Command Prompt. The new branch name is for the first checkout only.
+
+```bat
+cd /d D:\Inkall-Dev
+git fetch origin
+git switch -c inkall-v002 origin/dev
+npm ci
+npx eas-cli@latest project:info
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Before starting the build, verify that project info shows the same project as the existing APK. The dynamic app configuration preserves the project ID in your local app.json. If it is missing, restore the existing link under expo.extra.eas.projectId in app.json. Avoid creating another project. EAS runs prebuild and Gradle in the cloud. A new APK is required for the native reader and AI runtime. Download the APK on the phone and choose **Update**.
+
+## Study
+
+- **Today** shows scheduled reviews and daily progress. Reveal each answer and grade it. Each grade saves immediately, even when a session ends early.
+- **Decks** lets you create, search, rename and delete decks. Open a deck to add cards, search both sides, edit a card without resetting its schedule or delete it. Deletion removes the associated review records after confirmation.
+- **Create** accepts ordinary sentences and one definition per line. Try “A stack stores items in last-in, first-out order.” or “Stack: Last in, first out”. Preview quick cards, correct either side, remove unwanted drafts and choose a destination. Duplicate cards are skipped.
+- **Progress** shows seven days of ratings and a daily goal. The default is 10 reviews. Tap the pencil to change it. One or more ratings on a local calendar day counts toward the streak, independently of the goal.
+
+## Import and AI
+
+1. In **Create**, tap **Camera**, **Image** or **PDF**. For a PDF, choose a page and append its text. Repeat for other pages. Use unlocked PDFs and sharp images with clear Latin-script text. Handwriting and complex layouts can be unreliable.
+2. Correct the text. Imported text appends to existing notes. Source files are temporary and original documents are left untouched. Save cards before closing the app.
+3. **Preview quick cards** uses local rules for up to 40 drafts. For AI, expand **On-device AI** and download the 491 MB Qwen2.5 0.5B Instruct model. Have at least 600 MB free. The model can be removed without deleting decks.
+4. **Generate with AI** works on sections up to 1,800 characters and produces up to five drafts. Check answers before saving. If inference fails, the preview identifies the rule-based fallback. Switch AI off for longer passages.
+
+## Development
+
+Use Node 24, npm and Git. Android SDK and JDK are needed only for a local native build. Android API 26 is the minimum. Expo Go does not include the custom native modules.
+
+```sh
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npx expo-doctor
+npx expo export --platform android
+```
+
+For a local development build run `npm run android`. The Expo prebuild plugin adapts the pinned llama.rn bridge to React Native's direct call invoker. Do not commit generated Android files or weights.
+
+## Device acceptance
+
+Install over the previous preview. Check an existing deck, edit a card, rename a test deck and confirm the schedule persists. Import a camera image and a scanned PDF page. Correct extracted text, preview and save cards. Download the model, enable airplane mode and generate a draft from a short paragraph. Confirm whether it used AI or the fallback. Set a daily goal of one, grade a card and reopen Inkall. Check that the deck, goal and daily count survived. Delete only the temporary test deck and verify the study count stays the same.

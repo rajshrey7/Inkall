@@ -1,0 +1,43 @@
+import { studyDaysMigration } from './migrations/0003';
+import { createProgressRepository } from './repositories/progress';
+import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
+import { uuid } from 'expo';
+import { openDatabaseSync } from 'expo-sqlite';
+import { addLearningSteps } from './migrations/0002';
+import { createReviewRepository } from './repositories/review';
+import { initialSchema } from './migrations/0001';
+import { createRepositories } from './repositories/sqlite';
+
+let connection: ExpoSQLiteDatabase | undefined;
+
+function getDatabase(): ExpoSQLiteDatabase {
+  if (connection) return connection;
+  const file = openDatabaseSync('inkall.db');
+  try {
+    file.execSync('PRAGMA foreign_keys = ON');
+    file.withTransactionSync(() => {
+      const version = file.getFirstSync<{ user_version: number }>(
+        'PRAGMA user_version',
+      )?.user_version;
+      if (version === 3) return;
+      if (version !== 0 && version !== 1 && version !== 2)
+        throw new Error('Unsupported database version');
+      if (version === 0) {
+        for (const statement of initialSchema) file.execSync(statement);
+      }
+      if (version < 2) file.execSync(addLearningSteps);
+      file.execSync(studyDaysMigration);
+      file.execSync('PRAGMA user_version = 3');
+    });
+    connection = drizzle(file);
+    return connection;
+  } catch (error) {
+    file.closeSync();
+    throw error;
+  }
+}
+
+export const reviewRepo = createReviewRepository(getDatabase, uuid.v4);
+export const storage = createRepositories(getDatabase, uuid.v4);
+
+export const progressRepo = createProgressRepository(getDatabase);
