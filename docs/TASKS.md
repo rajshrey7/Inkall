@@ -16,7 +16,7 @@
 - [x] 1.11 `feat/decks-screen`
 - [x] 1.12 `feat/review-screen`
 - [x] 1.13 `feat/home-today`
-- [ ] 1.14 `docs/mvp-readme`
+- [x] 1.14 `docs/mvp-readme`
 
 ## Phase 2
 

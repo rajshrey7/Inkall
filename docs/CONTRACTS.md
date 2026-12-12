@@ -9,3 +9,9 @@ The Today screen loads deck names and card counts from the device's inkall.db fi
 Pass either deckId for an existing deck or deckName to create one in the same transaction as the flashcards. A duplicate name returns DECK_NAME_TAKEN. saveGenerated returns only newly inserted cards. Repeating a deck, card type, front and back leaves the original review state intact.
 
 The review queue includes active cards due across all decks, ordered by due time. Each grade checks the original repetition count and saves the new FSRS state and review log together. REVIEW_STALE means the current card has changed or is no longer due. Reload the plan before trying again.
+
+Migration 0003 backfills study_days from earlier reviews in the phone's current timezone. New grades increment the local calendar day in the same transaction as the review and schedule update. Deletion cascades card states and history but leaves anonymous daily totals intact. A streak can end yesterday until today finishes.
+
+Reader in src/features/ocr reads only temporary Android cache copies. readPage receives a zero-based index, while the UI is one-based. Render only the requested page and release it before recognition. The picker releases image copies after processing and PDF copies on close. Draft text remains in memory until saved as cards.
+
+LocalModel in src/features/models accepts text and an AbortSignal. The downloader alone contacts the pinned public model URL. Verify byte length and SHA-256 before installing the model and again before inference. Model answers must occur in the input after case and whitespace normalization. Review question accuracy manually. A cancelled request must never open a preview. Rule-based fallback is labeled and saved with source rule.
