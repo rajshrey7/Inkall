@@ -14,7 +14,7 @@ interface Props {
   decks: DeckSummary[] | null;
   refresh: () => void;
 }
-export function NotePreview({ decks, refresh }: Props) {
+function useNotes(refresh: () => void) {
   const [notes, setNotes] = useState('');
   const [draft, setDraft] = useState<{ cards: DraftCard[]; message: string }>();
   const ai = useModel();
@@ -39,28 +39,37 @@ export function NotePreview({ decks, refresh }: Props) {
     reset();
     void ai.preview(notes.trim(), setDraft);
   }
+  return { ai, notes, setNotes, capture, draft, notice, preview, reset, saved, close: () => setDraft(undefined) };
+}
+type Notes = ReturnType<typeof useNotes>;
+function Entry({ notes, ai, setNotes, reset }: Notes) {
+  return (
+    <View style={s.col}>
+      <Text style={s.title}>Your notes</Text>
+      <Field
+        editable={!ai.running}
+        autoCorrect={false}
+        multiline
+        accessibilityLabel="Your notes"
+        placeholder="Paste a paragraph or type a fact, like “Plants use sunlight to make food.”"
+        style={{ minHeight: 158, maxHeight: 300, lineHeight: 24 }}
+        value={notes}
+        onChangeText={(text) => {
+          reset();
+          setNotes(text);
+        }}
+      />
+      <Text style={s.hint}>Use sentences or term and definition pairs. Images and PDFs are read on this device.</Text>
+    </View>
+  );
+}
+export function NotePreview({ decks, refresh }: Props) {
+  const state = useNotes(refresh);
+  const { ai, capture, notes, notice, preview, draft, saved, close } = state;
   return (
     <View style={{ gap: 16 }}>
       <ImportBar capture={capture} disabled={ai.running} />
-      <View style={s.col}>
-        <Text style={s.title}>Your notes</Text>
-        <Field
-          editable={!ai.running}
-          multiline
-          accessibilityLabel="Your notes"
-          placeholder="Paste a paragraph or type a fact, like “Plants use sunlight to make food.”"
-          style={{ minHeight: 158, maxHeight: 300, lineHeight: 24 }}
-          value={notes}
-          onChangeText={(text) => {
-            reset();
-            setNotes(text);
-          }}
-        />
-        <Text style={s.hint}>
-          Use sentences or term and definition pairs. Images and PDFs are read
-          on this device.
-        </Text>
-      </View>
+      <Entry {...state} />
       <ModelPanel ai={ai} disabled={capture.busy} />
       <Notice message={ai.error} />
       {!!notice && (
@@ -69,11 +78,7 @@ export function NotePreview({ decks, refresh }: Props) {
         </Text>
       )}
       {ai.running ? (
-        <Action
-          title="Generating… Tap to cancel"
-          tone="soft"
-          onPress={ai.cancel}
-        />
+        <Action title="Generating… Tap to cancel" tone="soft" onPress={ai.cancel} />
       ) : (
         <Action
           title={ai.enabled ? 'Generate with AI' : 'Preview quick cards'}
@@ -82,14 +87,7 @@ export function NotePreview({ decks, refresh }: Props) {
           onPress={preview}
         />
       )}
-      {draft && decks && (
-        <Preview
-          {...draft}
-          decks={decks}
-          onSaved={saved}
-          close={() => setDraft(undefined)}
-        />
-      )}
+      {draft && decks && <Preview {...draft} decks={decks} onSaved={saved} close={close} />}
     </View>
   );
 }

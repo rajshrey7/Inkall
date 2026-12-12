@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { Result } from '../../core';
 import type { DeckTarget } from '../../db/repositories';
 import type { DraftCard } from '../generation';
@@ -7,32 +7,30 @@ import { deckService, storageMessage } from './index';
 
 function useLocalList<T>(read: () => Promise<Result<T[]>>) {
   const [result, setResult] = useState<Result<T[]> | null>(null);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    let active = true;
+  const latest = useRef(0);
+  const refresh = useCallback(() => {
+    const current = ++latest.current;
     void read().then((value) => {
-      if (active) setResult(value);
+      if (current === latest.current) setResult(value);
     });
-    return () => {
-      active = false;
-    };
-  }, [read, revision]);
+  }, [read]);
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+      return () => {
+        latest.current++;
+      };
+    }, [refresh]),
+  );
   return {
     items: result?.ok ? result.value : null,
     error: result && !result.ok ? storageMessage(result.error.code) : '',
-    refresh: useCallback(() => setRevision((value) => value + 1), []),
+    refresh,
   };
 }
 
 export function useDecks() {
-  const list = useLocalList(deckService.list);
-  const { refresh } = list;
-  useFocusEffect(
-    useCallback(() => {
-      refresh();
-    }, [refresh]),
-  );
-  return list;
+  return useLocalList(deckService.list);
 }
 
 export function useDeckCards(deckId: string) {
@@ -58,9 +56,7 @@ export function useSaveCards(onSaved: (message: string) => void) {
     const added = result.value.length;
     const skipped = cards.length - added;
     const saved = `Saved ${added} ${added === 1 ? 'card' : 'cards'} to ${name}.`;
-    const duplicates = skipped
-      ? ` Skipped ${skipped} already in this deck.`
-      : '';
+    const duplicates = skipped ? ` Skipped ${skipped} already in this deck.` : '';
     onSaved(added ? saved + duplicates : `These cards are already in ${name}.`);
   }
 
@@ -71,10 +67,7 @@ export function useMutation(refresh: () => void) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  async function perform<T>(
-    action: () => Promise<Result<T>>,
-    done?: () => void,
-  ) {
+  async function perform<T>(action: () => Promise<Result<T>>, done?: () => void) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);

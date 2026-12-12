@@ -10,8 +10,7 @@ function sentenceCard(line: string): DraftCard | undefined {
     const [, subject, verb, answer] = match;
     if (!/^(it|they|this|these|those|he|she)$/i.test(subject)) {
       const key = verb.toLowerCase();
-      if (/^(is|are|was|were)$/.test(key))
-        return { front: 'What ' + key + ' ' + subject + '?', back: answer };
+      if (/^(is|are|was|were)$/.test(key)) return { front: 'What ' + key + ' ' + subject + '?', back: answer };
       const base: Record<string, string> = {
         means: 'mean',
         'refers to': 'refer to',
@@ -26,23 +25,14 @@ function sentenceCard(line: string): DraftCard | undefined {
         produces: 'produce',
       };
       return {
-        front:
-          'What ' +
-          (key === 'have' ? 'do' : 'does') +
-          ' ' +
-          subject +
-          ' ' +
-          base[key] +
-          '?',
+        front: 'What ' + (key === 'have' ? 'do' : 'does') + ' ' + subject + ' ' + base[key] + '?',
         back: answer,
       };
     }
   }
   if (fact.split(/\s+/).length < 4 || line.endsWith('?')) return;
   const terms = fact.match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
-  const target =
-    terms.find((word) => /^\d{2,}$/.test(word)) ??
-    terms.sort((a, b) => b.length - a.length)[0];
+  const target = terms.find((word) => /^\d{2,}$/.test(word)) ?? terms.sort((a, b) => b.length - a.length)[0];
   if (!target || target.length < 2) return;
   return { front: line.replace(target, '_____'), back: target };
 }
@@ -59,7 +49,10 @@ export function fromNotes(notes: string): DraftCard[] {
     const drafts =
       definition && !line.includes('://')
         ? [definition]
-        : line.split(/(?<=[.!?])\s+(?=[\p{Lu}\d])/u).map(sentenceCard);
+        : line
+            .replace(/([.!?])\s+(?=[\p{Lu}\d])/gu, '$1\n')
+            .split('\n')
+            .map(sentenceCard);
     for (const draft of drafts) {
       if (!draft) continue;
       unique.set(JSON.stringify(draft).toLowerCase(), draft);

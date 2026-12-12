@@ -19,6 +19,7 @@ import java.io.File
 class InkallReaderModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("InkallReader")
+    Constant("has64BitRuntime") { android.os.Process.is64Bit() }
 
     // Expo AsyncFunction runs off the main thread. Never pass bitmap bytes over JS.
     AsyncFunction("readImage") { uri: String ->

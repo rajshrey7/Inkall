@@ -38,3 +38,23 @@ test('AI failure falls back explicitly, while cancel and excess input produce no
     ).toBe('AI_LIMIT');
   }
 });
+
+test('accepts both sourced answers from the stack and queue generation smoke test', async () => {
+  const { parseAI } = require('../src/features/generation/generate');
+  const cards = parseAI(
+    JSON.stringify({
+      cards: [
+        {
+          question: 'What order does a stack store elements?',
+          answer: 'last-in, first-out',
+        },
+        {
+          question: 'What order does a queue store elements?',
+          answer: 'first-in, first-out',
+        },
+      ],
+    }),
+    'A stack stores elements in last-in, first-out order. A queue stores elements in first-in, first-out order.',
+  );
+  expect(cards).toHaveLength(2);
+});

@@ -7,76 +7,65 @@ const messages = {
   DISK_FULL: 'Free at least 600 MB of space and retry.',
   MODEL_INTEGRITY: 'The download did not match the expected model. Try again.',
   DOWNLOAD_FAILED: 'Download failed. Check your connection and retry.',
-  AI_LIMIT:
-    'AI accepts up to 1,800 characters. Shorten your notes or use quick cards.',
+  AI_LIMIT: 'AI accepts up to 1,800 characters. Shorten your notes or use quick cards.',
   CARD_LIMIT: 'Split your notes into sections of up to 40 cards each.',
-  INVALID_CARDS:
-    'Try a full sentence or a term and definition separated by a colon.',
+  INVALID_CARDS: 'Try a full sentence or a term and definition separated by a colon.',
   CANCELLED: '',
 };
-export function useModel() {
-  const [ready, setReady] = useState(installed);
-  const [useAI, toggle] = useState(ready);
-  const [percent, progress] = useState<number>();
-  const [running, setRunning] = useState(false);
+function useModelTask() {
   const [error, warn] = useState('');
+  const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   function report(code: string) {
-    warn(
-      code in messages
-        ? messages[code as keyof typeof messages]
-        : 'Could not access the model.',
-    );
+    warn(code in messages ? messages[code as keyof typeof messages] : 'Could not access the model.');
   }
-  async function download() {
+  async function run(work: (signal: AbortSignal) => Promise<void>) {
     if (active.current) return;
     const task = (active.current = new AbortController());
     warn('');
-    progress(0);
+    setBusy(true);
     try {
-      const result = await installModel(task.signal, progress);
-      if (!result.ok) return report(result.error.code);
-      setReady(true);
-      toggle(true);
+      await work(task.signal);
+    } catch {
+      report('storage');
     } finally {
       active.current = null;
-      progress(undefined);
+      setBusy(false);
     }
   }
-  function remove() {
-    if (active.current) return;
-    if (!removeModel().ok) return report('storage');
-    warn('');
-    setReady(false);
-    toggle(false);
-  }
-  async function preview(text: string, show: (batch: Batch) => void) {
-    if (active.current) return;
-    const task = (active.current = new AbortController());
-    warn('');
-    setRunning(true);
-    try {
-      const result = await generate(text, useAI ? runtime : null, task.signal);
+  return { error, busy, run, report, clear: () => warn(''), cancel: () => active.current?.abort() };
+}
+export function useModel() {
+  const [ready, setReady] = useState(installed);
+  const [enabled, toggle] = useState(ready);
+  const [percent, progress] = useState<number>();
+  const task = useModelTask();
+  const download = () =>
+    task.run(async (signal) => {
+      progress(0);
+      try {
+        const result = await installModel(signal, progress);
+        if (!result.ok) return task.report(result.error.code);
+        setReady(true);
+        toggle(true);
+      } finally {
+        progress(undefined);
+      }
+    });
+  const remove = () =>
+    task.run(async () => {
+      if (!removeModel().ok) return task.report('storage');
+      setReady(false);
+      toggle(false);
+    });
+  function preview(text: string, show: (batch: Batch) => void) {
+    return task.run(async (signal) => {
+      const result = await generate(text, enabled ? runtime : null, signal);
       if (result.ok) show(result.value);
-      else report(result.error.code);
-    } finally {
-      active.current = null;
-      setRunning(false);
-    }
+      else task.report(result.error.code);
+    });
   }
-  return {
-    ready,
-    enabled: useAI,
-    toggle,
-    percent,
-    running,
-    error,
-    clear: () => warn(''),
-    preview,
-    download,
-    remove,
-    cancel: () => active.current?.abort(),
-    busy: running || percent !== undefined,
-  };
+  const running = task.busy && percent === undefined;
+  return { ...task, ready, enabled, toggle, percent, running, preview, download, remove };
 }

@@ -15,15 +15,18 @@ function confirmRemoval(name: string, detail: string, remove: () => void) {
     { text: 'Delete', style: 'destructive', onPress: remove },
   ]);
 }
-function DeckHeader({
-  deck,
-  close,
-  change,
-}: {
-  deck: DeckSummary;
-  close: () => void;
-  change: Mutation;
-}) {
+function HeaderActions({ close, rename, remove }: { close: () => void; rename: () => void; remove: () => void }) {
+  return (
+    <View style={s.spread}>
+      <IconButton title="Back to decks" icon={ArrowLeft} onPress={close} />
+      <View style={s.row}>
+        <IconButton title="Rename deck" icon={Pencil} onPress={rename} />
+        <IconButton title="Delete deck" danger icon={Trash2} onPress={remove} />
+      </View>
+    </View>
+  );
+}
+function DeckHeader({ deck, close, change }: { deck: DeckSummary; close: () => void; change: Mutation }) {
   const [rename, setRename] = useState(false);
   const [name, setName] = useState(deck.name);
   function reset() {
@@ -32,38 +35,16 @@ function DeckHeader({
     setName(deck.name);
   }
   function remove() {
-    confirmRemoval(
-      deck.name,
-      'All cards and their schedules will be removed.',
-      () => change.perform(() => deckService.removeDeck(deck.id), close),
+    confirmRemoval(deck.name, 'All cards and their schedules will be removed.', () =>
+      change.perform(() => deckService.removeDeck(deck.id), close),
     );
   }
   return (
     <View style={s.col}>
-      <View style={s.spread}>
-        <IconButton title="Back to decks" icon={ArrowLeft} onPress={close} />
-        <View style={s.row}>
-          <IconButton
-            title="Rename deck"
-            icon={Pencil}
-            onPress={() => setRename(true)}
-          />
-          <IconButton
-            title="Delete deck"
-            danger
-            icon={Trash2}
-            onPress={remove}
-          />
-        </View>
-      </View>
+      <HeaderActions close={close} rename={() => setRename(true)} remove={remove} />
       {rename ? (
         <>
-          <Field
-            autoFocus
-            value={name}
-            accessibilityLabel="Deck name"
-            onChangeText={setName}
-          />
+          <Field autoFocus value={name} accessibilityLabel="Deck name" onChangeText={setName} />
           <View style={s.spread}>
             <Action title="Cancel" onPress={reset} tone="plain" />
             <Action
@@ -91,61 +72,28 @@ function Editor({ deck, card, close, refresh }: Props & { card?: StoredCard }) {
   const [back, setBack] = useState(card?.back ?? '');
   const change = useMutation(refresh);
   function save() {
-    if (card)
-      return change.perform(
-        () => deckService.editCard(card.id, { front, back }),
-        close,
-      );
-    return change.perform(
-      () => deckService.add(deck.id, front.trim(), back.trim()),
-      close,
-    );
+    if (card) return change.perform(() => deckService.editCard(card.id, { front, back }), close);
+    return change.perform(() => deckService.add(deck.id, front.trim(), back.trim()), close);
   }
   return (
     <View style={s.panel}>
       <Text style={s.h2}>{card ? 'Edit card' : 'Add card'}</Text>
-      <Field
-        multiline
-        accessibilityLabel="Question"
-        placeholder="Question"
-        value={front}
-        onChangeText={setFront}
-      />
-      <Field
-        multiline
-        accessibilityLabel="Answer"
-        placeholder="Answer"
-        value={back}
-        onChangeText={setBack}
-      />
+      <Field multiline accessibilityLabel="Question" placeholder="Question" value={front} onChangeText={setFront} />
+      <Field multiline accessibilityLabel="Answer" placeholder="Answer" value={back} onChangeText={setBack} />
       <Notice message={change.error} />
       <View style={s.spread}>
         <Action title="Cancel" tone="plain" onPress={close} />
-        <Action
-          title="Save card"
-          disabled={change.busy || !front.trim() || !back.trim()}
-          onPress={save}
-        />
+        <Action title="Save card" disabled={change.busy || !front.trim() || !back.trim()} onPress={save} />
       </View>
     </View>
   );
 }
 
-function CardRow({
-  card,
-  edit,
-  refresh,
-}: {
-  card: StoredCard;
-  edit: () => void;
-  refresh: () => void;
-}) {
+function CardRow({ card, edit, refresh }: { card: StoredCard; edit: () => void; refresh: () => void }) {
   const change = useMutation(refresh);
   function remove() {
-    confirmRemoval(
-      'this card',
-      'Its review schedule will also be removed.',
-      () => change.perform(() => deckService.removeCard(card.id)),
+    confirmRemoval('this card', 'Its review schedule will also be removed.', () =>
+      change.perform(() => deckService.removeCard(card.id)),
     );
   }
   return (
@@ -161,7 +109,7 @@ function CardRow({
   );
 }
 
-export function DeckDetail({ deck, close, refresh }: Props) {
+function useDetail({ deck, close, refresh }: Props) {
   const cards = useDeckCards(deck.id);
   const [editing, setEditing] = useState<StoredCard | null | undefined>();
   const [query, search] = useState('');
@@ -175,10 +123,46 @@ export function DeckDetail({ deck, close, refresh }: Props) {
     else close();
   }
   const filtered = cards.items?.filter((card) =>
-    [card.front, card.back].some((side) =>
-      side.toLowerCase().includes(query.trim().toLowerCase()),
-    ),
+    [card.front, card.back].some((side) => side.toLowerCase().includes(query.trim().toLowerCase())),
   );
+
+  return { editing, back, reload, cards, deck, query, search, filtered, setEditing, change };
+}
+function CardHeader({
+  editing,
+  deck,
+  reload,
+  back,
+  change,
+  search,
+  setEditing,
+  cards,
+  query,
+}: ReturnType<typeof useDetail>) {
+  return editing !== undefined ? (
+    <Editor deck={deck} card={editing ?? undefined} refresh={reload} close={back} />
+  ) : (
+    <View style={s.col}>
+      <DeckHeader deck={deck} close={back} change={change} />
+      <Action
+        title="Add card"
+        icon={Plus}
+        onPress={() => {
+          search('');
+          setEditing(null);
+        }}
+      />
+      {!!cards.items?.length && (
+        <Field accessibilityLabel="Search cards" placeholder="Search cards" value={query} onChangeText={search} />
+      )}
+      <Notice message={cards.error} />
+      {!!cards.error && <Action title="Try again" onPress={cards.refresh} />}
+    </View>
+  );
+}
+export function DeckDetail(props: Props) {
+  const state = useDetail(props);
+  const { editing, back, reload, cards, query, filtered, setEditing } = state;
   return (
     <Modal visible onRequestClose={back} animationType="slide">
       <SafeAreaView style={s.page}>
@@ -188,58 +172,15 @@ export function DeckDetail({ deck, close, refresh }: Props) {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={s.body}
           keyExtractor={(card) => card.id}
-          ListHeaderComponent={
-            editing !== undefined ? (
-              <Editor
-                deck={deck}
-                card={editing ?? undefined}
-                refresh={reload}
-                close={back}
-              />
-            ) : (
-              <View style={s.col}>
-                <DeckHeader deck={deck} close={close} change={change} />
-                <Action
-                  title="Add card"
-                  icon={Plus}
-                  onPress={() => {
-                    search('');
-                    setEditing(null);
-                  }}
-                />
-                {!!cards.items?.length && (
-                  <Field
-                    accessibilityLabel="Search cards"
-                    placeholder="Search cards"
-                    value={query}
-                    onChangeText={search}
-                  />
-                )}
-                <Notice message={cards.error} />
-                {!!cards.error && (
-                  <Action title="Try again" onPress={cards.refresh} />
-                )}
-              </View>
-            )
-          }
+          ListHeaderComponent={<CardHeader {...state} />}
           ListEmptyComponent={
             editing === undefined && !cards.error ? (
               <Text style={s.hint}>
-                {!cards.items
-                  ? 'Loading…'
-                  : query
-                    ? 'No matching cards.'
-                    : 'Add your first card to start studying.'}
+                {!cards.items ? 'Loading…' : query ? 'No matching cards.' : 'Add your first card to start studying.'}
               </Text>
             ) : undefined
           }
-          renderItem={({ item }) => (
-            <CardRow
-              card={item}
-              edit={() => setEditing(item)}
-              refresh={reload}
-            />
-          )}
+          renderItem={({ item }) => <CardRow card={item} edit={() => setEditing(item)} refresh={reload} />}
         />
       </SafeAreaView>
     </Modal>

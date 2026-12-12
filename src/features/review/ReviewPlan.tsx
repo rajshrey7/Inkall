@@ -32,16 +32,17 @@ export function ReviewPlan({ decks, onClose, create }: PlanProps) {
       </>
     );
   if (!plan) return <Text style={s.hint}>Loading reviews…</Text>;
-  const n = plan.due.length;
-  const title = n
-    ? n + (n === 1 ? ' card due' : ' cards due')
-    : plan.nextDue
-      ? 'All caught up'
-      : 'Start a deck';
+  return (
+    <PlanPanel count={plan.due.length} nextDue={plan.nextDue} start={() => setQueue(plan.due)} create={create} />
+  );
+}
+type PanelProps = { count: number; nextDue: number | null; start: () => void; create: () => void };
+function PlanPanel({ count: n, nextDue, start, create }: PanelProps) {
+  const title = n ? n + (n === 1 ? ' card due' : ' cards due') : nextDue ? 'All caught up' : 'Start a deck';
   const caption = n
     ? 'Ready when you are.'
-    : plan.nextDue
-      ? 'Next review at ' + new Date(plan.nextDue).toLocaleString()
+    : nextDue
+      ? 'Next review at ' + new Date(nextDue).toLocaleString()
       : 'Turn your notes into flashcards.';
   return (
     <View
@@ -55,9 +56,7 @@ export function ReviewPlan({ decks, onClose, create }: PlanProps) {
       <View style={s.row}>
         <View style={{ flex: 1, gap: 7 }}>
           <Text style={[s.label, { color: c.lime }]}>Your review plan</Text>
-          <Text style={{ fontFamily: f.title, fontSize: 27, color: c.white }}>
-            {title}
-          </Text>
+          <Text style={{ fontFamily: f.title, fontSize: 27, color: c.white }}>{title}</Text>
           <Text style={[s.hint, { color: '#DFEDE3' }]}>{caption}</Text>
         </View>
         <View style={{ width: '35%' }}>
@@ -68,7 +67,7 @@ export function ReviewPlan({ decks, onClose, create }: PlanProps) {
         tone="bright"
         title={n ? 'Start review' : 'Create cards'}
         icon={n ? Play : Plus}
-        onPress={n ? () => setQueue(plan.due) : create}
+        onPress={n ? start : create}
       />
     </View>
   );
@@ -132,26 +131,16 @@ function ReviewSession({ queue, close }: SessionProps) {
       <SafeAreaView style={styles.page}>
         <View style={styles.row}>
           <Text accessibilityRole="header" style={styles.title}>
-            {session.card
-              ? `Card ${session.index + 1} of ${queue.length}`
-              : 'Review complete'}
+            {session.card ? `Card ${session.index + 1} of ${queue.length}` : 'Review complete'}
           </Text>
-          <Action
-            disabled={session.saving}
-            title={session.card ? 'End review' : 'Done'}
-            onPress={close}
-          />
+          <Action disabled={session.saving} title={session.card ? 'End review' : 'Done'} onPress={close} />
         </View>
-        <ScrollView
-          key={session.card?.id ?? 'complete'}
-          contentContainerStyle={styles.body}
-        >
+        <ScrollView key={session.card?.id ?? 'complete'} contentContainerStyle={styles.body}>
           {session.card ? (
             <Flashcard session={session} />
           ) : (
             <Text style={styles.front}>
-              You reviewed {session.index}{' '}
-              {session.index === 1 ? 'card' : 'cards'}.
+              You reviewed {session.index} {session.index === 1 ? 'card' : 'cards'}.
             </Text>
           )}
         </ScrollView>

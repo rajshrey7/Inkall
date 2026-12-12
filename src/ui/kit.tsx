@@ -1,14 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export const c = {
@@ -87,18 +79,9 @@ export const s = StyleSheet.create({
   },
   error: { fontFamily: f.body, color: c.red, fontSize: 14 },
 });
-export function Page({
-  children,
-  modal = false,
-}: {
-  children: ReactNode;
-  modal?: boolean;
-}) {
+export function Page({ children, modal = false }: { children: ReactNode; modal?: boolean }) {
   return (
-    <SafeAreaView
-      style={s.page}
-      edges={modal ? undefined : ['top', 'left', 'right']}
-    >
+    <SafeAreaView style={s.page} edges={modal ? undefined : ['top', 'left', 'right']}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={s.body}
@@ -116,11 +99,7 @@ export function Field(props: TextInputProps) {
       placeholderTextColor={c.muted}
       selectionColor={c.pine}
       {...props}
-      style={[
-        s.input,
-        props.multiline && { textAlignVertical: 'top' },
-        props.style,
-      ]}
+      style={[s.input, props.multiline && { textAlignVertical: 'top' }, props.style]}
     />
   );
 }
@@ -152,10 +131,7 @@ export function Action({
       disabled={disabled}
       accessibilityState={{ disabled }}
       onPress={onPress}
-      style={({ pressed }) => [
-        s.button,
-        { backgroundColor, opacity: disabled ? 0.48 : pressed ? 0.72 : 1 },
-      ]}
+      style={({ pressed }) => [s.button, { backgroundColor, opacity: disabled ? 0.48 : pressed ? 0.72 : 1 }]}
     >
       {Icon && <Icon color={color} size={19} />}
       <Text
@@ -208,13 +184,7 @@ export function Notice({ message }: { message: string }) {
     </Text>
   ) : null;
 }
-export function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children?: ReactNode;
-}) {
+export function Section({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <View style={s.spread}>
       <Text accessibilityRole="header" style={[s.h2, { flexShrink: 1 }]}>

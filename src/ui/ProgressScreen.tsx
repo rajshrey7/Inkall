@@ -37,9 +37,7 @@ function Week({ week, weekTotal }: Stats) {
                 }}
               />
             </View>
-            <Text style={s.hint}>
-              {date.toLocaleDateString('en-US', { weekday: 'narrow' })}
-            </Text>
+            <Text style={s.hint}>{date.toLocaleDateString('en-US', { weekday: 'narrow' })}</Text>
           </View>
         ))}
       </View>
@@ -47,22 +45,12 @@ function Week({ week, weekTotal }: Stats) {
   );
 }
 
-function Goal({
-  stats,
-  change,
-}: {
-  stats: Stats;
-  change: (n: number) => Promise<boolean>;
-}) {
+function Goal({ stats, change }: { stats: Stats; change: (n: number) => Promise<boolean> }) {
   const [value, set] = useState<string>();
   return (
     <View style={s.panel}>
       <Section title="Daily goal">
-        <IconButton
-          title="Change daily goal"
-          icon={Pencil}
-          onPress={() => set(String(stats.goal))}
-        />
+        <IconButton title="Change daily goal" icon={Pencil} onPress={() => set(String(stats.goal))} />
       </Section>
       {value === undefined ? (
         <View style={s.row}>
@@ -82,11 +70,7 @@ function Goal({
             onChangeText={set}
           />
           <View style={s.spread}>
-            <Action
-              title="Cancel"
-              tone="plain"
-              onPress={() => set(undefined)}
-            />
+            <Action title="Cancel" tone="plain" onPress={() => set(undefined)} />
             <Action
               title="Save goal"
               disabled={!/^[1-9]\d{0,2}$/.test(value)}
@@ -97,10 +81,7 @@ function Goal({
           </View>
         </>
       )}
-      <Text style={s.hint}>
-        Each rating counts toward your goal. Review at least once a day to keep
-        your streak.
-      </Text>
+      <Text style={s.hint}>Each rating counts toward your goal. Review at least once a day to keep your streak.</Text>
     </View>
   );
 }

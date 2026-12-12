@@ -35,12 +35,7 @@ export function useProgress() {
   async function change(goal: number) {
     const result = await progressService.setGoal(goal);
     if (result.ok) await refresh();
-    else
-      setError(
-        result.error.code === 'INVALID_GOAL'
-          ? 'Enter a goal from 1 to 999.'
-          : 'Could not save your goal.',
-      );
+    else setError(result.error.code === 'INVALID_GOAL' ? 'Enter a goal from 1 to 999.' : 'Could not save your goal.');
     return result.ok;
   }
   return { stats, refresh, error, change };

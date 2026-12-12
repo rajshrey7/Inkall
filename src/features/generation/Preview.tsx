@@ -27,12 +27,7 @@ function Draft({
     <View style={s.panel}>
       <View style={s.spread}>
         <Text style={s.label}>Card {index + 1}</Text>
-        <IconButton
-          title={'Remove card ' + (index + 1)}
-          icon={Trash2}
-          danger
-          onPress={remove}
-        />
+        <IconButton title={'Remove card ' + (index + 1)} icon={Trash2} danger onPress={remove} />
       </View>
       <Field
         multiline
@@ -69,23 +64,14 @@ export function Preview({ cards, decks, message, close, onSaved }: Props) {
             key={i}
             card={card}
             index={i}
-            edit={(value) =>
-              set((old) => old.map((item, j) => (i === j ? value : item)))
-            }
+            edit={(value) => set((old) => old.map((item, j) => (i === j ? value : item)))}
             remove={() => set((old) => old.filter((_, j) => j !== i))}
           />
         ))}
         {drafts.length > 0 ? (
           <>
-            <SaveToDeck
-              decks={decks}
-              cards={drafts}
-              valid={valid}
-              onSaved={onSaved}
-            />
-            {!valid && (
-              <Text style={s.error}>Fill in both sides of every card.</Text>
-            )}
+            <SaveToDeck decks={decks} cards={drafts} valid={valid} onSaved={onSaved} />
+            {!valid && <Text style={s.error}>Fill in both sides of every card.</Text>}
           </>
         ) : (
           <Action title="Back to notes" onPress={close} />

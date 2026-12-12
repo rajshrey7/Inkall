@@ -145,3 +145,20 @@ test('removal cascades only within the selected deck', async () => {
   expect(db.file.prepare('SELECT * FROM card_states').all()).toHaveLength(2);
   expect(db.file.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
 });
+
+test('AI drafts persist source and reviewed text when saved through the deck service', async () => {
+  const { deckService } = require('../src/features/decks');
+  const saved = await deckService.save({ deckName: 'Review' }, [
+    {
+      front: '  What do mitochondria produce?',
+      back: 'energy ',
+      source: 'llm',
+    },
+  ]);
+  expect(saved.ok).toBe(true);
+  db.restart();
+  const cards = await db.storage.listByDeck(saved.value[0].deckId);
+  expect(cards.value).toMatchObject([
+    { source: 'llm', front: 'What do mitochondria produce?', back: 'energy' },
+  ]);
+});
