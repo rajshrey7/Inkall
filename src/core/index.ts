@@ -2,6 +2,9 @@ export type AppErrorCode =
   | 'OCR_EMPTY'
   | 'OCR_FAILED'
   | 'DECK_NOT_FOUND'
+  | 'DECK_NAME_TAKEN'
+  | 'INVALID_DECK_NAME'
+  | 'INVALID_CARDS'
   | 'DISK_FULL'
   | 'STORAGE_FAILED';
 
@@ -10,5 +13,4 @@ export interface AppError {
 }
 
 export type Result<T, E = AppError> =
-  | { ok: true; value: T }
-  | { ok: false; error: E };
+  { ok: true; value: T } | { ok: false; error: E };

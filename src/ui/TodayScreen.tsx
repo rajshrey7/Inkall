@@ -1,11 +1,18 @@
 import { NotePreview } from '../features/generation/NotePreview';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DeckList } from '../features/decks/DeckList';
+import { useDecks } from '../features/decks/useDecks';
 
 export default function TodayScreen() {
+  const { items: decks, error, refresh } = useDecks();
   return (
     <SafeAreaView style={styles.page}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Text style={styles.brand}>Inkall</Text>
         <Text accessibilityRole="header" style={styles.title}>
           Today
@@ -14,11 +21,20 @@ export default function TodayScreen() {
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             Your review plan
           </Text>
-          <Text style={styles.description}>
-            Your flashcards will appear here when they’re ready to review.
-          </Text>
+          {error ? (
+            <View>
+              <Text accessibilityRole="alert" style={styles.description}>
+                {error}
+              </Text>
+              <Button title="Reload decks" color="#31584D" onPress={refresh} />
+            </View>
+          ) : decks ? (
+            <DeckList decks={decks} />
+          ) : (
+            <Text style={styles.description}>Loading decks…</Text>
+          )}
         </View>
-        <NotePreview />
+        <NotePreview decks={decks} refresh={refresh} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -30,6 +46,7 @@ const styles = StyleSheet.create({
   brand: { fontSize: 20, fontWeight: '700', color: '#31584D' },
   title: { marginTop: 40, fontFamily: 'serif', fontSize: 48, color: '#182D27' },
   section: {
+    gap: 8,
     marginTop: 24,
     borderTopWidth: 1,
     borderColor: '#C5CEC5',

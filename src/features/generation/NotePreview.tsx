@@ -1,20 +1,47 @@
 import { useState } from 'react';
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { DeckSummary } from '../../db/repositories';
+import { SaveToDeck } from '../decks/SaveToDeck';
 import { generateDefinitions, type DraftCard } from './index';
 
-export function NotePreview() {
-  const [notes, setNotes] = useState('');
-  const [cards, setCards] = useState<DraftCard[] | null>(null);
-  function edit(value: string) {
-    setNotes(value);
-    setCards(null);
-  }
+interface Props {
+  decks: DeckSummary[] | null;
+  refresh: () => void;
+}
+
+function PreviewCards({ cards }: { cards: DraftCard[] }) {
   return (
-    <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.heading}>
-        Try your notes
+    <>
+      <Text accessibilityLiveRegion="polite" style={styles.body}>
+        {cards.length
+          ? `${cards.length} flashcard${cards.length === 1 ? '' : 's'} in this preview`
+          : 'Add a term and its definition on the same line.'}
       </Text>
-      <Text>Enter one term and definition per line, separated by a colon.</Text>
+      {cards.map((card) => (
+        <View key={JSON.stringify(card)} style={styles.card}>
+          <Text style={styles.question}>{card.front}</Text>
+          <Text style={styles.body}>{card.back}</Text>
+        </View>
+      ))}
+    </>
+  );
+}
+
+interface NoteInputProps {
+  notes: string;
+  edit: (value: string) => void;
+  preview: () => void;
+}
+
+function NoteInput({ notes, edit, preview }: NoteInputProps) {
+  return (
+    <>
+      <Text accessibilityRole="header" style={styles.heading}>
+        Add notes
+      </Text>
+      <Text style={styles.body}>
+        Enter one term and definition per line, separated by a colon.
+      </Text>
       <TextInput
         accessibilityLabel="Note text"
         multiline
@@ -28,21 +55,42 @@ export function NotePreview() {
         title="Preview flashcards"
         color="#31584D"
         disabled={!notes.trim()}
-        onPress={() => setCards(generateDefinitions(notes))}
+        onPress={preview}
       />
-      {cards !== null && (
-        <Text accessibilityLiveRegion="polite">
-          {cards.length
-            ? `${cards.length} flashcard${cards.length === 1 ? '' : 's'} in this preview`
-            : 'Add a term and its definition on the same line.'}
+    </>
+  );
+}
+
+export function NotePreview({ decks, refresh }: Props) {
+  const [notes, setNotes] = useState('');
+  const [cards, setCards] = useState<DraftCard[] | null>(null);
+  const [notice, setNotice] = useState('');
+  function edit(value: string) {
+    setNotes(value);
+    setCards(null);
+    setNotice('');
+  }
+  function saved(message: string) {
+    setCards(null);
+    setNotice(message);
+    refresh();
+  }
+  function preview() {
+    setNotice('');
+    setCards(generateDefinitions(notes));
+  }
+  return (
+    <View style={styles.section}>
+      <NoteInput notes={notes} edit={edit} preview={preview} />
+      {notice ? (
+        <Text accessibilityLiveRegion="polite" style={styles.question}>
+          {notice}
         </Text>
+      ) : null}
+      {cards && <PreviewCards cards={cards} />}
+      {cards && cards.length > 0 && decks && (
+        <SaveToDeck cards={cards} decks={decks} onSaved={saved} />
       )}
-      {cards?.map((card) => (
-        <View key={JSON.stringify(card)} style={styles.card}>
-          <Text style={styles.question}>{card.front}</Text>
-          <Text>{card.back}</Text>
-        </View>
-      ))}
     </View>
   );
 }
@@ -60,5 +108,6 @@ const styles = StyleSheet.create({
     color: '#182D27',
   },
   card: { backgroundColor: '#FFFFFF', padding: 16, gap: 8, borderRadius: 8 },
-  question: { fontSize: 16, fontWeight: '600' },
+  body: { fontSize: 16, lineHeight: 22, color: '#485B53' },
+  question: { fontSize: 16, fontWeight: '600', color: '#31584D' },
 });

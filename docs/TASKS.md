@@ -2,6 +2,7 @@
 
 ## Phase 1
 
+- [x] `feat/save-to-deck` Save typed-note previews to local decks and test SQLite close, reopen and rollback.
 - [ ] 1.1 `feat/project-scaffold`
 - [ ] 1.2 `feat/core-types`
 - [ ] 1.3 `feat/db-schema`

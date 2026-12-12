@@ -1,12 +1,12 @@
 # Inkall
 
-An Android-first app for turning handwritten notes into flashcards. The first scaffold opens a Today screen. The roadmap is in docs/TASKS.md.
+Inkall turns typed notes into flashcards and saves decks on your device. The roadmap in docs/TASKS.md covers handwritten notes and spaced repetition.
 
 ## Run on Windows or macOS
 
 Install Node.js 24 LTS, Git, and the Android Studio SDK and JDK required by Expo SDK 58. Start an Android emulator or connect an Android phone with USB debugging enabled. Android 8.0 (API 26) is the minimum target.
 
-From the extracted inkall folder:
+From the project folder containing package-lock.json, run the following commands.
 
 ```sh
 npm ci
@@ -25,6 +25,14 @@ npm test
 
 For the device acceptance check, launch the development client, confirm that **Inkall**, **Today**, and **Your review plan** appear, and confirm there is no error overlay. See AGENTS.md for the branch and commit workflow.
 
-## Note preview
+## Save and reopen a deck
 
-On Today, enter one term and definition per line, for example `Stack: Last in, first out`, then select **Preview flashcards**. This offline preview stays in memory. Editing the notes clears the previous preview.
+Run `npm run android` once when updating from the preview-only version to include native SQLite support.
+
+1. On **Today**, enter two lines of notes. Try `Stack: Last in, first out` and `Queue: First in, first out`.
+2. Tap **Preview flashcards**, name the deck **DSA**, then tap **Save to deck**.
+3. Tap **DSA** under **Your review plan** to read both cards.
+4. Close the app completely, reopen it and check that **DSA** still has both cards. For a development build, keep Metro running.
+5. Preview another note and select **DSA** to add it, or choose **+ New deck**. Saving an identical card to the same deck skips that card and preserves its review progress.
+
+Only saved flashcards persist. Editing the input clears the preview.
