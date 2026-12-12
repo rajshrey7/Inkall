@@ -52,11 +52,12 @@ export const cardStates = sqliteTable('card_states', {
   due: integer('due').notNull(),
   stability: real('stability').notNull().default(0),
   difficulty: real('difficulty').notNull().default(0),
+  learningSteps: integer('learning_steps').notNull().default(0),
   elapsedDays: integer('elapsed_days').notNull().default(0),
   scheduledDays: integer('scheduled_days').notNull().default(0),
   reps: integer('reps').notNull().default(0),
   lapses: integer('lapses').notNull().default(0),
-  state: integer('state').notNull().default(0),
+  state: integer('state').$type<0 | 1 | 2 | 3>().notNull().default(0),
   lastReview: integer('last_review'),
 });
 

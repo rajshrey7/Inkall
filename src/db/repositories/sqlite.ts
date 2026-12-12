@@ -1,6 +1,7 @@
 import { count, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
-import type { AppErrorCode, Result } from '../../core';
+import { run, StorageError } from './result';
+import { createInitialState } from '../../features/srs';
 import { cards, cardStates, decks } from '../schema';
 import type {
   CardRepository,
@@ -10,26 +11,6 @@ import type {
 } from './index';
 
 type Connection = Pick<ExpoSQLiteDatabase, 'select' | 'insert' | 'update'>;
-
-class StorageError extends Error {
-  constructor(readonly code: AppErrorCode) {
-    super(code);
-  }
-}
-
-async function run<T>(operation: () => T): Promise<Result<T>> {
-  try {
-    return { ok: true, value: operation() };
-  } catch (error) {
-    if (error instanceof StorageError)
-      return { ok: false, error: { code: error.code } };
-    const full = /SQLITE_FULL|disk is full/i.test(String(error));
-    return {
-      ok: false,
-      error: { code: full ? 'DISK_FULL' : 'STORAGE_FAILED' },
-    };
-  }
-}
 
 function findDeck(db: Connection, id: string) {
   const deck = db.select().from(decks).where(eq(decks.id, id)).get();
@@ -81,7 +62,9 @@ function saveBatch(
       })
       .run();
     if (!result.changes) continue;
-    db.insert(cardStates).values({ cardId: card.id, due: now }).run();
+    db.insert(cardStates)
+      .values(createInitialState(card.id, new Date(now)))
+      .run();
     saved.push(card);
   }
   if (saved.length)

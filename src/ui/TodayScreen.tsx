@@ -1,3 +1,4 @@
+import { ReviewPlan } from '../features/review/ReviewPlan';
 import { NotePreview } from '../features/generation/NotePreview';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,7 +30,10 @@ export default function TodayScreen() {
               <Button title="Reload decks" color="#31584D" onPress={refresh} />
             </View>
           ) : decks ? (
-            <DeckList decks={decks} />
+            <>
+              {decks.length > 0 && <ReviewPlan decks={decks} />}
+              <DeckList decks={decks} />
+            </>
           ) : (
             <Text style={styles.description}>Loading decks…</Text>
           )}
