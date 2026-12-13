@@ -50,3 +50,5 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [x] `feat/offline-evaluation` Establish Quick cards reference results and paired OCR scoring with synthetic tests.
 - [ ] Measure both native passes on real handwritten pages and the 6 GB phone.
 - [x] `feat/learn-question-types` Train and evaluate a small question selector independently of the app.
+- [x] `feat/ink-enhancement` Prototype pale blue rule suppression and adaptive stroke contrast. Compare against original images and the existing Kotlin filter using desktop OCR.
+- [ ] Check the candidate on real handwritten pages, especially numbers and thin annotations, before Android integration.

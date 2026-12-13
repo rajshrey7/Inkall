@@ -53,3 +53,7 @@ The 14,044 bytes measured by `npm run evaluate` describe only the serialized fit
 | Fresh checks | 10/20 | 16/20 | 10/20 | 16/20 |
 
 Both columns include the existing generator. The change measures the combination of classifier, templates and guards. Development examples influenced design. The 20 extra cases were authored after fixing the language guard and share vocabulary with training, so these results still need independent verification. Failure examples include French, binary encoding, voltage, and an unsupported verb. The challenge group stayed at 5/10. Before integration, compare with simple rules on independent student paragraphs and check each answer for accuracy, ambiguity, grammar and relevance.
+
+## Notebook images
+
+See [Notebook image enhancement](ink/README.md) for the pixel checks and three-way desktop OCR comparison.
