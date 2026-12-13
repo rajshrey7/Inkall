@@ -52,7 +52,8 @@
     "format": "prettier --write .",
     "evaluate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON research/evaluate.cjs",
     "evaluate:ocr": "node research/scans.cjs",
-    "preview:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON research/preview.cjs"
+    "preview:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON research/preview.cjs",
+    "evaluate:ink": "node research/ink/run.cjs"
   },
   "private": true,
   "jest": {
