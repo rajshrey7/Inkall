@@ -1,3 +1,4 @@
+import { Quiz } from '../quiz/Quiz';
 import { useState } from 'react';
 import { Alert, FlatList, Modal, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -144,6 +145,7 @@ function CardHeader({
   ) : (
     <View style={s.col}>
       <DeckHeader deck={deck} close={back} change={change} />
+      {!!cards.items?.length && <Quiz deckId={deck.id} cards={cards.items} refresh={reload} />}
       <Action
         title="Add card"
         icon={Plus}

@@ -1,0 +1,22 @@
+const { test, expect } = require('@jest/globals');
+const db = require('../test/database');
+const { generateQuiz } = require('../src/features/quiz/generator');
+test('attempt persists and missed cards get one optional Again rating atomically', async () => {
+  const saved = await db.storage.saveGenerated({ ...db.batch, deckName: 'Quiz' });
+  const deck = saved.value[0].deckId;
+  const questions = generateQuiz(saved.value).value;
+  const result = await require('../src/db').quizRepo.finish(deck, questions, ['wrong', 'wrong']);
+  expect(result.value.count).toBe(0);
+  db.restart();
+  const { quizRepo, advanced } = require('../src/db');
+  expect((await advanced.quizHistory(deck)).value[0].score).toBe(0);
+  const apply = () => quizRepo.retryMissed(result.value.attemptId);
+  db.file.exec("CREATE TRIGGER deny BEFORE INSERT ON reviews BEGIN SELECT RAISE(ABORT,'fail'); END");
+  expect((await apply()).ok).toBe(false);
+  db.file.exec('DROP TRIGGER deny');
+  expect((await apply()).ok).toBe(true);
+  expect((await apply()).ok).toBe(false);
+  expect(db.file.prepare('SELECT rating FROM reviews').all()).toEqual([{ rating: 1 }, { rating: 1 }]);
+  await db.storage.removeDeck(deck);
+  expect(db.file.prepare('select * from quiz_attempts').all()).toHaveLength(0);
+});
