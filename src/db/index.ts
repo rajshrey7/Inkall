@@ -5,7 +5,7 @@ import { createAdvancedRepository } from './repositories/advanced';
 import { studyDaysMigration } from './migrations/0003';
 import { createProgressRepository } from './repositories/progress';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
-import { uuid } from 'expo';
+import { newId } from '../core/runtime';
 import { openDatabaseSync } from 'expo-sqlite';
 import { addLearningSteps } from './migrations/0002';
 import { createReviewRepository } from './repositories/review';
@@ -40,10 +40,10 @@ function getDatabase(): ExpoSQLiteDatabase {
   }
 }
 
-export const reviewRepo = createReviewRepository(getDatabase, uuid.v4);
-export const storage = createRepositories(getDatabase, uuid.v4);
+export const reviewRepo = createReviewRepository(getDatabase, newId);
+export const storage = createRepositories(getDatabase, newId);
 
 export const progressRepo = createProgressRepository(getDatabase);
 export const advanced = createAdvancedRepository(getDatabase);
-export const quizRepo = createQuizRepo(getDatabase, uuid.v4);
-export const backupRepo = createBackupRepo(getDatabase, uuid.v4);
+export const quizRepo = createQuizRepo(getDatabase, newId);
+export const backupRepo = createBackupRepo(getDatabase, newId);
