@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { type Question, score } from '../../features/quiz/generator';
-import { quizzes, questions, attempts, cardStates, cards } from '../schema';
+import { decks, quizzes, questions, attempts, cardStates, cards } from '../schema';
 import { saveGrade } from './review';
 import { run, StorageError } from './result';
 
@@ -38,13 +38,14 @@ function apply(tx: Tx, attemptId: string, id: () => string) {
   const now = Date.now();
   for (const cardId of new Set(missed)) {
     const row = tx
-      .select({ state: cardStates })
+      .select({ state: cardStates, exam: decks.examDate })
       .from(cardStates)
       .innerJoin(cards, eq(cards.id, cardStates.cardId))
+      .innerJoin(decks, eq(cards.deckId, decks.id))
       .where(and(eq(cardStates.cardId, cardId), eq(cards.suspended, 0)))
       .get();
     if (!row || (row.state.lastReview ?? 0) > attempt.takenAt) throw new StorageError('REVIEW_STALE');
-    saveGrade(tx, row.state, 1, now, id());
+    saveGrade(tx, row.state, 1, now, id(), row.exam);
   }
   tx.update(attempts).set({ applied: 1 }).where(eq(attempts.id, attemptId)).run();
 }
