@@ -1,12 +1,14 @@
-# Inkall Android 0.0.5 preview
+# Inkall Android 0.0.6 preview
 
-This preview targets the existing Android application with version code 5. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
+This preview targets the existing Android application with version code 6. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 
 ## Automated checks
 
 Run the commands in the README with Node 24. The suite uses on-disk SQLite behind the Expo test adapter. It covers migration, rollback, countdowns, grading, quiz scores, reminder reconciliation and backup validation. A 1,000-card regression exercises planning, quiz generation, JSON export and restore, then reopens both decks. Android prebuild and Metro export check the native configuration and JS bundle. Device timings require a signed build.
 
 ## Device checks before release
+
+- [ ] Preview “The assembly was held in 1949. An array can store multiple values.” Check for a time question and a question about an array. Switch the date question to a blank and back. Edit it, save and verify the wording in a quiz. Repeat with on-device AI and check the source excerpts.
 
 - [ ] Install over the previous APK. Verify old decks, schedules, goals and streaks. Restart while offline and check the data again.
 - [ ] In airplane mode, import a camera photo, JPEG, selectable PDF and scanned PDF. Check spaces, edit the notes, save cards and review one. Try an empty scan and a locked PDF.
