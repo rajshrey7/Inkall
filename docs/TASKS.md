@@ -31,7 +31,7 @@
 - [x] 2.9 `feat/exam-date-ui`
 - [x] 2.10 `feat/exam-weighted-srs`
 - [x] 2.11 `feat/plan-screen`
-- [ ] 2.12 `feat/local-notifications`
+- [ ] 2.12 `feat/local-notifications` Implemented. Airplane-mode delivery awaits a phone test.
 - [x] 2.13 `feat/ui-polish`
 - [ ] 2.14 `feat/backup-export`
 - [ ] 2.15 `docs/v0.2-release`

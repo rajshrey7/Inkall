@@ -14,6 +14,7 @@ module.exports = ({ config }) => ({
     ],
   },
   plugins: [
+    'expo-notifications',
     ...config.plugins.map((entry) =>
       Array.isArray(entry) && entry[0] === 'expo-build-properties'
         ? [
