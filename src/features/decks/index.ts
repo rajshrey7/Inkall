@@ -1,9 +1,10 @@
 import type { AppErrorCode } from '../../core';
-import { storage } from '../../db';
+import { advanced, storage } from '../../db';
 import type { DeckTarget } from '../../db/repositories';
 import type { DraftCard } from '../generation';
 
 export const deckService = {
+  setExam: advanced.setExam,
   create: storage.create,
   async add(deckId: string, front: string, back: string) {
     const result = await storage.saveGenerated({

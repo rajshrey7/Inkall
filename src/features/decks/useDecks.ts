@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import type { Result } from '../../core';
@@ -16,8 +17,21 @@ function useLocalList<T>(read: () => Promise<Result<T[]>>) {
   }, [read]);
   useFocusEffect(
     useCallback(() => {
-      refresh();
+      let timer: ReturnType<typeof setTimeout>;
+      function sync() {
+        clearTimeout(timer);
+        refresh();
+        const next = new Date();
+        next.setHours(24, 0, 0, 0);
+        timer = setTimeout(sync, Math.max(1, +next - Date.now()));
+      }
+      sync();
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') sync();
+      });
       return () => {
+        clearTimeout(timer);
+        sub.remove();
         latest.current++;
       };
     }, [refresh]),

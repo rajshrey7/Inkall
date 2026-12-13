@@ -1,3 +1,4 @@
+import { ExamPicker } from '../exams/Exam';
 import { Quiz } from '../quiz/Quiz';
 import { useState } from 'react';
 import { Alert, FlatList, Modal, Text, View } from 'react-native';
@@ -145,6 +146,7 @@ function CardHeader({
   ) : (
     <View style={s.col}>
       <DeckHeader deck={deck} close={back} change={change} />
+      <ExamPicker deck={deck} change={change} />
       {!!cards.items?.length && <Quiz deckId={deck.id} cards={cards.items} refresh={reload} />}
       <Action
         title="Add card"
