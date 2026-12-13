@@ -28,6 +28,7 @@ test('daily counts are atomic, migrate from v2 and survive deck removal and rest
   expect((await progressRepo.read()).value.days[0].total).toBe(2);
   expect((await progressRepo.setGoal(0)).ok).toBe(false);
   await progressRepo.setGoal(25);
+  db.downgrade();
   db.file.exec('DROP TABLE study_days; PRAGMA user_version=2;');
   db.restart();
   await db.storage.removeDeck(saved.value[0].deckId);

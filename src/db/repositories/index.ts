@@ -2,6 +2,7 @@ import type { Result } from '../../core';
 import type { DraftCard } from '../../features/generation';
 
 export interface Deck {
+  examDate: number | null;
   id: string;
   name: string;
   createdAt: number;

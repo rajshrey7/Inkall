@@ -78,3 +78,10 @@ module.exports = {
     return storage;
   },
 };
+
+// Reconstruct a real pre-Phase 2 schema before testing upgrades.
+module.exports.downgrade = () => file.exec(`
+ DROP TABLE quiz_attempts; DROP TABLE quiz_questions; DROP TABLE quizzes;
+ DROP TABLE jobs; DROP TABLE model_assets; DROP INDEX idx_reviews_date;
+ ALTER TABLE decks DROP COLUMN exam_date; PRAGMA user_version=3;
+`);

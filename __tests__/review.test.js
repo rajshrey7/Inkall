@@ -3,6 +3,7 @@ const db = require('../test/database');
 const { batch, restart } = db;
 test('upgrades existing decks and persists scheduling and history across restarts', async () => {
   const saved = await db.storage.saveGenerated({ ...batch, deckName: 'DSA' });
+  db.downgrade();
   db.file.exec(
     'ALTER TABLE card_states DROP COLUMN learning_steps; PRAGMA user_version = 1',
   );
