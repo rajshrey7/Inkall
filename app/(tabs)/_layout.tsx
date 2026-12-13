@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import {
   House,
+  CalendarDays,
   Layers,
   SquarePlus,
   ChartNoAxesColumn,
@@ -11,6 +12,7 @@ const pages = [
   { name: 'index', title: 'Today', Icon: House },
   { name: 'decks', title: 'Decks', Icon: Layers },
   { name: 'create', title: 'Create', Icon: SquarePlus },
+  { name: 'plan', title: 'Plan', Icon: CalendarDays },
   { name: 'progress', title: 'Progress', Icon: ChartNoAxesColumn },
 ];
 export default function Layout() {

@@ -43,3 +43,14 @@ test('high risk future cards can be reviewed early once, without creating immedi
   expect((await reviewRepo.grade(queue[0], 3, +now)).ok).toBe(true);
   expect((await reviewRepo.queue(+now)).value.due).toHaveLength(0);
 });
+test('screen and queue use identical results after changing the exam budget', async () => {
+  const { reviewRepo, advanced } = require('../src/db');
+  const cards = Array.from({ length: 80 }, (_, i) => ({ ...db.batch.cards[0], front: String(i) }));
+  const id = (await db.storage.saveGenerated({ deckName: 'Large', cards, captureId: null })).value[0].deckId;
+  const t = Date.now();
+  await advanced.setExam(id, t + 4 * day);
+  await advanced.writeSetting('examLimit', '10');
+  const plan = (await reviewRepo.plans(t)).value;
+  expect(plan.plans[0].stats.budget).toBe(10);
+  expect(plan.plans[0].queue).toEqual((await reviewRepo.queue(t)).value.due.map((c) => c.id));
+});
