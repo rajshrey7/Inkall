@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 internal object OfflineOcr {
   // Called on Dispatchers.IO. Keep a timed-out bitmap alive until the ML task releases it.
-  fun recognize(context: Context, bitmap: Bitmap): ReadResult {
+  fun recognize(context: Context, bitmap: Bitmap, orderLines: Boolean = false): ReadResult {
     var processing = false
     try {
       return readWithFallback(
@@ -23,7 +23,10 @@ internal object OfflineOcr {
             processing = true
             val result = Tasks.await(task, 15, TimeUnit.SECONDS)
             processing = false
-            result.text
+            if (!orderLines) result.text
+            else result.textBlocks.flatMap { it.lines }
+              .sortedBy { it.boundingBox?.centerY() ?: Int.MAX_VALUE }
+              .joinToString("\n") { it.text }
           } finally {
             client.close()
           }
