@@ -1,7 +1,8 @@
 import { Camera, Image, FileText, X } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Switch, Pressable, Text, View } from 'react-native';
 import { s, c, Field, Action, IconButton, Notice } from '../../ui/kit';
 import type { useCapture } from './useCapture';
+import { ScanReview } from './ScanReview';
 const options = [
   ['camera', 'Camera', Camera],
   ['image', 'Image', Image],
@@ -59,7 +60,7 @@ function PdfPage({ capture, disabled: blocked }: Props) {
         <Text style={s.hint}>of {doc.pages}</Text>
       </View>
       <Action
-        title="Append page to notes"
+        title={capture.manual ? 'Read handwritten page' : 'Append page to notes'}
         tone="soft"
         disabled={blocked || !/^\d+$/.test(page) || Number(page) < 1 || Number(page) > doc.pages}
         onPress={add}
@@ -72,10 +73,28 @@ export function ImportBar({ capture, disabled }: Props) {
   const Component = doc ? PdfPage : Sources;
   return (
     <View style={s.col}>
+      <View style={s.spread}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.title}>Handwriting</Text>
+          <Text style={s.hint}>
+            {capture.manual
+              ? 'Compare two scans. Use a straight, close photo of one column.'
+              : 'Turn on for handwritten images and scanned PDFs.'}
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel="Handwriting"
+          value={capture.manual}
+          onValueChange={capture.setManual}
+          disabled={busy || disabled}
+          trackColor={{ true: c.pine }}
+        />
+      </View>
+      {capture.scan && <ScanReview scan={capture.scan} accept={capture.accept} cancel={capture.cancel} />}
       <Component capture={capture} disabled={busy || disabled} />
       {busy && (
         <Text accessibilityLiveRegion="polite" style={s.hint}>
-          Reading on this device…
+          {capture.manual ? 'Reading the page and enhancing contrast…' : 'Reading on this device…'}
         </Text>
       )}
       <Notice message={error} />

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { requireOptionalNativeModule } from 'expo';
-import { recognize, countPages, readerMessage, type Reader } from '../ocr';
+import { handwriting, type Scan, recognize, countPages, readerMessage, type Reader } from '../ocr';
 import { discard, pick, type InputKind, type Source } from './index';
 
 const reader = requireOptionalNativeModule<Reader>('InkallReader');
@@ -56,8 +56,7 @@ function useImportTask() {
   }
   return { busy, error, warn, run };
 }
-export function useCapture(append: (text: string) => void) {
-  const { busy, error, warn, run } = useImportTask();
+function useDocument() {
   const [doc, setDoc] = useState<Document>();
   const [page, select] = useState('1');
   useEffect(
@@ -66,16 +65,31 @@ export function useCapture(append: (text: string) => void) {
     },
     [doc],
   );
-
-  async function read(source: Source, n?: number) {
-    const result = await recognize(reader, source.uri, n);
-    if (!result.ok) return warn(readerMessage(result.error.code));
-    append(result.value);
-    if (n && doc && n < doc.pages) select(String(n + 1));
-  }
-  function open(next: Document) {
+  function open(next?: Document) {
     setDoc(next);
     select('1');
+  }
+  return { doc, page, select, open };
+}
+export function useCapture(append: (text: string) => void) {
+  const { busy, error, warn, run } = useImportTask();
+  const { doc, page, select, open } = useDocument();
+  const [manual, setManual] = useState(false);
+  const [scan, review] = useState<Scan>();
+  function accept(text: string) {
+    review(undefined);
+    append(text);
+    if (doc && Number(page) < doc.pages) select(String(Number(page) + 1));
+  }
+  async function read(source: Source, n?: number) {
+    if (manual) {
+      const result = await handwriting(reader, source.uri, n);
+      if (!result.ok) return warn(readerMessage(result.error.code));
+      return review(result.value);
+    }
+    const result = await recognize(reader, source.uri, n);
+    if (!result.ok) return warn(readerMessage(result.error.code));
+    accept(result.value);
   }
   return {
     busy,
@@ -83,8 +97,13 @@ export function useCapture(append: (text: string) => void) {
     doc,
     page,
     select,
+    manual,
+    setManual,
+    scan,
+    accept,
+    cancel: () => review(undefined),
     close: () => {
-      setDoc(undefined);
+      open();
       warn('');
     },
     choose: (kind: InputKind) => run(() => chooseSource(kind, warn, open, read)),

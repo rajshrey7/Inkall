@@ -1,6 +1,6 @@
-# Inkall Android 0.0.4 preview
+# Inkall Android 0.0.5 preview
 
-This preview targets the existing Android application with version code 4. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
+This preview targets the existing Android application with version code 5. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 
 ## Automated checks
 
@@ -10,6 +10,7 @@ Run the commands in the README with Node 24. The suite uses on-disk SQLite behin
 
 - [ ] Install over the previous APK. Verify old decks, schedules, goals and streaks. Restart while offline and check the data again.
 - [ ] In airplane mode, import a camera photo, JPEG, selectable PDF and scanned PDF. Check spaces, edit the notes, save cards and review one. Try an empty scan and a locked PDF.
+- [ ] Compare Original and Enhanced on handwritten pages. Check each line against the source, including names and units. Cancel once and confirm the notes stay unchanged. Accept one edit and check it appears once. Verify question wording and source excerpts.
 - [ ] Generate a mixed quiz from eight distinct cards. Miss one and rate it Again once. Check progress. Repeat without the optional model and with a verified installed model.
 - [ ] Set an exam more than two days away. Compare Plan and Today. Change the daily cap, then move the exam to tomorrow. Check that new cards wait. Clear the date to resume ordinary study.
 - [ ] Enable reminders for a few minutes ahead, background the app and confirm delivery in airplane mode. Verify the additional alert at the 48-hour boundary. Reschedule and disable reminders. Check denied permissions and reboot behavior.

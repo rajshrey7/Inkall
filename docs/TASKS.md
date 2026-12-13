@@ -42,3 +42,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 
 - [x] `fix/android-imports` Add offline OCR recovery for images and PDFs, direct PDF text extraction on API 35+, and specific import errors.
 - [x] `fix/study-quality` Keep complete facts in cards, filter ambiguous prompts and match quiz options by topic and answer type.
+- [x] `fix/handwriting` Add separate offline scan passes and editable comparison for photos and scanned PDFs. Accuracy on the user's handwriting still needs device testing.
