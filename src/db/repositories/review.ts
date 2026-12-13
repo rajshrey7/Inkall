@@ -1,3 +1,4 @@
+import { earlyEligible } from '../../features/srs/planner';
 import { readPlans } from './plan';
 import { recordStudy } from './progress';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -47,7 +48,7 @@ function currentState(tx: Pick<ExpoSQLiteDatabase, 'select'>, item: ReviewCard, 
     )
     .get();
   if (!row) throw new StorageError('REVIEW_STALE');
-  if (row.previous.due > now && !readPlans(tx, new Date(now)).ids.includes(item.id))
+  if (row.previous.due > now && !earlyEligible(row.previous, new Date(now), row.exam))
     throw new StorageError('REVIEW_STALE');
   return row;
 }
