@@ -51,7 +51,8 @@
     "test": "jest --runInBand",
     "format": "prettier --write .",
     "evaluate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON research/evaluate.cjs",
-    "evaluate:ocr": "node research/scans.cjs"
+    "evaluate:ocr": "node research/scans.cjs",
+    "preview:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON research/preview.cjs"
   },
   "private": true,
   "jest": {

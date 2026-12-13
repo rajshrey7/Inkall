@@ -1,21 +1,8 @@
-// Node 24 strips types. Resolve the app's extensionless TypeScript imports locally.
-const { registerHooks } = require('node:module');
-const { existsSync } = require('node:fs');
-const { fileURLToPath } = require('node:url');
-registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier.startsWith('.') && context.parentURL?.endsWith('.ts')) {
-      const path = new URL(specifier + '.ts', context.parentURL);
-      if (existsSync(fileURLToPath(path))) return next(path.href, context);
-    }
-    return next(specifier, context);
-  },
-});
-const { fromNotes } = require('../src/features/generation/rules.ts');
+const { fromNotes, candidate, bytes, count } = require('./load.cjs');
 const examples = require('./cards');
 const { evaluate } = require('./score');
-function report(name, generate) {
-  const { scores, failures } = evaluate(examples, generate);
+function report(name, generate, cases = examples) {
+  const { scores, failures } = evaluate(cases, generate);
   console.log(name);
   console.table(scores);
   if (process.argv.includes('--details')) {
@@ -24,3 +11,8 @@ function report(name, generate) {
   }
 }
 report('Quick cards (no model)', fromNotes);
+console.log(count, 'training phrases,', bytes, 'bytes of fitted JSON in memory');
+report('Experimental question selector + Quick cards', candidate);
+const check = require('./check');
+report('Fresh checks · Quick cards', fromNotes, check);
+report('Fresh checks · Experimental', candidate, check);
