@@ -10,6 +10,7 @@ export const grades = [
   { label: 'Easy', rating: Rating.Easy },
 ] as const;
 
+const intensive = fsrs({ enable_fuzz: false, request_retention: 0.95 });
 const scheduler = fsrs({ enable_fuzz: false });
 
 function serialize(cardId: string, card: Card, elapsedDays: number): CardState {
@@ -36,9 +37,12 @@ export function scheduleReview(
   previous: CardState,
   grade: Grade,
   now: Date,
+  opts: { examDate?: Date } = {},
 ): CardState {
+  const exam = opts.examDate;
+  const engine = exam && exam > now && +exam - +now <= 14 * 86400000 ? intensive : scheduler;
   const last = previous.lastReview;
-  const { card } = scheduler.next(
+  const { card } = engine.next(
     {
       due: new Date(previous.due),
       stability: previous.stability,
@@ -53,7 +57,16 @@ export function scheduleReview(
     now,
     grade,
   );
-  const elapsed =
-    last === null ? 0 : Math.floor((now.getTime() - last) / 86400000);
-  return serialize(previous.cardId, card, elapsed);
+  const elapsed = last === null ? 0 : Math.floor((now.getTime() - last) / 86400000);
+  const result = serialize(previous.cardId, card, elapsed);
+  if (exam && exam > now) {
+    const cutoff = new Date(exam);
+    cutoff.setDate(cutoff.getDate() - 1);
+    // Once the cutoff has passed, never schedule into the past.
+    if (cutoff > now && result.due > +cutoff) {
+      result.due = +cutoff;
+      result.scheduledDays = Math.floor((+cutoff - +now) / 86400000);
+    }
+  }
+  return result;
 }

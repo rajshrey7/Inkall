@@ -29,7 +29,7 @@
 - [x] 2.7 `feat/quiz-generator`
 - [x] 2.8 `feat/quiz-screen`
 - [x] 2.9 `feat/exam-date-ui`
-- [ ] 2.10 `feat/exam-weighted-srs`
+- [x] 2.10 `feat/exam-weighted-srs`
 - [ ] 2.11 `feat/plan-screen`
 - [ ] 2.12 `feat/local-notifications`
 - [x] 2.13 `feat/ui-polish`
