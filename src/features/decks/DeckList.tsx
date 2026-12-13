@@ -1,3 +1,4 @@
+import { countdown } from '../exams/calendar';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight, Layers, Plus } from 'lucide-react-native';
@@ -29,6 +30,7 @@ function DeckRow({ deck, open }: { deck: DeckSummary; open: () => void }) {
         </Text>
         <Text style={s.hint}>
           {deck.cardCount} {deck.cardCount === 1 ? 'card' : 'cards'}
+          {deck.examDate ? "  ·  " + countdown(deck.examDate) : ""}
         </Text>
       </View>
       <ChevronRight color={c.muted} size={20} />

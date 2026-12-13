@@ -1,3 +1,4 @@
+import { NextExam } from '../features/exams/Exam';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { ArrowRight, Feather, Flame, ChevronRight, Plus, Layers } from 'lucide-react-native';
@@ -88,6 +89,7 @@ export default function TodayScreen() {
   return (
     <Page>
       <Masthead streak={progress.stats?.streak} />
+      {decks && <NextExam decks={decks} />}
       <Notice message={error || progress.error} />
       {!!(error || progress.error) && (
         <Action

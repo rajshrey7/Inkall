@@ -28,7 +28,7 @@
 - [x] 2.6 `feat/llm-card-generator`
 - [x] 2.7 `feat/quiz-generator`
 - [x] 2.8 `feat/quiz-screen`
-- [ ] 2.9 `feat/exam-date-ui`
+- [x] 2.9 `feat/exam-date-ui`
 - [ ] 2.10 `feat/exam-weighted-srs`
 - [ ] 2.11 `feat/plan-screen`
 - [ ] 2.12 `feat/local-notifications`
