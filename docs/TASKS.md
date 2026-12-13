@@ -5,7 +5,7 @@
 - [x] `feat/save-to-deck` Save typed-note previews to local decks and test SQLite close, reopen and rollback.
 - [x] 1.1 `feat/project-scaffold`
 - [x] 1.2 `feat/core-types`
-- [ ] 1.3 `feat/db-schema`
+- [x] 1.3 `feat/db-schema`
 - [ ] 1.4 `feat/repositories`
 - [x] 1.5 `feat/srs-core`
 - [x] 1.6 `feat/capture-flow`
