@@ -5,8 +5,8 @@ test('recognizes term definitions, skips incomplete lines and removes duplicate 
   const input =
     'Stack: Last in, first out\r\n• Queue - First in, first out\nStack: last in, first out\nHeading\nEmpty:   ';
   expect(generateDefinitions(input)).toEqual([
-    { front: 'What is Stack?', back: 'Last in, first out' },
-    { front: 'What is Queue?', back: 'First in, first out' },
+    { front: 'In what order are elements removed from a stack?', back: 'Last in, first out' },
+    { front: 'In what order are elements removed from a queue?', back: 'First in, first out' },
   ]);
 });
 test('supports ordinary paragraphs, mixed notes and repeated lines', () => {
@@ -17,7 +17,7 @@ test('supports ordinary paragraphs, mixed notes and repeated lines', () => {
   ).toEqual([
     { front: 'What is the capital of France?', back: 'Paris' },
     { front: 'What does CPU stand for?', back: 'central processing unit' },
-    { front: 'What is Stack?', back: 'LIFO' },
+    { front: 'In what order are elements removed from a stack?', back: 'LIFO' },
   ]);
   expect(fromNotes('India gained independence in 1947.')).toEqual([
     { front: 'India gained independence in _____.', back: '1947' },

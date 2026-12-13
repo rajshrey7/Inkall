@@ -84,7 +84,15 @@ export function clearCards(cards: Card[]) {
 }
 export function fill(card: Card) {
   const direct = { prompt: card.front + (/_{2,}/.test(card.front) ? '' : '\n____'), answer: card.back };
-  if (words(card.back).length <= 3 || /_{2,}/.test(card.front)) return direct;
+  if (/_{2,}/.test(card.front)) return direct;
+  // Leave the condition visible and ask for the entire measurement, including the unit.
+  const quantity =
+    /^([+-]?\d[\d,.]*(?: × 10\^?-?\d+)?\s*(?:°[CF]|[a-zA-ZµΩ]+(?:\/[a-zA-Z]+)?[²³]?|%)) ((?:at|in|near|under|for|when) .+)$/i.exec(
+      card.back,
+    );
+  if (quantity && !contains(card.front, quantity[1]))
+    return { prompt: card.front + '\n____ ' + quantity[2], answer: quantity[1] };
+  if (words(card.back).length <= 5 || /^[+-]?\d/.test(card.back)) return direct;
   const terms = Array.from(card.back.matchAll(/[\p{L}\p{N}]+(?:[-'][\p{L}\p{N}]+)*/gu));
   const eligible = terms.filter(
     ([w]) =>
@@ -92,7 +100,9 @@ export function fill(card: Card) {
       !contains(card.front, w) &&
       terms.filter(([other]) => canonical(other) === canonical(w)).length === 1,
   );
-  const term = eligible.find(([w]) => /^[A-Z]{2,}$|^\d+$/.test(w)) ?? eligible.find(([w]) => w.length >= 4);
+  const term =
+    eligible.find(([w]) => /^[A-Z]{2,}$/.test(w)) ??
+    eligible.filter(([w]) => w.length >= 4).sort((a, b) => b[0].length - a[0].length)[0];
   if (!term) return direct;
   const masked = card.back.slice(0, term.index) + '____' + card.back.slice(term.index + term[0].length);
   return { prompt: card.front + '\n' + masked, answer: term[0] };

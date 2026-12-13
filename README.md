@@ -2,7 +2,7 @@
 
 Inkall turns notes into editable flashcards and schedules reviews with FSRS. Typed notes, image recognition, PDF page recognition and reviews work offline. Optional AI uses a one-time model download and runs locally on supported 64-bit Android devices.
 
-## Install the 0.0.5 preview
+## Install the 0.0.6 preview
 
 Keep the installed app and its data. Use the same Expo project, Android package and signing key as your first preview. Do not uninstall the old app to resolve a signature error. Uninstalling clears local decks.
 
@@ -11,7 +11,7 @@ From your existing Git checkout on Windows, use the following commands in Comman
 ```bat
 cd /d D:\Inkall-Dev
 git fetch origin
-git switch -c inkall-v005 origin/dev
+git switch -c inkall-v006 origin/dev
 npm ci
 npx eas-cli@latest project:info
 npx eas-cli@latest build --platform android --profile preview
@@ -56,6 +56,9 @@ On Android 15 and newer, Inkall first looks for selectable PDF text. For photos 
 2. Correct the text. Imported text appends to existing notes. Source files are temporary and original documents are left untouched. Save cards before closing the app.
 3. **Preview quick cards** uses local rules for up to 40 drafts. For AI, expand **On-device AI** and download the 491 MB Qwen2.5 0.5B Instruct model. Have at least 600 MB free. The model can be removed without deleting decks.
 4. **Generate with AI** works on sections up to 1,800 characters and produces up to five drafts. Check answers before saving. If inference fails, the preview identifies the rule-based fallback. Switch AI off for longer passages.
+5. Check the source under each draft when available. Inkall uses the sentence to phrase English questions and keeps a blank in the original sentence for some tricky facts. Tap **Use original wording with a blank** when offered, then **Use question** to switch back. Editing the draft keeps your changes and removes this switch.
+
+These changes apply to new drafts. To revisit older questions, edit the existing cards or preview the corrected notes again in a separate deck.
 
 ## Development
 
