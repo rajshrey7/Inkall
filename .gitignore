@@ -44,3 +44,7 @@ yarn-error.*
 /models/
 *.part
 coverage/
+
+# Private evaluation data and experiment output
+/research/private/
+/research/output/

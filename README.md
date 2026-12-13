@@ -78,3 +78,7 @@ For a local development build run `npm run android`. The Expo prebuild plugin ad
 ## Device acceptance
 
 Install over the previous preview. Check an existing deck, edit a card, rename a test deck and confirm the schedule persists. Import a camera image and a scanned PDF page. Correct extracted text, preview and save cards. Download the model, enable airplane mode and generate a draft from a short paragraph. Confirm whether it used AI or the fallback. Set a daily goal of one, grade a card and reopen Inkall. Check that the deck, goal and daily count survived. Delete only the temporary test deck and verify the study count stays the same.
+
+## Offline research
+
+See [Inkall Intelligence experiments](research/README.md) for local card and handwriting evaluation.
