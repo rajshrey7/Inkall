@@ -1,3 +1,4 @@
+import { BackupAction } from '../backup/BackupAction';
 import { ExamPicker } from '../exams/Exam';
 import { Quiz } from '../quiz/Quiz';
 import { useState } from 'react';
@@ -177,6 +178,7 @@ export function DeckDetail(props: Props) {
           contentContainerStyle={s.body}
           keyExtractor={(card) => card.id}
           ListHeaderComponent={<CardHeader {...state} />}
+          ListFooterComponent={editing === undefined ? <BackupAction deckId={props.deck.id}/> : undefined}
           ListEmptyComponent={
             editing === undefined && !cards.error ? (
               <Text style={s.hint}>
