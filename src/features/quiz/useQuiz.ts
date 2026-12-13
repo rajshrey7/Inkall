@@ -12,22 +12,12 @@ export function useQuiz(deckId: string, cards: StoredCard[], refresh: () => void
   const [error, warn] = useState('');
   const [busy, wait] = useState(false);
   const lock = useRef(false);
-  const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
-  const start = async () => {
-    controller.current?.abort();
-    const task = (controller.current = new AbortController());
-    warn('');
-    wait(true);
-    const result = await quizService.start(cards, task.signal);
-    if (task.signal.aborted) return;
-    wait(false);
-    if (!result.ok) return warn('Add an active card to start a quiz.');
-    set(result.value);
+  const { start, cancel } = useStart(cards, warn, wait, (questions) => {
+    set(questions);
     update([]);
     finish(undefined);
     mark(false);
-  };
+  });
   async function answer(text: string) {
     if (lock.current || summary || !text.trim()) return;
     const next = [...answers, text.trim()];
@@ -44,7 +34,7 @@ export function useQuiz(deckId: string, cards: StoredCard[], refresh: () => void
   }
   const apply = useApply(summary, mark, warn, refresh);
   function close() {
-    controller.current?.abort();
+    cancel();
     wait(false);
     set([]);
     warn('');
@@ -73,4 +63,26 @@ function useApply(
     warn('');
     refresh();
   };
+}
+
+function useStart(
+  cards: StoredCard[],
+  warn: (message: string) => void,
+  wait: (busy: boolean) => void,
+  ready: (items: Question[]) => void,
+) {
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  const start = async () => {
+    controller.current?.abort();
+    const task = (controller.current = new AbortController());
+    warn('');
+    wait(true);
+    const result = await quizService.start(cards, task.signal);
+    if (task.signal.aborted) return;
+    wait(false);
+    if (!result.ok) return warn('Add an active card to start a quiz.');
+    ready(result.value);
+  };
+  return { start, cancel: () => controller.current?.abort() };
 }

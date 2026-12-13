@@ -34,7 +34,7 @@
 - [ ] 2.12 `feat/local-notifications` Implemented. Airplane-mode delivery awaits a phone test.
 - [x] 2.13 `feat/ui-polish`
 - [x] 2.14 `feat/backup-export`
-- [ ] 2.15 `docs/v0.2-release`
+- [ ] 2.15 `docs/v0.2-release` Preview notes and regression tests ready. Device exit checks and release tag pending.
 
 Task 1.1 requires a successful device launch showing Today, plus passing typecheck, lint and tests.
 

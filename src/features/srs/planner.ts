@@ -29,6 +29,10 @@ function regular(states: CardState[], now: Date, opts: Options) {
   return { queue, stats: { budget: queue.length, weak: 0, projected: null, final: false, days: null } };
 }
 
+export function earlyEligible(s: CardState, now: Date, exam: number | null) {
+  if (!exam || exam <= +now || !s.reps || (s.lastReview ?? 0) >= localStart(now)) return false;
+  return 1 - recall(s, exam) > (exam - +now <= 2 * day ? 0.2 : 0.4);
+}
 export function buildDailyPlan(states: CardState[], now: Date, opts: Options = {}) {
   const exam = opts.examDate;
   if (!exam || exam <= now) return regular(states, now, opts);
@@ -46,7 +50,7 @@ export function buildDailyPlan(states: CardState[], now: Date, opts: Options = {
   const candidates = rows.filter(({ s, risk }) => {
     if (final && (!s.reps || risk <= 0.2)) return false;
     if (s.due <= +now) return true;
-    return s.reps > 0 && (s.lastReview ?? 0) < midnight && (final || risk > 0.4);
+    return earlyEligible(s, now, +exam);
   });
   candidates.sort((a, b) => (final ? b.risk - a.risk : b.priority - a.priority || a.s.due - b.s.due));
   const budget = final ? candidates.length : Math.min(limit, Math.ceil((due + weak + fresh + done) / days));

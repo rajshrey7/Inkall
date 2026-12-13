@@ -147,7 +147,10 @@ function CardHeader({
   ) : (
     <View style={s.col}>
       <DeckHeader deck={deck} close={back} change={change} />
-      <ExamPicker deck={deck} change={change} />
+      <View style={[s.row, { flexWrap: 'wrap' }]}>
+        <View style={{ flexGrow: 1, flexBasis: 160 }}><ExamPicker deck={deck} change={change} /></View>
+        <BackupAction deckId={deck.id} />
+      </View>
       {!!cards.items?.length && <Quiz deckId={deck.id} cards={cards.items} refresh={reload} />}
       <Action
         title="Add card"
@@ -178,7 +181,6 @@ export function DeckDetail(props: Props) {
           contentContainerStyle={s.body}
           keyExtractor={(card) => card.id}
           ListHeaderComponent={<CardHeader {...state} />}
-          ListFooterComponent={editing === undefined ? <BackupAction deckId={props.deck.id}/> : undefined}
           ListEmptyComponent={
             editing === undefined && !cards.error ? (
               <Text style={s.hint}>
