@@ -81,7 +81,10 @@ function useStart(
     const result = await quizService.start(cards, task.signal);
     if (task.signal.aborted) return;
     wait(false);
-    if (!result.ok) return warn('Add an active card to start a quiz.');
+    if (!result.ok)
+      return warn(
+        'Use active cards with distinct questions and clear answers. Check for conflicting or repeated cards.',
+      );
     ready(result.value);
   };
   return { start, cancel: () => controller.current?.abort() };

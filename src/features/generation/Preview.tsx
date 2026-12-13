@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Modal, Text, View } from 'react-native';
 import { ArrowLeft, Trash2 } from 'lucide-react-native';
 import { Action, Field, IconButton, Page, s } from '../../ui/kit';
 import type { DeckSummary } from '../../db/repositories';
 import { SaveToDeck } from '../decks/SaveToDeck';
 import type { DraftCard } from './index';
+import { facts } from './facts';
+import { evidence } from './evidence';
 type Props = {
+  notes: string;
   decks: DeckSummary[];
   cards: DraftCard[];
   close: () => void;
@@ -17,11 +20,13 @@ function Draft({
   index,
   edit,
   remove,
+  quote,
 }: {
   card: DraftCard;
   index: number;
   edit: (value: DraftCard) => void;
   remove: () => void;
+  quote?: string;
 }) {
   return (
     <View style={s.panel}>
@@ -43,12 +48,17 @@ function Draft({
         placeholder="Answer"
         onChangeText={(back) => edit({ ...card, back })}
       />
+      {!!quote && <Text style={s.hint}>From your notes · {quote}</Text>}
     </View>
   );
 }
-export function Preview({ cards, decks, message, close, onSaved }: Props) {
-  const [drafts, set] = useState(cards);
-  const valid = drafts.every((d) => d.front.trim() && d.back.trim());
+export function Preview({ notes, cards, decks, message, close, onSaved }: Props) {
+  const [drafts, set] = useState(() => {
+    const source = facts(notes);
+    return cards.map((card) => ({ card, quote: evidence(card, source) }));
+  });
+  const values = useMemo(() => drafts.map((d) => d.card), [drafts]);
+  const valid = values.every((d) => d.front.trim() && d.back.trim());
   return (
     <Modal visible onRequestClose={close} animationType="slide">
       <Page modal>
@@ -59,18 +69,21 @@ export function Preview({ cards, decks, message, close, onSaved }: Props) {
           </Text>
         </View>
         <Text style={s.hint}>{message} Edit either side before saving.</Text>
-        {drafts.map((card, i) => (
+        {drafts.map(({ card, quote }, i) => (
           <Draft
             key={i}
             card={card}
+            quote={quote}
             index={i}
-            edit={(value) => set((old) => old.map((item, j) => (i === j ? value : item)))}
+            edit={(value) =>
+              set((old) => old.map((item, j) => (i === j ? { ...item, card: value } : item)))
+            }
             remove={() => set((old) => old.filter((_, j) => j !== i))}
           />
         ))}
         {drafts.length > 0 ? (
           <>
-            <SaveToDeck decks={decks} cards={drafts} valid={valid} onSaved={onSaved} />
+            <SaveToDeck decks={decks} cards={values} valid={valid} onSaved={onSaved} />
             {!valid && <Text style={s.error}>Fill in both sides of every card.</Text>}
           </>
         ) : (

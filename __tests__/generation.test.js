@@ -15,7 +15,7 @@ test('supports ordinary paragraphs, mixed notes and repeated lines', () => {
       'Paris is the capital of France. CPU stands for central processing unit.\nParis is the capital of France.\nStack: LIFO',
     ),
   ).toEqual([
-    { front: 'What is Paris?', back: 'the capital of France' },
+    { front: 'What is the capital of France?', back: 'Paris' },
     { front: 'What does CPU stand for?', back: 'central processing unit' },
     { front: 'What is Stack?', back: 'LIFO' },
   ]);
@@ -23,4 +23,33 @@ test('supports ordinary paragraphs, mixed notes and repeated lines', () => {
     { front: 'India gained independence in _____.', back: '1947' },
   ]);
   expect(fromNotes('Heading\nEmpty:  \n')).toEqual([]);
+});
+test('keeps complete answers, handles wrapped notes and asks about purpose and location', () => {
+  expect(
+    fromNotes(
+      'Leaves absorb\ncarbon dioxide. Plants use sunlight to make food. Photosynthesis occurs in chloroplasts.',
+    ),
+  ).toEqual([
+    { front: 'What do leaves absorb?', back: 'carbon dioxide' },
+    { front: 'What do plants use to make food?', back: 'sunlight' },
+    { front: 'Where does photosynthesis occur?', back: 'in chloroplasts' },
+  ]);
+  expect(fromNotes('A stack stores elements in last-in, first-out order.')[0]).toEqual({
+    front: 'In what order does a stack store elements?',
+    back: 'last-in, first-out order',
+  });
+});
+test('keeps explicit questions and drops boilerplate, vague fragments and conflicting answers', () => {
+  const result = fromNotes(
+    'Chapter 3: Basics\nName the following terms from the passage\nPage 15\nIt is complicated.\nCPU: X\nCPU: Y\nQ: What does RAM stand for?\nA: Random Access Memory',
+  );
+  expect(result).toEqual([{ front: 'What does RAM stand for?', back: 'Random Access Memory' }]);
+});
+test('asks for specific counts and conversions', () => {
+  expect(
+    fromNotes('A byte has 8 bits. Photosynthesis converts light energy into chemical energy.'),
+  ).toEqual([
+    { front: 'How many bits does a byte have?', back: '8' },
+    { front: 'What does photosynthesis convert light energy into?', back: 'chemical energy' },
+  ]);
 });
