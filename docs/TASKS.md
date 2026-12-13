@@ -44,3 +44,9 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [x] `fix/study-quality` Keep complete facts in cards, filter ambiguous prompts and match quiz options by topic and answer type.
 - [x] `fix/handwriting` Add separate offline scan passes and editable comparison for photos and scanned PDFs. Accuracy on the user's handwriting still needs device testing.
 - [x] `fix/question-wording` Build focused English prompts from source sentences, check AI suggestions for conflicts, offer reversible blanks before saving and preserve measurements in quiz blanks.
+
+## Inkall Intelligence experiments
+
+- [x] `feat/offline-evaluation` Establish Quick cards reference results and paired OCR scoring with synthetic tests.
+- [ ] Measure both native passes on real handwritten pages and the 6 GB phone.
+- [ ] `feat/learn-question-types` Train and evaluate a small question selector independently of the app.
