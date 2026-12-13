@@ -40,3 +40,22 @@ test('sparse decks work without a model and can optionally add alternatives', as
   ).toHaveLength(4);
   expect((await makeQuiz([{ ...one[0], suspended: 1 }], signal)).ok).toBe(false);
 });
+test('prefers related choices and excludes mismatched answer types and ambiguous prompts', () => {
+  const facts = [
+    ['What is the capital of India?', 'New Delhi'],
+    ['What is the capital of France?', 'Paris'],
+    ['What is the capital of Japan?', 'Tokyo'],
+    ['What is the capital of Italy?', 'Rome'],
+    ['What is the area of India?', '3287263 km'],
+    ['What is a stack?', 'LIFO'],
+    ['Which one?', 'A'],
+    ['Which one?', 'B'],
+  ];
+  const qs = generateQuiz(
+    facts.map(([front, back], i) => ({ id: String(i), front, back })),
+    () => 0.999,
+  ).value;
+  expect(qs[0].options.sort()).toEqual(['New Delhi', 'Paris', 'Rome', 'Tokyo']);
+  expect(qs.some((q) => q.prompt.includes('Which one'))).toBe(false);
+  expect(qs.find((q) => q.cardId === '4').kind).toBe('fill');
+});

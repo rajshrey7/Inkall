@@ -31,3 +31,5 @@ The plan and review screens use the same readPlans result. Exam dates anchor at 
 LocalAlarms in src/features/reminders/schedule handles permission, listing, scheduling and cancellation. Only IDs beginning with inkall.study. are managed. A null minute disables both kinds of reminders. The daily choice is minutes since midnight. Reminder text contains no study content.
 
 BackupFiles in src/features/backup/files uses the Android pickers. The validated format is defined in src/features/backup/format. Export checks the written text. Imports reject unknown fields and duplicate cards and create new IDs in one transaction. Deck copies retain FSRS states without duplicating the original review log.
+
+Generated cards must keep answers grounded in the supplied notes. The local model output is filtered for same-sentence support, answer leakage and ambiguity. Source excerpts are only for preview. Quizzes skip conflicting prompts, prefer compatible options and can use fewer questions when facts are sparse. Existing decks are never rewritten.

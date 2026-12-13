@@ -9,7 +9,7 @@ const messages = {
   DOWNLOAD_FAILED: 'Download failed. Check your connection and retry.',
   AI_LIMIT: 'AI accepts up to 1,800 characters. Shorten your notes or use quick cards.',
   CARD_LIMIT: 'Split your notes into sections of up to 40 cards each.',
-  INVALID_CARDS: 'Try a full sentence or a term and definition separated by a colon.',
+  INVALID_CARDS: 'No clear fact found. Check the scan or write a full fact such as “Leaves absorb carbon dioxide.”',
   CANCELLED: '',
 };
 function useModelTask() {

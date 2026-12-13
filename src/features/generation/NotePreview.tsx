@@ -39,7 +39,18 @@ function useNotes(refresh: () => void) {
     reset();
     void ai.preview(notes.trim(), setDraft);
   }
-  return { ai, notes, setNotes, capture, draft, notice, preview, reset, saved, close: () => setDraft(undefined) };
+  return {
+    ai,
+    notes,
+    setNotes,
+    capture,
+    draft,
+    notice,
+    preview,
+    reset,
+    saved,
+    close: () => setDraft(undefined),
+  };
 }
 type Notes = ReturnType<typeof useNotes>;
 function Entry({ notes, ai, setNotes, reset }: Notes) {
@@ -59,7 +70,9 @@ function Entry({ notes, ai, setNotes, reset }: Notes) {
           setNotes(text);
         }}
       />
-      <Text style={s.hint}>Use sentences or term and definition pairs. Images and PDFs are read on this device.</Text>
+      <Text style={s.hint}>
+        Use sentences or term and definition pairs. Images and PDFs are read on this device.
+      </Text>
     </View>
   );
 }
@@ -87,7 +100,7 @@ export function NotePreview({ decks, refresh }: Props) {
           onPress={preview}
         />
       )}
-      {draft && decks && <Preview {...draft} decks={decks} onSaved={saved} close={close} />}
+      {draft && decks && <Preview notes={notes} {...draft} decks={decks} onSaved={saved} close={close} />}
     </View>
   );
 }
