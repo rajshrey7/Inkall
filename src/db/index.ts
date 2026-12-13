@@ -1,3 +1,4 @@
+import { createBackupRepo } from './repositories/backup';
 import { createQuizRepo } from './repositories/quiz';
 import { advancedSchema } from './migrations/0004';
 import { createAdvancedRepository } from './repositories/advanced';
@@ -45,3 +46,4 @@ export const storage = createRepositories(getDatabase, uuid.v4);
 export const progressRepo = createProgressRepository(getDatabase);
 export const advanced = createAdvancedRepository(getDatabase);
 export const quizRepo = createQuizRepo(getDatabase, uuid.v4);
+export const backupRepo = createBackupRepo(getDatabase, uuid.v4);
