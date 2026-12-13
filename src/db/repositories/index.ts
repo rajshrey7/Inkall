@@ -10,6 +10,7 @@ export interface Deck {
 }
 
 export interface StoredCard extends Omit<DraftCard, 'source'> {
+  suspended?: number;
   id: string;
   deckId: string;
   captureId: string | null;
