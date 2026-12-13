@@ -6,7 +6,7 @@
 - [x] 1.1 `feat/project-scaffold`
 - [x] 1.2 `feat/core-types`
 - [x] 1.3 `feat/db-schema`
-- [ ] 1.4 `feat/repositories`
+- [x] 1.4 `feat/repositories`
 - [x] 1.5 `feat/srs-core`
 - [x] 1.6 `feat/capture-flow`
 - [x] 1.7 `feat/ocr-mlkit`
