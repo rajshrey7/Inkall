@@ -1,3 +1,4 @@
+import { ReminderPanel } from '../features/reminders/ReminderPanel';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Flame, Target, Pencil } from 'lucide-react-native';
@@ -100,6 +101,7 @@ export default function ProgressScreen() {
           </View>
           <Week {...stats} />
           <Goal stats={stats} change={change} />
+          <ReminderPanel />
         </>
       )}
     </Page>

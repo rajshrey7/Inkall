@@ -1,10 +1,15 @@
+import { reminders } from '../reminders/service';
 import type { AppErrorCode } from '../../core';
 import { advanced, storage } from '../../db';
 import type { DeckTarget } from '../../db/repositories';
 import type { DraftCard } from '../generation';
 
 export const deckService = {
-  setExam: advanced.setExam,
+  async setExam(id: string, date: number | null) {
+    const res = await advanced.setExam(id, date);
+    if (res.ok) void reminders();
+    return res;
+  },
   create: storage.create,
   async add(deckId: string, front: string, back: string) {
     const result = await storage.saveGenerated({
@@ -12,12 +17,15 @@ export const deckService = {
       captureId: null,
       cards: [{ front, back, type: 'basic', source: 'manual' }],
     });
-    if (result.ok && !result.value.length)
-      return { ok: false, error: { code: 'CARD_TAKEN' } } as const;
+    if (result.ok && !result.value.length) return { ok: false, error: { code: 'CARD_TAKEN' } } as const;
     return result;
   },
   rename: storage.rename,
-  removeDeck: storage.removeDeck,
+  async removeDeck(id: string) {
+    const res = await storage.removeDeck(id);
+    if (res.ok) void reminders();
+    return res;
+  },
   editCard: storage.editCard,
   removeCard: storage.removeCard,
   list: storage.list,
