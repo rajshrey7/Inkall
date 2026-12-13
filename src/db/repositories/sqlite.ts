@@ -2,7 +2,7 @@ import { and, ne, count, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { run, StorageError } from './result';
 import { createInitialState } from '../../features/srs';
-import { cards, cardStates, decks } from '../schema';
+import { captures, cards, cardStates, decks } from '../schema';
 import type { CardRepository, DeckRepository, GeneratedBatch, StoredCard } from './index';
 
 type Connection = Pick<ExpoSQLiteDatabase, 'select' | 'insert' | 'update'>;
@@ -14,7 +14,7 @@ function findDeck(db: Connection, id: string) {
 }
 
 function createDeck(db: Connection, id: string, name: string, now: number) {
-  const deck = { id, name: name.trim(), createdAt: now, updatedAt: now };
+  const deck = { id, examDate: null, name: name.trim(), createdAt: now, updatedAt: now };
   if (!deck.name) throw new StorageError('INVALID_DECK_NAME');
   const result = db.insert(decks).values(deck).onConflictDoNothing({ target: decks.name }).run();
   if (!result.changes) throw new StorageError('DECK_NAME_TAKEN');
@@ -27,6 +27,8 @@ function saveBatch(db: Connection, input: GeneratedBatch, nextId: () => string) 
   }
   const now = Date.now();
   const deck = 'deckId' in input ? findDeck(db, input.deckId) : createDeck(db, nextId(), input.deckName, now);
+  if (input.captureId !== null && !db.select({id: captures.id}).from(captures).where(and(eq(captures.id,input.captureId),eq(captures.deckId,deck.id))).get())
+    throw new StorageError("CAPTURE_NOT_FOUND");
   const saved: StoredCard[] = [];
   for (const draft of input.cards) {
     const card = {

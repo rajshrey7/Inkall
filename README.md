@@ -2,7 +2,7 @@
 
 Inkall turns notes into editable flashcards and schedules reviews with FSRS. Typed notes, image recognition, PDF page recognition and reviews work offline. Optional AI uses a one-time model download and runs locally on supported 64-bit Android devices.
 
-## Install the 0.0.3 preview
+## Install the 0.0.5 preview
 
 Keep the installed app and its data. Use the same Expo project, Android package and signing key as your first preview. Do not uninstall the old app to resolve a signature error. Uninstalling clears local decks.
 
@@ -11,7 +11,7 @@ From your existing Git checkout on Windows, use the following commands in Comman
 ```bat
 cd /d D:\Inkall-Dev
 git fetch origin
-git switch -c inkall-v003 origin/dev
+git switch -c inkall-v005 origin/dev
 npm ci
 npx eas-cli@latest project:info
 npx eas-cli@latest build --platform android --profile preview
@@ -25,6 +25,28 @@ Before starting the build, verify that project info shows the same project as th
 - **Decks** lets you create, search, rename and delete decks. Open a deck to add cards, search both sides, edit a card without resetting its schedule or delete it. Deletion removes the associated review records after confirmation.
 - **Create** accepts ordinary sentences and one definition per line. Try “A stack stores items in last-in, first-out order.” or “Stack: Last in, first out”. Preview quick cards, correct either side, remove unwanted drafts and choose a destination. Duplicate cards are skipped.
 - **Progress** shows seven days of ratings and a daily goal. The default is 10 reviews. Tap the pencil to change it. One or more ratings on a local calendar day counts toward the streak, independently of the goal.
+
+## Quizzes and planning
+
+- Open a deck and tap **Take a quiz**. Quizzes use up to ten prompts. Conflicting questions and cards that give away their answers are skipped. Fewer cards may be used when suitable choices are unavailable. Questions mix multiple choice, true or false, and fill in the blank where suitable. The app prefers choices from your deck. When there are fewer than four distinct answers, an installed local model may suggest extra choices. Check generated choices for ambiguity.
+- Finish to save your score. **Rate missed cards Again** applies one rating per missed card, including cards due later. Closing without that action leaves schedules unchanged.
+- Tap **Set exam date** in a deck. Inkall assumes 9 AM local time on that date. Use the cross to clear it. The nearest upcoming exam appears on Today.
+- **Plan** shows the ready queue, weak cards and estimated recall on exam day. Choose a daily limit per exam deck. The default is 50. The goal on Progress counts actual ratings and is independent of this limit.
+- Use **Progress → Study reminders** to opt into local daily notifications and an extra alert 48 hours before an exam. Exams at the same time share an alert. Android can delay delivery. You can change the time or turn reminders off.
+
+## Local backups
+
+Choose **Export deck** inside the deck and select a private folder on your phone. These JSON files are unencrypted. They include questions, answers, suspended status, card schedules and exam date. They exclude original documents, quiz attempts, rating history, daily totals, the model and app settings.
+
+Choose **Decks → Restore from backup** to create a separate copy with fresh IDs. A name collision adds a numbered suffix. Restore accepts Inkall format 1 files up to 8 MiB and 10,000 cards. Check the restored copy before deleting anything.
+
+See [preview checks](docs/RELEASE.md) for the status of device testing.
+
+## Reading handwritten notes
+
+In **Create**, switch on **Handwriting** before taking a photo or opening an image or scanned PDF. Photograph a single column straight on. Use the ordinary mode for selectable PDF text. Handwriting mode runs two offline passes, so it can take longer. It uses the existing Latin text and English OCR engines. Joined letters, symbols and cursive writing can still be misread.
+
+Tap **Enlarge** to inspect the source. If the two readings differ, compare **Original** and **Enhanced**. Edits stay separate. Only **Add to notes** appends the selected text. If both readings are blank, type from the preview or retake a closer photo. Check negations, numbers and units. Review the source excerpts alongside your draft questions. Previously saved cards stay untouched.
 
 ## Import and AI
 

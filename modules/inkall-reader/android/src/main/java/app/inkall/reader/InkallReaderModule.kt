@@ -32,6 +32,18 @@ class InkallReaderModule : Module() {
         }
       }
     }
+    AsyncFunction("readHandwriting") Coroutine { uri: String, index: Int ->
+      withContext(Dispatchers.IO) {
+        readSafely(if (index == -1) "OCR_IMAGE" else "OCR_PAGE") {
+          val original = if (index == -1) withInput(uri) { decode(it) }
+          else withPdf(uri) { pdf ->
+            require(index in 0 until pdf.pageCount)
+            pdf.openPage(index).use { render(it) }
+          }
+          Handwriting.scan(context, original)
+        }
+      }
+    }
     AsyncFunction("pageCount") Coroutine { uri: String ->
       withContext(Dispatchers.IO) {
         readSafely("OCR_PDF") {

@@ -4,14 +4,34 @@ Services return the discriminated Result type from src/core. A successful result
 
 The deck and card repository contracts live in src/db/repositories. The SQLite implementation must save generated cards and initial review states in one transaction. An unknown deck returns DECK_NOT_FOUND. Capture IDs are nullable for notes entered by hand. Timestamps use epoch milliseconds.
 
-The Today screen loads deck names and card counts from the device's inkall.db file. Migration 0002 adds learning_steps to existing version 1 rows. Fresh installs apply both migrations in one transaction.
+The Today screen loads deck names and card counts from the device's inkall.db file. Migration 0002 adds learning_steps to existing version 1 rows. Fresh installs apply all four migrations in one transaction.
 
 Pass either deckId for an existing deck or deckName to create one in the same transaction as the flashcards. A duplicate name returns DECK_NAME_TAKEN. saveGenerated returns only newly inserted cards. Repeating a deck, card type, front and back leaves the original review state intact.
 
-The review queue includes active cards due across all decks, ordered by due time. Each grade checks the original repetition count and saves the new FSRS state and review log together. REVIEW_STALE means the current card has changed or is no longer due. Reload the plan before trying again.
+The review queue uses the planner below. Each grade checks the original repetition count and saves the new FSRS state and review log together. REVIEW_STALE means the current card has changed or no longer qualifies for early review. Reload the plan before trying again.
 
 Migration 0003 backfills study_days from earlier reviews in the phone's current timezone. New grades increment the local calendar day in the same transaction as the review and schedule update. Deletion cascades card states and history but leaves anonymous daily totals intact. A streak can end yesterday until today finishes.
 
 Reader in src/features/ocr accepts private cache files and stages Android content URIs in temporary cache files. Native calls return { text }, { pages } as a decimal string, or { error } with an OCR code. Never return raw exceptions or file paths. readPage receives a zero-based index, while the UI is one-based. Read embedded text on API 35+ when available. Otherwise render only the requested page and release it before recognition. Try bundled English OCR if the primary reader fails or returns no text. The picker releases image copies after processing and PDF copies on close. Draft text remains in memory until saved as cards.
 
 LocalModel in src/features/models accepts text and an AbortSignal. The downloader alone contacts the pinned public model URL. Verify byte length and SHA-256 before installing the model and again before inference. Model answers must occur in the input after case and whitespace normalization. Review question accuracy manually. A cancelled request must never open a preview. Rule-based fallback is labeled and saved with source rule.
+
+## Core boundaries
+
+The public TypeScript signatures live in src/core/contracts.ts. OcrEngine reads an image or a selected page and counts pages. CardGenerator accepts notes, an optional local model and an abort signal and returns a Result containing editable drafts. Scheduler exposes scheduleReview and buildDailyPlan with an explicit clock input. DeckRepository, CardRepository and QuizGenerator keep their implementation-specific storage and generation details private. The runtime supplies UUIDs, epoch milliseconds and development-only logging of error codes.
+
+## Phase 2 storage and services
+
+Migration 0004 adds nullable decks.exam_date, quizzes, quiz_questions, quiz_attempts, model_assets and jobs. The DB commits the schema and version together. Attempt scores are fractions. Applying missed answers updates schedules, review logs, progress and the attempt flag in one transaction. The capture repository enforces deck ownership. The current import UI continues to discard temporary copies.
+
+QuizGenerator in src/features/quiz/generator is pure with injectable randomness. Fill answers ignore case and extra whitespace. The optional local runtime supplements choices for sparse decks. A missing model or invalid output keeps the quiz offline using the deck alone.
+
+The plan and review screens use the same readPlans result. Exam dates anchor at 09:00 local time when selected. Active exam decks run first, nearest exam first. Estimated recall is 1 / (1 + elapsedDays / (9 × stability)). Weak cards have greater than 40% risk of forgetting. Recall averages exclude unseen cards. The final 48 hours focus on previously studied cards above 20% risk. The one-day cutoff applies while it is in the future. After the cutoff, preserve forward intervals. Ordinary decks allow ten introductions per local calendar day and follow due order.
+
+LocalAlarms in src/features/reminders/schedule handles permission, listing, scheduling and cancellation. Only IDs beginning with inkall.study. are managed. A null minute disables both kinds of reminders. The daily choice is minutes since midnight. Reminder text contains no study content.
+
+BackupFiles in src/features/backup/files uses the Android pickers. The validated format is defined in src/features/backup/format. Export checks the written text. Imports reject unknown fields and duplicate cards and create new IDs in one transaction. Deck copies retain FSRS states without duplicating the original review log.
+
+Generated cards must keep answers grounded in the supplied notes. The local model output is filtered for same-sentence support, answer leakage and ambiguity. Source excerpts are only for preview. Quizzes skip conflicting prompts, prefer compatible options and can use fewer questions when facts are sparse. Existing decks are never rewritten.
+
+The optional readHandwriting call uses index −1 for a photo and zero-based PDF indices. It returns original and enhanced transcriptions plus a bounded JPEG preview in memory. The enhanced pass changes local contrast and splits at low-ink rows. Its reading may be worse on a particular word. No automatic correction is applied. Only the user-approved text enters the note editor.

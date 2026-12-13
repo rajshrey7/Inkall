@@ -1,5 +1,10 @@
 export type AppErrorCode =
   | 'CANCELLED'
+  | 'CAPTURE_NOT_FOUND'
+  | 'INVALID_BACKUP'
+  | 'BACKUP_FILE'
+  | 'REMINDER_DENIED'
+  | 'REMINDER_FAILED'
   | 'AI_LIMIT'
   | 'MODEL_INTEGRITY'
   | 'DOWNLOAD_FAILED'

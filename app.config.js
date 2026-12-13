@@ -1,10 +1,10 @@
 // Keep the local project link and Android application ID when upgrading.
 module.exports = ({ config }) => ({
   ...config,
-  version: '0.0.3',
+  version: '0.0.5',
   android: {
     ...config.android,
-    versionCode: 3,
+    versionCode: 5,
     allowBackup: false,
     blockedPermissions: [
       ...new Set([
@@ -14,6 +14,7 @@ module.exports = ({ config }) => ({
     ],
   },
   plugins: [
+    'expo-notifications',
     ...config.plugins.map((entry) =>
       Array.isArray(entry) && entry[0] === 'expo-build-properties'
         ? [

@@ -4,9 +4,9 @@
 
 - [x] `feat/save-to-deck` Save typed-note previews to local decks and test SQLite close, reopen and rollback.
 - [x] 1.1 `feat/project-scaffold`
-- [ ] 1.2 `feat/core-types`
-- [ ] 1.3 `feat/db-schema`
-- [ ] 1.4 `feat/repositories`
+- [x] 1.2 `feat/core-types`
+- [x] 1.3 `feat/db-schema`
+- [x] 1.4 `feat/repositories`
 - [x] 1.5 `feat/srs-core`
 - [x] 1.6 `feat/capture-flow`
 - [x] 1.7 `feat/ocr-mlkit`
@@ -20,24 +20,26 @@
 
 ## Phase 2
 
-- [ ] 2.1 `feat/db-phase2-migration`
+- [x] 2.1 `feat/db-phase2-migration`
 - [x] 2.2 `feat/model-registry`
 - [x] 2.3 `feat/download-manager`
 - [x] 2.4 `feat/model-setup-ui`
 - [x] 2.5 `feat/llm-runtime`
 - [x] 2.6 `feat/llm-card-generator`
-- [ ] 2.7 `feat/quiz-generator`
-- [ ] 2.8 `feat/quiz-screen`
-- [ ] 2.9 `feat/exam-date-ui`
-- [ ] 2.10 `feat/exam-weighted-srs`
-- [ ] 2.11 `feat/plan-screen`
-- [ ] 2.12 `feat/local-notifications`
+- [x] 2.7 `feat/quiz-generator`
+- [x] 2.8 `feat/quiz-screen`
+- [x] 2.9 `feat/exam-date-ui`
+- [x] 2.10 `feat/exam-weighted-srs`
+- [x] 2.11 `feat/plan-screen`
+- [ ] 2.12 `feat/local-notifications` Implemented. Airplane-mode delivery awaits a phone test.
 - [x] 2.13 `feat/ui-polish`
-- [ ] 2.14 `feat/backup-export`
-- [ ] 2.15 `docs/v0.2-release`
+- [x] 2.14 `feat/backup-export`
+- [ ] 2.15 `docs/v0.2-release` Preview notes and regression tests ready. Device exit checks and release tag pending.
 
 Task 1.1 requires a successful device launch showing Today, plus passing typecheck, lint and tests.
 
 ## Maintenance
 
 - [x] `fix/android-imports` Add offline OCR recovery for images and PDFs, direct PDF text extraction on API 35+, and specific import errors.
+- [x] `fix/study-quality` Keep complete facts in cards, filter ambiguous prompts and match quiz options by topic and answer type.
+- [x] `fix/handwriting` Add separate offline scan passes and editable comparison for photos and scanned PDFs. Accuracy on the user's handwriting still needs device testing.

@@ -1,3 +1,6 @@
+import { BackupAction } from '../backup/BackupAction';
+import { ExamPicker } from '../exams/Exam';
+import { Quiz } from '../quiz/Quiz';
 import { useState } from 'react';
 import { Alert, FlatList, Modal, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -144,6 +147,11 @@ function CardHeader({
   ) : (
     <View style={s.col}>
       <DeckHeader deck={deck} close={back} change={change} />
+      <View style={[s.row, { flexWrap: 'wrap' }]}>
+        <View style={{ flexGrow: 1, flexBasis: 160 }}><ExamPicker deck={deck} change={change} /></View>
+        <BackupAction deckId={deck.id} />
+      </View>
+      {!!cards.items?.length && <Quiz deckId={deck.id} cards={cards.items} refresh={reload} />}
       <Action
         title="Add card"
         icon={Plus}

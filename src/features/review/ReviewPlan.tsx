@@ -38,11 +38,11 @@ export function ReviewPlan({ decks, onClose, create }: PlanProps) {
 }
 type PanelProps = { count: number; nextDue: number | null; start: () => void; create: () => void };
 function PlanPanel({ count: n, nextDue, start, create }: PanelProps) {
-  const title = n ? n + (n === 1 ? ' card due' : ' cards due') : nextDue ? 'All caught up' : 'Start a deck';
+  const title = n ? n + (n === 1 ? ' card ready' : ' cards ready') : nextDue ? 'All caught up' : 'Start a deck';
   const caption = n
     ? 'Ready when you are.'
     : nextDue
-      ? 'Next review at ' + new Date(nextDue).toLocaleString()
+      ? 'Next check at ' + new Date(nextDue).toLocaleString()
       : 'Turn your notes into flashcards.';
   return (
     <View

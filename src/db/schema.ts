@@ -7,6 +7,7 @@ import {
 } from 'drizzle-orm/sqlite-core';
 
 export const decks = sqliteTable('decks', {
+  examDate: integer('exam_date'),
   id: text('id').primaryKey(),
   name: text('name').notNull().unique(),
   createdAt: integer('created_at').notNull(),
@@ -81,4 +82,54 @@ export const settings = sqliteTable('settings', {
 export const studyDays = sqliteTable('study_days', {
   day: text('day').primaryKey(),
   total: integer('total').notNull(),
+});
+
+export const quizzes = sqliteTable('quizzes', {
+  id: text('id').primaryKey(),
+  deckId: text('deck_id')
+    .notNull()
+    .references(() => decks.id, { onDelete: 'cascade' }),
+  createdAt: integer('created_at').notNull(),
+});
+export const questions = sqliteTable('quiz_questions', {
+  id: text('id').primaryKey(),
+  quizId: text('quiz_id')
+    .notNull()
+    .references(() => quizzes.id, { onDelete: 'cascade' }),
+  cardId: text('card_id').references(() => cards.id, { onDelete: 'set null' }),
+  kind: text('kind', { enum: ['mcq', 'tf', 'fill'] }).notNull(),
+  prompt: text('prompt').notNull(),
+  optionsJson: text('options_json'),
+  answer: text('answer').notNull(),
+  explanation: text('explanation'),
+});
+export const attempts = sqliteTable('quiz_attempts', {
+  id: text('id').primaryKey(),
+  quizId: text('quiz_id')
+    .notNull()
+    .references(() => quizzes.id, { onDelete: 'cascade' }),
+  score: real('score').notNull(),
+  takenAt: integer('taken_at').notNull(),
+  answersJson: text('answers_json').notNull(),
+  applied: integer('applied').notNull().default(0),
+});
+export const modelAssets = sqliteTable('model_assets', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  url: text('url').notNull(),
+  sha256: text('sha256').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  localPath: text('local_path'),
+  status: text('status').notNull(),
+  bytesDownloaded: integer('bytes_downloaded').notNull().default(0),
+  updatedAt: integer('updated_at').notNull(),
+});
+export const jobs = sqliteTable('jobs', {
+  id: text('id').primaryKey(),
+  kind: text('kind').notNull(),
+  payloadJson: text('payload_json').notNull(),
+  status: text('status').notNull(),
+  error: text('error'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
 });
