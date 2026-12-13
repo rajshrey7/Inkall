@@ -11,7 +11,16 @@ android {
   defaultConfig { minSdk 26 }
 }
 
+repositories {
+  maven {
+    url 'https://jitpack.io'
+    content { includeGroup 'cz.adaptech.tesseract4android' }
+  }
+}
+
 dependencies {
+  implementation 'cz.adaptech.tesseract4android:tesseract4android:4.9.0'
+  testImplementation 'junit:junit:4.13.2'
   implementation 'com.google.mlkit:text-recognition:16.0.1'
   implementation 'androidx.exifinterface:exifinterface:1.4.1'
 }

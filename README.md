@@ -2,7 +2,7 @@
 
 Inkall turns notes into editable flashcards and schedules reviews with FSRS. Typed notes, image recognition, PDF page recognition and reviews work offline. Optional AI uses a one-time model download and runs locally on supported 64-bit Android devices.
 
-## Install the 0.0.2 preview
+## Install the 0.0.3 preview
 
 Keep the installed app and its data. Use the same Expo project, Android package and signing key as your first preview. Do not uninstall the old app to resolve a signature error. Uninstalling clears local decks.
 
@@ -11,7 +11,7 @@ From your existing Git checkout on Windows, use the following commands in Comman
 ```bat
 cd /d D:\Inkall-Dev
 git fetch origin
-git switch -c inkall-v002 origin/dev
+git switch -c inkall-v003 origin/dev
 npm ci
 npx eas-cli@latest project:info
 npx eas-cli@latest build --platform android --profile preview
@@ -27,6 +27,8 @@ Before starting the build, verify that project info shows the same project as th
 - **Progress** shows seven days of ratings and a daily goal. The default is 10 reviews. Tap the pencil to change it. One or more ratings on a local calendar day counts toward the streak, independently of the goal.
 
 ## Import and AI
+
+On Android 15 and newer, Inkall first looks for selectable PDF text. For photos and scans, it tries a second offline reader for printed English if the first reader fails or finds no text. Both readers are included in the APK. You can import notes without downloading the AI model.
 
 1. In **Create**, tap **Camera**, **Image** or **PDF**. For a PDF, choose a page and append its text. Repeat for other pages. Use unlocked PDFs and sharp images with clear Latin-script text. Handwriting and complex layouts can be unreliable.
 2. Correct the text. Imported text appends to existing notes. Source files are temporary and original documents are left untouched. Save cards before closing the app.

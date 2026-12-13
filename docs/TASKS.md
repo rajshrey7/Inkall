@@ -37,3 +37,7 @@
 - [ ] 2.15 `docs/v0.2-release`
 
 Task 1.1 requires a successful device launch showing Today, plus passing typecheck, lint and tests.
+
+## Maintenance
+
+- [x] `fix/android-imports` Add offline OCR recovery for images and PDFs, direct PDF text extraction on API 35+, and specific import errors.
