@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { requireOptionalNativeModule } from 'expo';
-import { recognize, countPages, type Reader } from '../ocr';
+import { recognize, countPages, readerMessage, type Reader } from '../ocr';
 import { discard, pick, type InputKind, type Source } from './index';
 
 const reader = requireOptionalNativeModule<Reader>('InkallReader');
@@ -26,7 +26,7 @@ async function chooseSource(
     const count = await countPages(reader, source.uri);
     if (!count.ok) {
       discard(source);
-      return warn('Choose an unlocked PDF that contains pages.');
+      return warn(readerMessage(count.error.code));
     }
     open({ ...source, pages: count.value });
   } else {
@@ -69,12 +69,7 @@ export function useCapture(append: (text: string) => void) {
 
   async function read(source: Source, n?: number) {
     const result = await recognize(reader, source.uri, n);
-    if (!result.ok)
-      return warn(
-        result.error.code === 'OCR_EMPTY'
-          ? 'No text found. Try a sharper image or another page.'
-          : 'Could not read this page. Try another file.',
-      );
+    if (!result.ok) return warn(readerMessage(result.error.code));
     append(result.value);
     if (n && doc && n < doc.pages) select(String(n + 1));
   }
