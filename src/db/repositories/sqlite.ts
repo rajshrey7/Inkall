@@ -14,7 +14,7 @@ function findDeck(db: Connection, id: string) {
 }
 
 function createDeck(db: Connection, id: string, name: string, now: number) {
-  const deck = { id, name: name.trim(), createdAt: now, updatedAt: now };
+  const deck = { id, examDate: null, name: name.trim(), createdAt: now, updatedAt: now };
   if (!deck.name) throw new StorageError('INVALID_DECK_NAME');
   const result = db.insert(decks).values(deck).onConflictDoNothing({ target: decks.name }).run();
   if (!result.changes) throw new StorageError('DECK_NAME_TAKEN');

@@ -20,7 +20,7 @@
 
 ## Phase 2
 
-- [ ] 2.1 `feat/db-phase2-migration`
+- [x] 2.1 `feat/db-phase2-migration`
 - [x] 2.2 `feat/model-registry`
 - [x] 2.3 `feat/download-manager`
 - [x] 2.4 `feat/model-setup-ui`
