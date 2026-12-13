@@ -27,7 +27,7 @@
 - [x] 2.5 `feat/llm-runtime`
 - [x] 2.6 `feat/llm-card-generator`
 - [x] 2.7 `feat/quiz-generator`
-- [ ] 2.8 `feat/quiz-screen`
+- [x] 2.8 `feat/quiz-screen`
 - [ ] 2.9 `feat/exam-date-ui`
 - [ ] 2.10 `feat/exam-weighted-srs`
 - [ ] 2.11 `feat/plan-screen`

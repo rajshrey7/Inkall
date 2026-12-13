@@ -1,3 +1,4 @@
+import { createQuizRepo } from './repositories/quiz';
 import { advancedSchema } from './migrations/0004';
 import { createAdvancedRepository } from './repositories/advanced';
 import { studyDaysMigration } from './migrations/0003';
@@ -18,9 +19,7 @@ function getDatabase(): ExpoSQLiteDatabase {
   try {
     file.execSync('PRAGMA foreign_keys = ON');
     file.withTransactionSync(() => {
-      const version = file.getFirstSync<{ user_version: number }>(
-        'PRAGMA user_version',
-      )?.user_version;
+      const version = file.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version;
       if (version === 4) return;
       if (version !== 0 && version !== 1 && version !== 2 && version !== 3)
         throw new Error('Unsupported database version');
@@ -45,3 +44,4 @@ export const storage = createRepositories(getDatabase, uuid.v4);
 
 export const progressRepo = createProgressRepository(getDatabase);
 export const advanced = createAdvancedRepository(getDatabase);
+export const quizRepo = createQuizRepo(getDatabase, uuid.v4);

@@ -40,11 +40,7 @@ function loadQueue(db: ExpoSQLiteDatabase, now: number) {
   return { due, nextDue: next?.due ?? null };
 }
 
-function currentState(
-  tx: Pick<ExpoSQLiteDatabase, 'select'>,
-  item: ReviewCard,
-  now: number,
-) {
+function currentState(tx: Pick<ExpoSQLiteDatabase, 'select'>, item: ReviewCard, now: number) {
   const row = tx
     .select({ previous: cardStates })
     .from(cardStates)
@@ -64,10 +60,7 @@ function currentState(
   return row.previous;
 }
 
-export function createReviewRepository(
-  getDatabase: () => ExpoSQLiteDatabase,
-  nextId: () => string,
-) {
+export function createReviewRepository(getDatabase: () => ExpoSQLiteDatabase, nextId: () => string) {
   return {
     queue: (now: number) => run(() => loadQueue(getDatabase(), now)),
     grade: (item: ReviewCard, rating: Grade, now: number) =>
@@ -75,26 +68,33 @@ export function createReviewRepository(
         getDatabase().transaction(
           (tx) => {
             const previous = currentState(tx, item, now);
-            const next = scheduleReview(previous, rating, new Date(now));
-            tx.update(cardStates)
-              .set(next)
-              .where(eq(cardStates.cardId, item.id))
-              .run();
-            tx.insert(reviews)
-              .values({
-                id: nextId(),
-                cardId: item.id,
-                rating,
-                reviewedAt: now,
-                prevState: JSON.stringify(previous),
-                nextState: JSON.stringify(next),
-              })
-              .run();
-            recordStudy(tx, now);
-            return next;
+            return saveGrade(tx, previous, rating, now, nextId());
           },
           { behavior: 'immediate' },
         ),
       ),
   };
+}
+
+export function saveGrade(
+  tx: Pick<ExpoSQLiteDatabase, 'insert' | 'update'>,
+  previous: typeof cardStates.$inferSelect,
+  rating: Grade,
+  now: number,
+  id: string,
+) {
+  const next = scheduleReview(previous, rating, new Date(now));
+  tx.update(cardStates).set(next).where(eq(cardStates.cardId, previous.cardId)).run();
+  tx.insert(reviews)
+    .values({
+      id,
+      cardId: previous.cardId,
+      rating,
+      reviewedAt: now,
+      prevState: JSON.stringify(previous),
+      nextState: JSON.stringify(next),
+    })
+    .run();
+  recordStudy(tx, now);
+  return next;
 }
