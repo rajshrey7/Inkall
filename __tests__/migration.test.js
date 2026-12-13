@@ -20,3 +20,32 @@ test('v3 migration preserves cards, review history, goals and states on disk', a
   expect(db.file.prepare('pragma user_version').get().user_version).toBe(4);
   expect(db.file.prepare('pragma foreign_key_check').all()).toEqual([]);
 });
+
+test('first launch initializes all tables and a second open leaves the first deck intact', async () => {
+  const dbModule = require('../src/db');
+  expect((await dbModule.advanced.readSetting('reminderMinute')).ok).toBe(true);
+  const tables = db.file
+    .prepare("select name from sqlite_master where type='table'")
+    .all()
+    .map((t) => t.name);
+  expect(tables).toEqual(
+    expect.arrayContaining([
+      'cards',
+      'decks',
+      'captures',
+      'card_states',
+      'reviews',
+      'settings',
+      'study_days',
+      'quizzes',
+      'quiz_questions',
+      'quiz_attempts',
+      'jobs',
+      'model_assets',
+    ]),
+  );
+  const created = await db.storage.create('First');
+  db.restart();
+  expect((await db.storage.list()).value).toEqual([{ ...created.value, cardCount: 0 }]);
+  expect(db.file.prepare('pragma integrity_check').get().integrity_check).toBe('ok');
+});
