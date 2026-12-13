@@ -49,4 +49,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 
 - [x] `feat/offline-evaluation` Establish Quick cards reference results and paired OCR scoring with synthetic tests.
 - [ ] Measure both native passes on real handwritten pages and the 6 GB phone.
-- [ ] `feat/learn-question-types` Train and evaluate a small question selector independently of the app.
+- [x] `feat/learn-question-types` Train and evaluate a small question selector independently of the app.
