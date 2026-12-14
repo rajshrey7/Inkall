@@ -1,3 +1,4 @@
+import { measurementReview } from './measurements';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Action, s } from '../../ui/kit';
@@ -18,6 +19,7 @@ export function Readings({ row, update, rows }: Editor & { rows: Line[] }) {
           onPress={() => update(editLine(row, h.text))}
         />
       ))}
+      <MeasurementReview row={row} update={update} />
       <WordOptions row={row} update={update} />
       <Alternatives row={row} update={update} />
     </>
@@ -92,6 +94,33 @@ function WordOptions({ row, update }: Editor) {
       {options.map((word) => (
         <Action key={word} tone="soft" title={word} onPress={() => update(editLine(row, word))} />
       ))}
+    </>
+  );
+}
+
+function MeasurementReview({ row, update }: Editor) {
+  const { ambiguous, options } = measurementReview(row.text, row.readings ?? []);
+  return (
+    <>
+      {!!ambiguous.length && (
+        <Text style={s.error}>
+          Check {ambiguous.join(', ')} on the image. A handwritten g can look like a separate 9.
+        </Text>
+      )}
+      {row.text === row.draft &&
+        options.map((o) => (
+          <View key={o.label} style={s.col}>
+            <Text style={s.error}>
+              Check the leading digit. Scan {o.source} reads {o.to} {o.label}. The draft reads {o.from}{' '}
+              {o.label}.
+            </Text>
+            <Action
+              tone="soft"
+              title={'Use ' + o.to + ' for ' + o.label}
+              onPress={() => update(editLine(row, o.text))}
+            />
+          </View>
+        ))}
     </>
   );
 }

@@ -49,3 +49,45 @@ export function measurements(original: string, others: string[]) {
   }
   return { text, changes };
 }
+
+// A leading dot may be intentional. Offer a different reading only when
+// the unit, fraction and following label all match a unique source span.
+function labelled(text: string) {
+  const pattern = /(?:^|[;:(]|\s)(\d*[.]\d+)[ \t]*(mg|kg|g|ml|l|cm|mm|%)[ \t]+([a-z]{3,22})\b/gi;
+  return Array.from(text.matchAll(pattern), (m) => ({
+    digits: m[1],
+    key: m[2] + ' ' + m[3].toLowerCase(),
+    start: m.index! + m[0].indexOf(m[1]),
+  })).filter((field) => !/[\d.,+−-]\s+$/.test(text.slice(0, field.start)));
+}
+
+export function measurementReview(text: string, scans: string[]) {
+  const ambiguous = decimals(text)
+    .filter((d) => d.unit === '9')
+    .map((d) => d.raw);
+  const fields = labelled(text);
+  const views = scans.map(labelled);
+  const options = [];
+  for (const field of fields) {
+    if (!field.digits.startsWith('.') || fields.filter((f) => f.key === field.key).length !== 1) continue;
+    const matches = views.map((view) => view.filter((f) => f.key === field.key));
+    if (matches.some((view) => view.length > 1)) continue;
+    const digits = new Set(
+      matches
+        .flat()
+        .map((f) => f.digits)
+        .filter((d) => d !== field.digits),
+    );
+    const [value] = digits;
+    if (digits.size !== 1 || !value.endsWith(field.digits) || value.startsWith('.')) continue;
+    const source = matches.findIndex((view) => view[0]?.digits === value) + 1;
+    options.push({
+      source,
+      from: field.digits,
+      to: value,
+      label: field.key,
+      text: text.slice(0, field.start) + value + text.slice(field.start + field.digits.length),
+    });
+  }
+  return { ambiguous, options };
+}
