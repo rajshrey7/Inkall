@@ -2,7 +2,7 @@
 
 Inkall turns notes into editable flashcards and schedules reviews with FSRS. Typed notes, image recognition, PDF page recognition and reviews work offline. Optional AI uses a one-time model download and runs locally on supported 64-bit Android devices.
 
-## Install the 0.0.5 preview
+## Install the 0.0.7 preview
 
 Keep the installed app and its data. Use the same Expo project, Android package and signing key as your first preview. Do not uninstall the old app to resolve a signature error. Uninstalling clears local decks.
 
@@ -11,7 +11,7 @@ From your existing Git checkout on Windows, use the following commands in Comman
 ```bat
 cd /d D:\Inkall-Dev
 git fetch origin
-git switch -c inkall-v005 origin/dev
+git switch -c inkall-v007 origin/dev
 npm ci
 npx eas-cli@latest project:info
 npx eas-cli@latest build --platform android --profile preview
@@ -46,7 +46,16 @@ See [preview checks](docs/RELEASE.md) for the status of device testing.
 
 In **Create**, switch on **Handwriting** before taking a photo or opening an image or scanned PDF. Photograph a single column straight on. Use the ordinary mode for selectable PDF text. Handwriting mode runs two offline passes, so it can take longer. It uses the existing Latin text and English OCR engines. Joined letters, symbols and cursive writing can still be misread.
 
-Tap **Enlarge** to inspect the source. If the two readings differ, compare **Original** and **Enhanced**. Edits stay separate. Only **Add to notes** appends the selected text. If both readings are blank, type from the preview or retake a closer photo. Check negations, numbers and units. Review the source excerpts alongside your draft questions. Previously saved cards stay untouched.
+Tap **Enlarge** to inspect the source. If the two readings differ, compare **Original** and **Enhanced**. Edits stay separate. Tap **Add to notes** to append the selected text. If both readings are blank, type from the preview or retake a closer photo. Check negations, numbers and units. Review the source excerpts alongside your draft questions. Previously saved cards stay untouched.
+
+### Visual reader beta
+
+1. In **Check handwriting**, tap **Read visually · Beta**. The optional English reader needs a one-time 7.9 MB download. You can remove it on this screen without deleting cards.
+2. Tap two opposite corners of the writing to exclude the desk, other pages and the binding. Choose **Find and read lines** for one column of up to 40 lines. To retry a difficult line, select it tightly and switch on single-line mode.
+3. Compare each crop with its proposed text. Swap readings or edit directly. Words from lines you already checked can appear as spelling suggestions for this page. No suggestion is applied automatically. Watch for a missing line, a digit in place of a unit, a changed decimal or a lost negation.
+4. Tap **I checked this line** or **Skip line** and add the checked lines. Check the combined notes before generating cards. This reader can still misread entire words. Reviewed text is the source for flashcard generation.
+
+The visual reader uses [PaddleOCR English mobile recognition](https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx/tree/3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b) with ONNX Runtime on the phone. The two optional model downloads together use 499,252,419 bytes. The installed application, native libraries, cache and user data use additional space. Measure total storage on the target phone before claiming a 1 GB footprint.
 
 ## Import and AI
 
@@ -56,6 +65,9 @@ On Android 15 and newer, Inkall first looks for selectable PDF text. For photos 
 2. Correct the text. Imported text appends to existing notes. Source files are temporary and original documents are left untouched. Save cards before closing the app.
 3. **Preview quick cards** uses local rules for up to 40 drafts. For AI, expand **On-device AI** and download the 491 MB Qwen2.5 0.5B Instruct model. Have at least 600 MB free. The model can be removed without deleting decks.
 4. **Generate with AI** works on sections up to 1,800 characters and produces up to five drafts. Check answers before saving. If inference fails, the preview identifies the rule-based fallback. Switch AI off for longer passages.
+5. Check the source under each draft when available. Inkall uses the sentence to phrase English questions and keeps a blank in the original sentence for some tricky facts. Tap **Use original wording with a blank** when offered, then **Use question** to switch back. Editing the draft keeps your changes and removes this switch.
+
+These changes apply to new drafts. To revisit older questions, edit the existing cards or preview the corrected notes again in a separate deck.
 
 ## Development
 
@@ -75,3 +87,7 @@ For a local development build run `npm run android`. The Expo prebuild plugin ad
 ## Device acceptance
 
 Install over the previous preview. Check an existing deck, edit a card, rename a test deck and confirm the schedule persists. Import a camera image and a scanned PDF page. Correct extracted text, preview and save cards. Download the model, enable airplane mode and generate a draft from a short paragraph. Confirm whether it used AI or the fallback. Set a daily goal of one, grade a card and reopen Inkall. Check that the deck, goal and daily count survived. Delete only the temporary test deck and verify the study count stays the same.
+
+## Offline research
+
+See [Inkall Intelligence experiments](research/README.md) for local card and handwriting evaluation.

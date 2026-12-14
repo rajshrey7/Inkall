@@ -1,10 +1,10 @@
 // Keep the local project link and Android application ID when upgrading.
 module.exports = ({ config }) => ({
   ...config,
-  version: '0.0.5',
+  version: '0.0.7',
   android: {
     ...config.android,
-    versionCode: 5,
+    versionCode: 7,
     allowBackup: false,
     blockedPermissions: [
       ...new Set([
@@ -24,6 +24,7 @@ module.exports = ({ config }) => ({
               android: {
                 ...entry[1].android,
                 extraProguardRules: [
+                  '-keep class ai.onnxruntime.** { *; }',
                   '-keep class com.rnllama.** { *; }',
                   '-keep class com.googlecode.tesseract.android.** { *; }',
                   '-keep class com.googlecode.leptonica.android.** { *; }',

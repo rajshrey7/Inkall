@@ -1,0 +1,58 @@
+package app.inkall.reader
+
+import java.nio.FloatBuffer
+import org.junit.Assert.*
+import org.junit.Test
+
+class InkLinesTest {
+  @Test fun separateTwoSlopingRowsInShadow() {
+    val gray = ByteArray(400*160) { (155 + it%400/6).toByte() }
+    for (start in listOf(22, 92)) for (x in 40..360) {
+      if (x % 12 >= 5) continue
+      for (dy in 0..13) gray[(start + x / 20 + dy) * 400 + x] = 30
+    }
+    val page = InkLines(400, 160, gray)
+    val rows = page.find(false)
+    assertEquals(2, rows.size)
+    assertTrue(rows[1].y > rows[0].y + rows[0].h)
+    for (band in rows) {
+      assertTrue(band.w in 320..350 && band.h in 14..30)
+      assertTrue(page.pixels(band).any { it.toInt() == 30 })
+    }
+    assertArrayEquals(gray, page.pixels(page.find(true).single()))
+  }
+
+  @Test fun blankAreaDoesNotInvokeRecognition() {
+    val page = InkLines(100, 10, ByteArray(1000) { -1 })
+    assertTrue(page.find(false).isEmpty())
+    assertTrue(page.find(true).isEmpty())
+  }
+
+  @Test fun inputKeepsAspectAndPadsWithZero() {
+    val rgb = modelInput(byteArrayOf(0, -1), 2, 1, false)
+    assertEquals(48 * 320 * 3, rgb.size)
+    for (c in 0..2) {
+      val base = c * 48 * 320
+      assertEquals(-1f, rgb[base], 0f)
+      assertEquals(1f, rgb[base + 95], 0f)
+      assertEquals(0f, rgb[base + 96], 0f)
+    }
+    assertEquals(48*3200*3, modelInput(ByteArray(1700),1700,1,true).size)
+  }
+
+  @Test fun preserveRepeatedDigitsAndShowDifferentReadings() {
+    val logits = listOf(1, 1, 0, 1, 2, 2, 1).flatMap { best ->
+      List(3) { if (it == best) 0.98f else 0.01f }
+    }
+    val a = decode(FloatBuffer.wrap(logits.toFloatArray()), listOf("", "5", "."))
+    assertEquals("55.5", a.text)
+    assertFalse(choose(a,a).uncertain)
+    val options = choose(a, Reading("555",0.7f,false))
+    assertEquals("55.5",options.text)
+    assertEquals("555",options.alternative)
+    assertTrue(options.uncertain)
+  }
+
+  @Test(expected = IllegalArgumentException::class)
+  fun invalidAlphabetRejected() { alphabet("invalid") }
+}

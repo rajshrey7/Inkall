@@ -6,7 +6,7 @@ import type { DeckSummary } from '../../db/repositories';
 import { SaveToDeck } from '../decks/SaveToDeck';
 import type { DraftCard } from './index';
 import { facts } from './facts';
-import { evidence } from './evidence';
+import { previewDraft, swapWording, type PreviewDraft } from './alternatives';
 type Props = {
   notes: string;
   decks: DeckSummary[];
@@ -15,19 +15,15 @@ type Props = {
   onSaved: (message: string) => void;
   message: string;
 };
-function Draft({
-  card,
-  index,
-  edit,
-  remove,
-  quote,
-}: {
+type DraftProps = {
   card: DraftCard;
   index: number;
   edit: (value: DraftCard) => void;
   remove: () => void;
   quote?: string;
-}) {
+  swap?: () => void;
+};
+function Draft({ card, index, edit, remove, quote, swap }: DraftProps) {
   return (
     <View style={s.panel}>
       <View style={s.spread}>
@@ -48,14 +44,52 @@ function Draft({
         placeholder="Answer"
         onChangeText={(back) => edit({ ...card, back })}
       />
+      {swap && (
+        <Action
+          tone="soft"
+          title={card.front.includes('_____') ? 'Use question' : 'Use original wording with a blank'}
+          onPress={swap}
+        />
+      )}
       {!!quote && <Text style={s.hint}>From your notes · {quote}</Text>}
     </View>
+  );
+}
+function Drafts({
+  drafts,
+  set,
+}: {
+  drafts: PreviewDraft[];
+  set: React.Dispatch<React.SetStateAction<PreviewDraft[]>>;
+}) {
+  return (
+    <>
+      {drafts.map(({ card, quote, alternate }, i) => (
+        <Draft
+          key={i}
+          card={card}
+          quote={quote}
+          swap={
+            alternate
+              ? () => set((old) => old.map((item, j) => (i === j ? swapWording(item) : item)))
+              : undefined
+          }
+          index={i}
+          edit={(value) =>
+            set((old) =>
+              old.map((item, j) => (i === j ? { ...item, card: value, alternate: undefined } : item)),
+            )
+          }
+          remove={() => set((old) => old.filter((_, j) => j !== i))}
+        />
+      ))}
+    </>
   );
 }
 export function Preview({ notes, cards, decks, message, close, onSaved }: Props) {
   const [drafts, set] = useState(() => {
     const source = facts(notes);
-    return cards.map((card) => ({ card, quote: evidence(card, source) }));
+    return cards.map((card) => previewDraft(card, source));
   });
   const values = useMemo(() => drafts.map((d) => d.card), [drafts]);
   const valid = values.every((d) => d.front.trim() && d.back.trim());
@@ -69,18 +103,7 @@ export function Preview({ notes, cards, decks, message, close, onSaved }: Props)
           </Text>
         </View>
         <Text style={s.hint}>{message} Edit either side before saving.</Text>
-        {drafts.map(({ card, quote }, i) => (
-          <Draft
-            key={i}
-            card={card}
-            quote={quote}
-            index={i}
-            edit={(value) =>
-              set((old) => old.map((item, j) => (i === j ? { ...item, card: value } : item)))
-            }
-            remove={() => set((old) => old.filter((_, j) => j !== i))}
-          />
-        ))}
+        <Drafts drafts={drafts} set={set} />
         {drafts.length > 0 ? (
           <>
             <SaveToDeck decks={decks} cards={values} valid={valid} onSaved={onSaved} />

@@ -81,7 +81,7 @@ export function NotePreview({ decks, refresh }: Props) {
   const { ai, capture, notes, notice, preview, draft, saved, close } = state;
   return (
     <View style={{ gap: 16 }}>
-      <ImportBar capture={capture} disabled={ai.running} />
+      <ImportBar capture={capture} disabled={ai.busy} />
       <Entry {...state} />
       <ModelPanel ai={ai} disabled={capture.busy} />
       <Notice message={ai.error} />
