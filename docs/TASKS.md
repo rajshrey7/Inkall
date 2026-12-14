@@ -62,3 +62,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [ ] Evaluate full measurement strings on unfamiliar notebook pages before enabling any automatic correction.
 - [x] `feat/handwritten-words` Train and evaluate a sequence adapter on held-back words, check full-line regressions and offer optional offline single-word alternatives from the existing reader.
 - [x] `fix/measurement-review` Flag a possible handwritten unit even on unanimous readings and offer a source-backed leading digit for matching labelled decimals.
+- [x] `feat/line-ranking` Fit a desktop ranker for handwritten line scans and compare raw and corrected readings on separate pages.
