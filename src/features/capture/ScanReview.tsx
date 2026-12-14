@@ -1,3 +1,4 @@
+import { VisionReview } from '../vision/VisionReview';
 import { useState } from 'react';
 import { Image, Modal, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { ZoomIn, ZoomOut } from 'lucide-react-native';
@@ -37,44 +38,66 @@ function Photo({ preview }: { preview: string }) {
   );
 }
 export function ScanReview({ scan, accept, cancel }: Props) {
+  const [visual, show] = useState(false);
   const [version, select] = useState<'original' | 'enhanced'>(scan.enhanced ? 'enhanced' : 'original');
   const [edits, edit] = useState({ original: scan.original, enhanced: scan.enhanced });
-  const text = edits[version];
+  if (visual) return <VisionReview preview={scan.preview} back={() => show(false)} accept={accept} />;
   return (
     <Modal visible animationType="slide" onRequestClose={cancel}>
-      <Page modal>
-        <Section title="Check handwriting">
-          <Action title="Cancel" tone="plain" onPress={cancel} />
-        </Section>
-        {!!scan.preview && <Photo preview={scan.preview} />}
-        {scan.original && scan.enhanced ? (
-          <View style={s.row}>
-            {(['original', 'enhanced'] as const).map((v) => (
-              <View key={v} style={{ flex: 1 }}>
-                <Action
-                  title={v === 'original' ? 'Original' : 'Enhanced'}
-                  tone={v === version ? 'primary' : 'soft'}
-                  onPress={() => select(v)}
-                />
-              </View>
-            ))}
-          </View>
-        ) : null}
-        <Text style={s.hint}>
-          {!scan.original && !scan.enhanced
-            ? 'No text detected. Type from the page or cancel and try a closer photo.'
-            : 'Check names, numbers and missing words. Only the text shown below will be added.'}
-        </Text>
-        <Field
-          multiline
-          autoCorrect={false}
-          accessibilityLabel="Correct scanned text"
-          style={{ minHeight: 150, maxHeight: 320, lineHeight: 24 }}
-          value={text}
-          onChangeText={(v) => edit((old) => ({ ...old, [version]: v }))}
-        />
-        <Action title="Add to notes" disabled={!text.trim()} onPress={() => accept(text.trim())} />
-      </Page>
+      <Comparison
+        scan={scan}
+        accept={accept}
+        cancel={cancel}
+        version={version}
+        select={select}
+        text={edits[version]}
+        change={(v) => edit((old) => ({ ...old, [version]: v }))}
+        read={() => show(true)}
+      />
     </Modal>
+  );
+}
+type Selection = 'original' | 'enhanced';
+type ModeProps = { version: Selection; select: (mode: Selection) => void };
+function Modes({ version, select }: ModeProps) {
+  return (
+    <View style={s.row}>
+      {(['original', 'enhanced'] as const).map((v) => (
+        <View key={v} style={{ flex: 1 }}>
+          <Action
+            title={v === 'original' ? 'Original' : 'Enhanced'}
+            tone={v === version ? 'primary' : 'soft'}
+            onPress={() => select(v)}
+          />
+        </View>
+      ))}
+    </View>
+  );
+}
+type Editor = Props & ModeProps & { text: string; change: (v: string) => void; read: () => void };
+function Comparison({ scan, accept, cancel, version, select, text, change, read }: Editor) {
+  return (
+    <Page modal>
+      <Section title="Check handwriting">
+        <Action title="Cancel" tone="plain" onPress={cancel} />
+      </Section>
+      {!!scan.preview && <Photo preview={scan.preview} />}
+      {!!scan.preview && <Action title="Read visually · Beta" tone="bright" onPress={read} />}
+      {!!scan.original && !!scan.enhanced && <Modes version={version} select={select} />}
+      <Text style={s.hint}>
+        {!scan.original && !scan.enhanced
+          ? 'No text detected. Type from the page or cancel and try a closer photo.'
+          : 'Check names, numbers and missing words. Only the text shown below will be added.'}
+      </Text>
+      <Field
+        multiline
+        autoCorrect={false}
+        accessibilityLabel="Correct scanned text"
+        style={{ minHeight: 150, maxHeight: 320, lineHeight: 24 }}
+        value={text}
+        onChangeText={change}
+      />
+      <Action title="Add to notes" disabled={!text.trim()} onPress={() => accept(text.trim())} />
+    </Page>
   );
 }

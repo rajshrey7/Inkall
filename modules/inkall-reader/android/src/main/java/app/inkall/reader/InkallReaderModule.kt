@@ -25,6 +25,12 @@ class InkallReaderModule : Module() {
     Name("InkallReader")
     Constant("has64BitRuntime") { android.os.Process.is64Bit() }
 
+    Function("stopVision") { job: String -> VisualScan.stop(job) }
+    AsyncFunction("readVision") Coroutine { preview: String, region: List<Double>, paths: List<String>, job: String ->
+      withContext(Dispatchers.IO) {
+        VisualScan.scan(context.filesDir, preview, region, paths, job)
+      }
+    }
     AsyncFunction("readImage") Coroutine { uri: String ->
       withContext(Dispatchers.IO) {
         readSafely("OCR_IMAGE") {

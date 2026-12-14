@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { Image, Pressable, Text, View, Switch } from 'react-native';
+import { Action, c, s } from '../../ui/kit';
+import { selection, type Rect, type Point } from './service';
+
+type Props = { preview: string; read: (area: Rect, single: boolean) => void };
+function Marks({ points }: { points: Point[] }) {
+  const area = selection(points);
+  if (!points.length) return null;
+  if (!area)
+    return (
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: `${points[0].x * 100}%`,
+          top: `${points[0].y * 100}%`,
+          marginLeft: -6,
+          marginTop: -6,
+          width: 12,
+          height: 12,
+          borderRadius: 6,
+          backgroundColor: c.lime,
+          borderColor: c.ink,
+          borderWidth: 2,
+        }}
+      />
+    );
+  const [x, y, r, b] = area;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: `${x * 100}%`,
+        top: `${y * 100}%`,
+        width: `${(r - x) * 100}%`,
+        height: `${(b - y) * 100}%`,
+        borderWidth: 2,
+        borderColor: c.pine,
+        backgroundColor: 'rgba(115,220,144,0.15)',
+      }}
+    />
+  );
+}
+function Sheet({ preview, points, tap }: { preview: string; points: Point[]; tap: (p: Point) => void }) {
+  const [ratio, resize] = useState(0);
+  const [box, measure] = useState({ width: 0, height: 0 });
+  return (
+    <Pressable
+      accessibilityLabel="Select two opposite corners of the writing"
+      style={{ width: '100%', aspectRatio: ratio || 0.8, backgroundColor: c.line }}
+      onLayout={(e) => measure(e.nativeEvent.layout)}
+      onPress={({ nativeEvent: e }) => {
+        if (ratio && box.width && box.height)
+          tap({
+            x: Math.max(0, Math.min(1, e.locationX / box.width)),
+            y: Math.max(0, Math.min(1, e.locationY / box.height)),
+          });
+      }}
+    >
+      <Image
+        pointerEvents="none"
+        resizeMode="stretch"
+        style={{ width: '100%', height: '100%' }}
+        source={{ uri: 'data:image/jpeg;base64,' + preview }}
+        onLoad={({ nativeEvent: { source } }) => resize(source.width / source.height)}
+      />
+      <Marks points={points} />
+    </Pressable>
+  );
+}
+function RegionLabel({ points, reset }: { points: Point[]; reset: () => void }) {
+  const rect = selection(points);
+  return (
+    <View style={s.spread}>
+      <Text style={[s.title, { flex: 1 }]}>
+        {points.length === 1
+          ? 'Tap the opposite corner'
+          : !rect
+            ? 'Too small. Try again.'
+            : points.length
+              ? 'Selected area'
+              : 'Whole page'}
+      </Text>
+      <Action title="Reset" tone="plain" onPress={reset} />
+    </View>
+  );
+}
+export function Crop({ preview, read }: Props) {
+  const [points, set] = useState<Point[]>([]);
+  const [single, toggle] = useState(false);
+  const rect = selection(points);
+  return (
+    <View style={s.col}>
+      <Text style={s.hint}>
+        Tap two opposite corners around one column. Leave out the binding, desk and nearby pages.
+      </Text>
+      <Sheet
+        preview={preview}
+        points={points}
+        tap={(p) => set((old) => (old.length === 1 ? [old[0], p] : [p]))}
+      />
+      <RegionLabel points={points} reset={() => set([])} />
+      <View style={s.spread}>
+        <Text style={s.text}>Selection is a single line</Text>
+        <Switch
+          accessibilityLabel="Single line"
+          value={single}
+          onValueChange={toggle}
+          trackColor={{ true: c.pine }}
+        />
+      </View>
+      <Action
+        title={single ? 'Read one line' : 'Find and read lines'}
+        disabled={!rect}
+        onPress={() => rect && read(rect, single)}
+      />
+    </View>
+  );
+}
