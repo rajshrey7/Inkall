@@ -60,3 +60,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [x] `fix/word-recovery` Recover long terms from page vocabulary and aligned alternate scans. Check ambiguous readings, numbers, review state and four additional handwritten pages.
 - [x] `feat/handwriting-model` Train a small isolated character classifier on separate NIST writer groups, evaluate its ONNX export and provide an offline research demo.
 - [ ] Evaluate full measurement strings on unfamiliar notebook pages before enabling any automatic correction.
+- [x] `feat/handwritten-words` Train and evaluate a sequence adapter on held-back words, check full-line regressions and offer optional offline single-word alternatives from the existing reader.

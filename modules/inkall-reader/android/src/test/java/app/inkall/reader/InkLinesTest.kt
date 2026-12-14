@@ -114,4 +114,20 @@ class InkLinesTest {
     for (i in 0 until 4) page.fill(88,100+i*40,116+i*40)
     assertNull(RowSpacing(page,500).centers())
   }
+
+  @Test fun letterEvidenceKeepsBlanksCombinesCasesAndLimitsSize() {
+    val labels = MutableList(438) { "" }
+    labels[11] = "A"
+    labels[37] = "a"
+    val scores = FloatBuffer.allocate(876)
+    scores.put(0,0.5f).put(11,0.25f).put(37,0.125f).put(438+62,0.75f)
+    val letters = letterScores(scores,labels)
+    assertEquals(54,letters.size)
+    assertEquals(0.5,letters[0],0.0)
+    assertEquals(0.375,letters[1],0.0)
+    assertEquals(0.75,letters.last(),0.0)
+    assertEquals(0,scores.position())
+    assertTrue(letterScores(FloatBuffer.allocate(81*438),labels).isEmpty())
+    assertTrue(letterScores(scores,listOf("")).isEmpty())
+  }
 }

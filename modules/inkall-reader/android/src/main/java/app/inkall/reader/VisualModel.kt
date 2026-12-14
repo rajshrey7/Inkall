@@ -6,8 +6,23 @@ import ai.onnxruntime.OrtSession
 import java.io.File
 import java.nio.FloatBuffer
 
-internal data class Reading(val text: String, val score: Float, val uncertain: Boolean)
-internal data class Choices(val text: String, val alternative: String, val uncertain: Boolean, val close: String = "", val detail: String = "")
+internal data class Reading(val text: String, val score: Float, val uncertain: Boolean, val letters: List<Double> = emptyList())
+internal data class Choices(val text: String, val alternative: String, val uncertain: Boolean, val close: String = "", val detail: String = "", val word: String = "", val letters: List<Double> = emptyList())
+
+// Use the pinned English alphabet. Only explicit single-strip selections
+// may send the first pass's bounded CTC evidence to the word suggestion UI.
+internal fun letterScores(scores: FloatBuffer, labels: List<String>): List<Double> {
+  if (labels.size != 438 || labels[11] != "A" || labels[37] != "a") return emptyList()
+  val steps = scores.remaining() / labels.size
+  if (steps !in 1..80 || scores.remaining() % labels.size != 0) return emptyList()
+  val start = scores.position()
+  return List(steps * 27) { i ->
+    val base = start + i / 27 * labels.size
+    val c = i % 27
+    if (c == 0) scores[base].toDouble()
+    else (scores[base+10+c] + scores[base+36+c]).toDouble()
+  }
+}
 
 // Collapse consecutive labels before discarding CTC blanks. A blank separates repeated digits.
 internal fun decode(scores: FloatBuffer, labels: List<String>): Reading {
@@ -71,9 +86,9 @@ internal class VisualModel private constructor(
     }
   }
 
-  fun read(pixels: ByteArray, w: Int, h: Int, checkStop: () -> Unit): Choices {
+  fun read(pixels: ByteArray, w: Int, h: Int, single: Boolean = false, checkStop: () -> Unit): Choices {
     checkStop()
-    val plain = predict(modelInput(pixels, w, h, false))
+    val plain = predict(modelInput(pixels, w, h, false), single)
     checkStop()
     val enhanced = predict(modelInput(pixels, w, h, true))
     val ranked = choose(plain, enhanced)
@@ -81,17 +96,21 @@ internal class VisualModel private constructor(
     val close = predict(closeInput(pixels, w, h))
     checkStop()
     val detail = Detail(pixels,w,h).input()?.let { predict(it).text }.orEmpty()
-    return ranked.copy(close = close.text, detail = detail, uncertain = ranked.uncertain ||
+    return ranked.copy(word = if (plain.letters.isEmpty()) "" else plain.text, letters = plain.letters,
+      close = close.text, detail = detail, uncertain = ranked.uncertain ||
       close.text != ranked.text || (detail.isNotBlank() && detail != ranked.text))
   }
 
-  private fun predict(input: FloatArray): Reading {
+  private fun predict(input: FloatArray, single: Boolean = false): Reading {
     val shape = longArrayOf(1, 3, 48, input.size.toLong() / 144)
     OnnxTensor.createTensor(env, FloatBuffer.wrap(input), shape).use { image ->
       session.run(mapOf(session.inputNames.single() to image)).use { outputs ->
         val output = outputs[0] as OnnxTensor
         require(output.info.shape.last() == labels.size.toLong())
-        return decode(output.floatBuffer, labels)
+        val buffer = output.floatBuffer
+        val result = decode(buffer.duplicate(), labels)
+        if (!single || !result.text.matches(Regex("[a-zA-Z]{4,22}"))) return result
+        return result.copy(letters = letterScores(buffer, labels))
       }
     }
   }

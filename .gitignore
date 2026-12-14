@@ -54,3 +54,4 @@ coverage/
 *.pt
 *.onnx
 *.npz
+/research/words/__pycache__/

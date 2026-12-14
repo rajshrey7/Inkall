@@ -4,6 +4,9 @@ import { visionFiles } from '../models/visionDownload';
 export type Point = { x: number; y: number };
 export type Rect = [number, number, number, number];
 export type Line = {
+  word?: string;
+  letters?: number[];
+  wordOptions?: string[];
   text: string;
   alternative: string;
   close?: string;

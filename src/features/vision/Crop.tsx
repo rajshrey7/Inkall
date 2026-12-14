@@ -159,17 +159,20 @@ export function Crop({ preview, read, ai, toggleAI }: Props) {
       />
       <RegionLabel points={points} reset={() => set([])} />
       <View style={s.spread}>
-        <Text style={s.text}>Selection is a single line</Text>
+        <Text style={s.text}>Single word or line</Text>
         <Switch
-          accessibilityLabel="Single line"
+          accessibilityLabel="Single word or line"
           value={single}
           onValueChange={toggle}
           trackColor={{ true: c.pine }}
         />
       </View>
+      <Text style={s.hint}>
+        For word suggestions, select one handwritten word and turn on Single word or line.
+      </Text>
       <Hints ai={ai} toggleAI={toggleAI} vocabulary={vocabulary} edit={edit} />
       <Action
-        title={single ? 'Read one line' : 'Find and read lines'}
+        title={single ? 'Read selection' : 'Find and read lines'}
         disabled={!rect}
         onPress={() => rect && read(rect, single, vocabulary)}
       />

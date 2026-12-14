@@ -63,3 +63,5 @@ See [Notebook image enhancement](ink/README.md) for the pixel checks and three-w
 ## Handwritten character model
 
 See [Inkall Glyph](handwriting/README.md) for the standalone training, evaluation, ONNX export and offline browser demo. This research code is independent of the shipped Android reader.
+
+[Whole handwritten words](words/README.md) covers the frozen encoder experiment and Android word suggestions.

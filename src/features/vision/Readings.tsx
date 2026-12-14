@@ -18,6 +18,7 @@ export function Readings({ row, update, rows }: Editor & { rows: Line[] }) {
           onPress={() => update(editLine(row, h.text))}
         />
       ))}
+      <WordOptions row={row} update={update} />
       <Alternatives row={row} update={update} />
     </>
   );
@@ -77,6 +78,20 @@ export function Warnings({ row }: { row: Line }) {
             : 'Check for missing words, names and negations.'}
         </Text>
       )}
+    </>
+  );
+}
+
+function WordOptions({ row, update }: Editor) {
+  const options = row.wordOptions?.filter((word) => word !== row.text.toLowerCase());
+  if (row.text !== row.draft || !options?.length) return null;
+  return (
+    <>
+      <Text style={s.label}>Other possible words</Text>
+      <Text style={s.hint}>Compare these guesses with the handwriting before choosing one.</Text>
+      {options.map((word) => (
+        <Action key={word} tone="soft" title={word} onPress={() => update(editLine(row, word))} />
+      ))}
     </>
   );
 }

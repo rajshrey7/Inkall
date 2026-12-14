@@ -49,3 +49,7 @@ The visual model releases its session before optional local language inference. 
 For multi-line selections the visual reader estimates repeated vertical spacing from the deskewed ink histogram. A strong repeating pattern with at least seven supported rows can guide strip height. Blank slots stay empty. Weak patterns, sustained off-grid ink and failed trims fall back to free-form segmentation. Single-line selections bypass spacing analysis. No file, model or bridge format changes.
 
 Word recovery uses the current page only. A fourth distinct scan can contribute long dictionary terms to page vocabulary. Alternate spellings are aligned by position and constrained by edit distance. Never add a corrected guess back to the vocabulary. Cache proposals only until the page is processed. Keep raw scans, leave digit-bearing tokens out of spelling repair and require explicit line approval.
+
+## Single-word review
+
+For explicit single selections, Android may return `word` from the plain scan and a transient `letters` array for 4–22 ASCII letters. Each of at most 80 frames contains the blank probability followed by 26 summed upper/lowercase probabilities in alphabet order. Missing or invalid evidence yields no choices. The context pass drops the scores after use. The review shows up to three dictionary suggestions for unedited alphabetic drafts. Choosing one clears confirmation. Full-page scans skip the search. No new network request, database field or model is required.
