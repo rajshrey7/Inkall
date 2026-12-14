@@ -48,3 +48,9 @@ coverage/
 # Private evaluation data and experiment output
 /research/private/
 /research/output/
+
+# Local handwriting training artifacts
+/research/handwriting/__pycache__/
+*.pt
+*.onnx
+*.npz

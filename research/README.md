@@ -59,3 +59,7 @@ Both columns include the existing generator. The change measures the combination
 ## Notebook images
 
 See [Notebook image enhancement](ink/README.md) for the pixel checks and three-way desktop OCR comparison.
+
+## Handwritten character model
+
+See [Inkall Glyph](handwriting/README.md) for the standalone training, evaluation, ONNX export and offline browser demo. This research code is independent of the shipped Android reader.
