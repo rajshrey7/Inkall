@@ -44,3 +44,9 @@ The offline spelling pass can recover a word from intact interior letters and al
 ## Reader changes in 0.0.12
 
 Select one word in the handwriting preview and enable Single word or line. Check that an unfamiliar spelling can offer other possible words and that a selection requires fresh confirmation. Verify that the original remains available in Compare other readings. Check that digits and multiword drafts have no such controls. A new native build is needed. The experimental sequence model remains outside the app.
+
+### Measurement review
+
+The reader now flags standalone nines after decimals even when every view agrees. For an unsigned leading-dot decimal it can offer a value from another scan with the same fraction, unit and following word. Verify the photo before accepting. This replaces only the selected numeric span and clears confirmation. Conflicting candidates suppress the option.
+
+Desktop replay of 266 cached lines across 11 pages left drafts byte-identical. Five ambiguous units and one supported leading-digit option appeared on the development notebook page. No prompts appeared on the other ten pages, which do not establish measurement accuracy. The recognition weights are unchanged.
