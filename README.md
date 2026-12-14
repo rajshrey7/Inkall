@@ -2,7 +2,7 @@
 
 Inkall turns notes into editable flashcards and schedules reviews with FSRS. Typed notes, image recognition, PDF page recognition and reviews work offline. Optional AI uses a one-time model download and runs locally on supported 64-bit Android devices.
 
-## Install the 0.0.8 preview
+## Install the 0.0.9 preview
 
 Keep the installed app and its data. Use the same Expo project, Android package and signing key as your first preview. Do not uninstall the old app to resolve a signature error. Uninstalling clears local decks.
 
@@ -11,7 +11,7 @@ From your existing Git checkout on Windows, use the following commands in Comman
 ```bat
 cd /d D:\Inkall-Dev
 git fetch origin
-git switch -c inkall-v008 origin/dev
+git switch -c inkall-v009 origin/dev
 npm ci
 npx eas-cli@latest project:info
 npx eas-cli@latest build --platform android --profile preview
@@ -44,7 +44,7 @@ See [preview checks](docs/RELEASE.md) for the status of device testing.
 
 ## Reading handwritten notes
 
-In **Create**, switch on **Handwriting** before taking a photo or opening an image or scanned PDF. Photograph a single column straight on. Use the ordinary mode for selectable PDF text. Handwriting mode runs two offline passes, so it can take longer. It uses the existing Latin text and English OCR engines. Joined letters, symbols and cursive writing can still be misread.
+In **Create**, switch on **Handwriting** before taking a photo or opening an image or scanned PDF. Photograph a single column straight on. Use the ordinary mode for selectable PDF text. Basic scans runs two offline passes, so it can take longer. It uses the existing Latin text and English OCR engines. Joined letters, symbols and cursive writing can still be misread.
 
 For the earlier OCR workflow, choose **Basic scans**. Tap **Enlarge** to inspect the source. If the two readings differ, compare **Original** and **Enhanced**. Edits stay separate. Tap **Add to notes** to append the selected text. If both readings are blank, type from the preview or retake a closer photo. Check negations, numbers and units. Review the source excerpts alongside your draft questions. Previously saved cards stay untouched.
 
@@ -52,8 +52,8 @@ For the earlier OCR workflow, choose **Basic scans**. Tap **Enlarge** to inspect
 
 1. Handwriting opens **Visual reader** first. From **Basic scans**, use **Read visually · Beta** to return. The optional English reader needs a one-time 7.9 MB download. You can remove it on this screen without deleting cards.
 2. Tap two opposite corners of the writing to exclude the desk, other pages and the binding. Choose **Find and read lines** for one column of up to 40 lines. To retry a difficult line, select it tightly and switch on single-line mode.
-3. Optionally add the subject and hard-to-spell terms in **Page context** before reading. If the on-device Qwen model is installed, you can enable or disable local AI vocabulary suggestions. The model sees keywords extracted from the page. It cannot see the pixels. Three visual passes and the English dictionary also work without Qwen.
-4. Compare the proposed text with the handwriting. Choose a raw reading or edit directly. A spelling suggestion can still be a different word. Numeric disagreements are flagged, and matching readings can still be wrong. Words from lines you already checked can appear as spelling suggestions for this page. No suggestion is applied automatically. Watch for a missing line, a digit in place of a unit, a changed decimal or a lost negation.
+3. Optionally add the subject and hard-to-spell terms in **Page context** before reading. If the on-device Qwen model is installed, you can enable or disable local AI vocabulary suggestions. The model sees keywords extracted from the page. It cannot see the pixels. The visual reader and dictionary also work without Qwen. A fourth pass enlarges short groups of strokes when space permits.
+4. Compare the proposed text with the handwriting. Tap **Compare other readings** to select another scan or edit directly. When a final 9 might be a handwritten g, Inkall shows the two readings and their source numbers. A spelling suggestion can still be a different word. Numeric disagreements are flagged, and matching readings can still be wrong. Words from lines you already checked can appear as spelling suggestions for this page. Only checked lines can enter your notes. Watch for a missing line, a digit in place of a unit, a changed decimal or a lost negation.
 5. Tap **I checked this line** or **Skip line** and add the checked lines. Check the combined notes before generating cards. This reader can still misread entire words. Reviewed text is the source for flashcard generation.
 
 The visual reader uses [PaddleOCR English mobile recognition](https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx/tree/3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b) with ONNX Runtime on the phone. The two optional model downloads together use 499,252,419 bytes. The installed application, native libraries, cache and user data use additional space. Measure total storage on the target phone before claiming a 1 GB footprint.

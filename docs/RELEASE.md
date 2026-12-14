@@ -1,6 +1,6 @@
-# Inkall Android 0.0.8 preview
+# Inkall Android 0.0.9 preview
 
-This preview targets the existing Android application with version code 8. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
+This preview targets the existing Android application with version code 9. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 
 ## Automated checks
 
@@ -8,13 +8,13 @@ Run the commands in the README with Node 24. The suite uses on-disk SQLite behin
 
 ## Visual reader verification
 
-The visual reader is experimental. The JVM tests exercise line separation, blank inputs, aspect ratio, repeated digits, candidate disagreement and invalid alphabets. Unit tests also cover download integrity, aborts, spelling suggestions and approval. These checks cannot establish accuracy on an unfamiliar writer.
+The visual reader is experimental. The JVM tests exercise line separation, blank inputs, independent scaling of word groups, aspect ratio, repeated digits, candidate disagreement and invalid alphabets. Unit tests also cover download integrity, aborts, word alignment, conflicting units and approval. These checks cannot establish accuracy on an unfamiliar writer.
 
 The desktop evaluation uses a manually cropped single column and a reference transcription. It compares matching lines after lowercasing and retaining ASCII letters, digits and periods, and counts decimal values on the correct lines separately. Results on a page used during development cannot predict accuracy for other writers or the phone camera. Keep references and private images outside Git.
 
 ## Device checks before release
 
-- [ ] Confirm that handwriting opens the visual reader and Basic scans still works. Try a three-pass scan with no language model, with local AI on and off, and with typed vocabulary. Check raw lines, spelling labels, disagreeing numbers and cancellation during AI processing. Verify that manually approved lines are the only ones imported.
+- [ ] Confirm that handwriting opens the visual reader and Basic scans still works. Try a scan with up to four views with no language model, with local AI on and off, and with typed vocabulary. Check raw lines, spelling labels, disagreeing numbers and cancellation during AI processing. Verify that manually approved lines are the only ones imported.
 
 - [ ] On the 6 GB phone, record installed storage before and after both optional downloads. Check the 1 GB target with the same decks, plus peak memory, time per line and total time for a 30-line page.
 - [ ] Cancel a reader download. Retry and switch to airplane mode. Restart and read a photo and a PDF region without a connection. Stop one scan, check for late results and remove the reader. Verify the existing scan modes still work.

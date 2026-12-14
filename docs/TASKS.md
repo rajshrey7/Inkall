@@ -55,3 +55,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [x] `feat/visual-handwriting` Add an optional offline line reader, region selection, dual readings, checked-line spelling suggestions and explicit approval before import.
 - [ ] Verify visual reading on unseen handwriting, measure the 1 GB storage target on a 6 GB phone and check the signed update.
 - [x] `fix/page-reading` Show visual reading first, compare a third crop, use page vocabulary and optional offline language hints, preserve raw alternatives and flag conflicting digits. Verify with a private transcription and automated tests.
+- [x] `fix/handwriting-detail` Rescale groups of strokes, align alternate readings, keep source text and flag possible unit substitutions for explicit review. Cover blank strips, negations and conflicting values.

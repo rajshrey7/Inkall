@@ -1,3 +1,5 @@
+import { measurements } from './measurements';
+import { alignWords, joinFragments } from './evidence';
 import type { Line } from './service';
 import { distance } from './spelling';
 
@@ -97,12 +99,7 @@ function repairLabel(line: string, labels: Map<string, number>) {
       : corrected;
   });
 }
-export function readPage(rows: Line[], vocabulary = ''): Line[] {
-  const dict = (dictionary ??= lexicon());
-  const terms = new Set(words(vocabulary.slice(0, 400)));
-  const sources = rows.map((r) =>
-    Array.from(new Set([r.text, r.alternative, r.close ?? ''].filter(Boolean))),
-  );
+function pageEvidence(rows: Line[], sources: string[][], dict: Context['dict']) {
   const observed = new Map<string, number>();
   const labels = new Map<string, number>();
   for (const row of rows) {
@@ -110,19 +107,35 @@ export function readPage(rows: Line[], vocabulary = ''): Line[] {
     if (label && words(label).length === 2 && words(label).every((w) => dict.known.has(w)))
       labels.set(label, (labels.get(label) ?? 0) + 1);
   }
-  for (const readings of sources) {
+  for (const variants of sources) {
+    const readings = variants.slice(0, 3);
     for (const token of new Set(readings.flatMap(words))) {
       const n = readings.filter((r) => words(r).includes(token)).length;
       if (dict.known.has(token)) observed.set(token, (observed.get(token) ?? 0) + (n >= 2 ? 2 : 1));
     }
   }
+  return { labels, observed };
+}
+export function readPage(rows: Line[], vocabulary = ''): Line[] {
+  const dict = (dictionary ??= lexicon());
+  const terms = new Set(words(vocabulary.slice(0, 400)));
+  const sources = rows.map((r) =>
+    Array.from(new Set([r.text, r.alternative, r.close ?? '', r.detail ?? ''].filter(Boolean))),
+  );
+  const { labels, observed } = pageEvidence(rows, sources, dict);
   return rows.map((row, i) => {
     const readings = sources[i];
-    const text = propose(repairLabel(row.text, labels), { dict, terms, observed });
+    const known = (w: string) =>
+      dict.known.has(w) || terms.has(w) || (w.endsWith('s') && dict.known.has(w.slice(0, -1)));
+    const joined = joinFragments(row.text, readings.slice(1), known);
+    const suggested = propose(repairLabel(joined, labels), { dict, terms, observed });
+    const aligned = alignWords(suggested, readings.slice(1), known);
+    const { text, changes } = measurements(aligned, readings.slice(1));
     return {
       ...row,
       text,
       draft: text,
+      changes,
       readings,
       checked: false,
       uncertain: row.uncertain || text !== row.text,
