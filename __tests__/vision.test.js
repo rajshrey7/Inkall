@@ -104,3 +104,32 @@ test('join only supported fragments without swallowing negations', () => {
   );
   expect(joinFragments('alpha bet', [], () => false)).toBe('alpha bet');
 });
+
+test('a long term in the fourth view can recover two damaged word ends only on this page', () => {
+  const damaged = row('The xransportatiox');
+  const [fixed] = readPage([damaged, { ...row('air', 'land', 'sea'), detail: 'transportation' }]);
+  expect(fixed.text).toBe('The transportation');
+  expect(fixed.readings).toEqual([damaged.text]);
+  expect(fixed.uncertain).toBe(true);
+  expect(confirmed([fixed])).toBe('');
+  expect(readPage([damaged])[0].text).toBe(damaged.text);
+});
+test('long-word repairs retain case and avoid alphanumeric identifiers', () => {
+  const [item] = readPage([row('Commxnicatxon COMMxNICATXON commxnicatxon7 31.2 mg')]);
+  expect(item.text).toBe('Communication COMMxNICATXON commxnicatxon7 31.2 mg');
+});
+test('two aligned readings support an uncertain word while conflicting valid words block it', () => {
+  const [item] = readPage([row('The glxcxse', 'An glucosx', 'My glucosx')]);
+  expect(item.text).toBe('The glucose');
+  const known = (w) => ['glucose', 'starch'].includes(w);
+  const resolve = (w) => (w === 'glucosx' ? 'glucose' : w);
+  expect(alignWords('glxcxse', ['glucosx'], known, resolve)).toBe('glxcxse');
+  expect(alignWords('glxcxse', ['glucosx', 'glucosx', 'starch'], known, resolve)).toBe('glxcxse');
+});
+test('edit distance preserves insertion deletion substitution and empty-string costs', () => {
+  const { distance } = require('../src/features/vision/spelling');
+  expect(distance('kitten', 'sitting')).toBe(3);
+  expect(distance('', 'ink')).toBe(3);
+  expect(distance('ink', '')).toBe(3);
+  expect(distance('ink', 'ink')).toBe(0);
+});

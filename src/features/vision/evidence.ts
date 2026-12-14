@@ -50,7 +50,41 @@ function bestMatch(key: string, options: string[], known: Known) {
   if (distance(key, candidate) > 1 && hits < 2 && key.length < 6) return key;
   return candidate;
 }
-export function alignWords(raw: string, others: string[], known: Known) {
+// A second scan may be one stroke away from a clear dictionary match.
+// Do not recursively feed reconstructions back into the page vocabulary.
+function corroborate(key: string, choices: string[], known: Known, resolve: (word: string) => string) {
+  if (key.length < 6 || known(key) || locked.test(key)) return key;
+  const matches = new Map<string, number>();
+  const supported = new Set<string>();
+  for (const word of choices) {
+    if (word.length < 6 || word === key || known(word) || locked.test(word)) continue;
+    const candidate = resolve(word);
+    if (
+      candidate === word ||
+      !known(candidate) ||
+      locked.test(candidate) ||
+      distance(word, candidate) !== 1
+    )
+      continue;
+    const edits = distance(key, candidate);
+    if (key.length - candidate.length > 1 || edits > Math.ceil(candidate.length / 3)) continue;
+    if (key.endsWith('s') && !candidate.endsWith('s')) continue;
+    if (edits * 3 <= candidate.length && [...candidate].every((c) => key.includes(c) || word.includes(c)))
+      supported.add(candidate);
+    matches.set(candidate, (matches.get(candidate) ?? 0) + 1);
+  }
+  if (matches.size !== 1) return key;
+  const [choice, votes] = Array.from(matches)[0];
+  if (choices.some((w) => known(w) && w !== choice)) return key;
+  if (votes >= 2) return choice;
+  return !choices.includes(key) && choice.length >= 8 && supported.has(choice) ? choice : key;
+}
+export function alignWords(
+  raw: string,
+  others: string[],
+  known: Known,
+  resolve: (word: string) => string = (w) => w,
+) {
   const keys = tokens(raw);
   if (!keys.length || keys.length > 90) return raw;
   const otherTokens = others.map(tokens).filter((t) => t.length > 0 && t.length <= 90);
@@ -60,8 +94,9 @@ export function alignWords(raw: string, others: string[], known: Known) {
     index++;
     if (!/^[A-Z]?[a-z]+$/.test(word)) return word;
     const choices = references.map((m) => m.get(index) ?? '');
-    const key = word.toLowerCase(),
-      match = bestMatch(key, choices, known);
+    const key = word.toLowerCase();
+    const direct = bestMatch(key, choices, known);
+    const match = direct === key ? corroborate(key, choices, known, resolve) : direct;
     return word === key ? match : match[0].toUpperCase() + match.slice(1);
   });
 }

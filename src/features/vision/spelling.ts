@@ -2,17 +2,17 @@ import type { Line } from './service';
 
 // Keep vocabulary within the reviewed page. Never rewrite a token containing a digit.
 export function distance(a: string, b: string) {
-  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const costs = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
-    const next = [i];
+    let diagonal = costs[0];
+    costs[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      next.push(
-        Math.min(previous[j] + 1, next[j - 1] + 1, previous[j - 1] + Number(a[i - 1] !== b[j - 1])),
-      );
+      const previous = costs[j];
+      costs[j] = Math.min(costs[j - 1] + 1, previous + 1, diagonal + Number(a[i - 1] !== b[j - 1]));
+      diagonal = previous;
     }
-    previous = next;
   }
-  return previous[b.length];
+  return costs[b.length];
 }
 const words = (value: string) => value.match(/\b[A-Za-z]{5,24}\b/g) ?? [];
 function closest(word: string, known: Map<string, string>) {

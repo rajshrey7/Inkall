@@ -36,21 +36,58 @@ type Context = { dict: ReturnType<typeof lexicon>; observed: Map<string, number>
 const words = (s: string): string[] => s.toLowerCase().match(/\b[a-z]{4,22}\b/g) ?? [];
 const protectedWord =
   /^(never|without|except|cannot|neither|unless|normal|positive|negative|increase|decrease|always|every)$/;
+function pluralOfObserved(key: string, candidate: string, observed: Map<string, number>) {
+  return key.endsWith('s') && candidate.endsWith('s') && observed.has(candidate.slice(0, -1));
+}
 function allowed(key: string, candidate: string, edits: number, ctx: Context) {
   if (protectedWord.test(candidate) || candidate + 's' === key) return false;
+  if (
+    key.endsWith('s') &&
+    !candidate.endsWith('s') &&
+    ctx.dict.known.has(candidate + 's') &&
+    ctx.observed.has(candidate)
+  )
+    return false;
   if (ctx.terms.has(candidate) || ctx.observed.has(candidate)) return true;
+  if (edits === 1 && pluralOfObserved(key, candidate, ctx.observed)) return true;
+  if (
+    edits === 2 &&
+    candidate.length >= 10 &&
+    candidate.length === key.length &&
+    (ctx.dict.known.get(candidate) ?? 9) <= 3 &&
+    candidate.slice(0, 2) === key.slice(0, 2) &&
+    candidate.slice(-2) === key.slice(-2)
+  )
+    return true;
   return edits === 1 && (ctx.dict.known.get(candidate) ?? 9) < 6;
+}
+// The ends of a long word can both be wrong. Look for an intact interior
+// in the small vocabulary actually read on this page.
+function nearby(key: string, observed: Map<string, number>) {
+  if (key.length < 6) return [];
+  const chunks = new Set<string>();
+  for (let i = 0; i <= key.length - 3; i++) chunks.add(key.slice(i, i + 3));
+  return Array.from(observed.keys()).filter((candidate) => {
+    if (Math.abs(candidate.length - key.length) > 3) return false;
+    for (let i = 0; i <= candidate.length - 3; i++) if (chunks.has(candidate.slice(i, i + 3))) return true;
+    return false;
+  });
+}
+function candidates(key: string, ctx: Context) {
+  const { dict, terms, observed } = ctx;
+  return new Set([
+    ...(dict.buckets.get(key.slice(0, 2)) ?? []),
+    ...(dict.buckets.get('-' + key.slice(-2)) ?? []),
+    ...terms,
+    ...nearby(key, observed),
+  ]);
 }
 function suggest(key: string, ctx: Context) {
   const { dict, observed, terms } = ctx;
   if (dict.known.has(key) || terms.has(key) || (key.endsWith('s') && dict.known.has(key.slice(0, -1))))
     return key;
   const limit = key.length >= 10 ? 3 : key.length >= 7 ? 2 : 1;
-  const options = new Set([
-    ...(dict.buckets.get(key.slice(0, 2)) ?? []),
-    ...(dict.buckets.get('-' + key.slice(-2)) ?? []),
-    ...terms,
-  ]);
+  const options = candidates(key, ctx);
   let best = Infinity,
     next = Infinity,
     replacement = key;
@@ -60,7 +97,8 @@ function suggest(key: string, ctx: Context) {
     if (edits > limit || edits * 3 > candidate.length) continue;
     if (!allowed(key, candidate, edits, ctx)) continue;
     const evidence = terms.has(candidate) ? 1.5 : Math.min(1, (observed.get(candidate) ?? 0) * 0.5);
-    const cost = edits + 0.08 * (dict.known.get(candidate) ?? 3) - evidence;
+    const plural = pluralOfObserved(key, candidate, observed);
+    const cost = edits - (plural ? 1 : 0) + 0.08 * (dict.known.get(candidate) ?? 3) - evidence;
     if (cost < best) {
       next = best;
       best = cost;
@@ -71,17 +109,18 @@ function suggest(key: string, ctx: Context) {
     replacement !== key &&
     observed.get(replacement) === 1 &&
     !terms.has(replacement) &&
-    distance(key, replacement) > 1
+    distance(key, replacement) > 1 &&
+    replacement.length < 10
   )
     return key;
   return next - best >= 0.25 ? replacement : key;
 }
 
-function propose(text: string, ctx: Context) {
+function propose(text: string, resolve: (key: string) => string) {
   return text.replace(/\b[A-Za-z]{5,22}\b/g, (word) => {
     if (word === word.toUpperCase() || !/^([A-Z]?[a-z]+)$/.test(word)) return word;
     const key = word.toLowerCase();
-    const candidate = suggest(key, ctx);
+    const candidate = resolve(key);
     return word === key ? candidate : candidate[0].toUpperCase() + candidate.slice(1);
   });
 }
@@ -108,13 +147,20 @@ function pageEvidence(rows: Line[], sources: string[][], dict: Context['dict']) 
       labels.set(label, (labels.get(label) ?? 0) + 1);
   }
   for (const variants of sources) {
-    const readings = variants.slice(0, 3);
-    for (const token of new Set(readings.flatMap(words))) {
-      const n = readings.filter((r) => words(r).includes(token)).length;
+    const readings = variants.map((r, i) => new Set(words(r).filter((w) => i < 3 || w.length >= 10)));
+    for (const token of new Set(readings.flatMap((r) => Array.from(r)))) {
+      const n = readings.filter((r) => r.has(token)).length;
       if (dict.known.has(token)) observed.set(token, (observed.get(token) ?? 0) + (n >= 2 ? 2 : 1));
     }
   }
   return { labels, observed };
+}
+function resolver(ctx: Context) {
+  const cache = new Map<string, string>();
+  return (key: string) => {
+    if (!cache.has(key)) cache.set(key, suggest(key, ctx));
+    return cache.get(key)!;
+  };
 }
 export function readPage(rows: Line[], vocabulary = ''): Line[] {
   const dict = (dictionary ??= lexicon());
@@ -123,13 +169,14 @@ export function readPage(rows: Line[], vocabulary = ''): Line[] {
     Array.from(new Set([r.text, r.alternative, r.close ?? '', r.detail ?? ''].filter(Boolean))),
   );
   const { labels, observed } = pageEvidence(rows, sources, dict);
+  const resolve = resolver({ dict, terms, observed });
   return rows.map((row, i) => {
     const readings = sources[i];
     const known = (w: string) =>
       dict.known.has(w) || terms.has(w) || (w.endsWith('s') && dict.known.has(w.slice(0, -1)));
     const joined = joinFragments(row.text, readings.slice(1), known);
-    const suggested = propose(repairLabel(joined, labels), { dict, terms, observed });
-    const aligned = alignWords(suggested, readings.slice(1), known);
+    const suggested = propose(repairLabel(joined, labels), resolve);
+    const aligned = alignWords(suggested, readings.slice(1), known, resolve);
     const { text, changes } = measurements(aligned, readings.slice(1));
     return {
       ...row,
