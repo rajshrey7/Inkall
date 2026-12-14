@@ -47,3 +47,22 @@ The four regression pages above went from 428 to 410 character edits out of 3332
 | Q2 page 7 | 107,205,978,1200 | 1005 | 200 | 196 |
 
 Keep checking ambiguous substitutions manually. A correctly spelled dictionary match can still be the wrong term. Evaluate numeric accuracy separately.
+
+## Offline line ranking experiment
+
+Run from the repository root with Node 24 after npm ci. Supply private JSON arrays of pages. Each page has rows (objects with text, alternative, close and detail strings from the native reader) and reference (one manual transcription per row in order). Verify alignment visually and keep separate files for training and evaluation. Use unique output paths outside Git.
+
+```sh
+RANK_OUTPUT=/tmp/ranker.json node research/ink/rank.cjs train.json evaluation.json
+```
+
+The 12 weights multiply lineFeatures in order, highest dot product wins and ties retain the first scan. Pairwise logistic training favors the view with fewer character edits. The model sees text statistics and disagreement between scans, never pixels. The replay promotes the winner, retains other unique readings in order and reruns the app context pass. No weights ship in the app.
+
+Fit on 109 lines from lecture 1 pages 1–3 and Q1 pages 6 and 8. Evaluate on Q2 pages 9 and 11, Q3 page 9 and the additional Q1 and Q2 page 7 crops. Exclude pages with unmatched line counts. These cached pages have been used in earlier development. No independent writer or segmentation claim.
+
+| Lines | Reference characters | Raw | Ranked raw | App draft | Ranked draft |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 72 | 2926 | 461 | 440 | 385 | 380 |
+| 47 | 2076 | 359 | 331 | 300 | 295 |
+
+Counts sum line-level edits on lowercase ASCII letters and digits. Raw ranking helped 32 lines and hurt 10. Draft errors fell from 685 to 675 across 5002 characters. This excludes punctuation and cannot validate decimals. Keep experimental until testing new writers and numeric fidelity.
