@@ -32,3 +32,18 @@ node research/ink/compare.cjs "$WORK/reference.txt" "$WORK/before.tsv" "$WORK/af
 ```
 
 Append more triples to aggregate pages. Each TSV holds four Base64 strings per strip, including blanks. Treat it as sensitive text. An empty output counts as a full deletion if the process succeeded. Discard output from failed processes. Do not commit pages, transcripts or model files. Desktop rendering and execution differ from Android. This study does not measure the PDF picker, Android rendering, speed or memory.
+
+## Word recovery in 0.0.11
+
+Compared the 0.0.10 and 0.0.11 dictionary passes on identical raw visual readings. Use each version’s own TypeScript files when scoring this change. The comparison script above applies one shared dictionary pass to both inputs, so it only compares native changes directly. For a spelling-only change, run that script once per checkout with identical TSVs in both slots, and compare the two runs.
+
+The four regression pages above went from 428 to 410 character edits out of 3332. Four additional pages from the same documents went from 351 to 345 edits out of 2856. These are new pages from familiar sources. They do not establish accuracy across new writers. The additional MIT pages include diagrams and equations, which are only approximately represented in the manual references.
+
+| Additional page | Crop | Reference characters | Earlier errors | Updated errors |
+| --- | --- | ---: | ---: | ---: |
+| MIT lecture 1 page 4 | full | 382 | 19 | 19 |
+| MIT lecture 1 page 5 | full | 398 | 27 | 27 |
+| Q1 page 7 | 100,205,969,1200 | 1071 | 105 | 103 |
+| Q2 page 7 | 107,205,978,1200 | 1005 | 200 | 196 |
+
+Keep checking ambiguous substitutions manually. A correctly spelled dictionary match can still be the wrong term. Evaluate numeric accuracy separately.

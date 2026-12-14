@@ -57,3 +57,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [x] `fix/page-reading` Show visual reading first, compare a third crop, use page vocabulary and optional offline language hints, preserve raw alternatives and flag conflicting digits. Verify with a private transcription and automated tests.
 - [x] `fix/handwriting-detail` Rescale groups of strokes, align alternate readings, keep source text and flag possible unit substitutions for explicit review. Cover blank strips, negations and conflicting values.
 - [x] `fix/ruled-handwriting` Separate connected lines on regularly spaced pages, preserve free-form fallback and compare public handwritten PDFs with a local desktop replay.
+- [x] `fix/word-recovery` Recover long terms from page vocabulary and aligned alternate scans. Check ambiguous readings, numbers, review state and four additional handwritten pages.

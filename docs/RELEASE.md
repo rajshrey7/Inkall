@@ -1,6 +1,6 @@
-# Inkall Android 0.0.10 preview
+# Inkall Android 0.0.11 preview
 
-This preview targets the existing Android application with version code 10. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
+This preview targets the existing Android application with version code 11. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 
 ## Automated checks
 
@@ -36,3 +36,7 @@ Record device model, Android version, preview build and failures without private
 ## Reader changes in 0.0.10
 
 Repeated line spacing helps separate handwriting where strokes cross between rows. The four OCR views, download size and review requirements are unchanged. See [desktop replay](../research/ink/Replay.md) for evaluation scope. The Android PDF renderer, phone latency and actual memory use still need device verification.
+
+## Reader changes in 0.0.11
+
+The offline spelling pass can recover a word from intact interior letters and aligned alternate views. Corrections stay in the editable draft. Model files and storage formats are unchanged. See the word recovery section in [desktop replay](../research/ink/Replay.md).
