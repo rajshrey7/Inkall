@@ -3,7 +3,7 @@ import { Alert, Modal, ActivityIndicator, Image, Text, View, ScrollView } from '
 import { Action, Field, Page, Section, c, s } from '../../ui/kit';
 import { Crop } from './Crop';
 import { confirmed, editLine, type Line } from './service';
-import { suggestions } from './spelling';
+import { Readings, Warnings } from './Readings';
 import { useVision } from './useVision';
 
 type Props = { preview: string; back: () => void; accept: (text: string) => void };
@@ -26,15 +26,15 @@ function Setup({ state, preview }: { state: State; preview: string }) {
       {!!state.error && <Text style={s.error}>{state.error}</Text>}
       {state.ready ? (
         <>
-          <Crop preview={preview} read={state.read} />
+          <Crop preview={preview} read={state.read} ai={state.ai} toggleAI={state.toggleAI} />
           <Action tone="plain" title="Remove reader · 7.9 MB" onPress={state.remove} />
         </>
       ) : (
         <View style={s.panel}>
           <Text style={s.title}>English handwriting · Experimental</Text>
           <Text style={s.text}>
-            Inkall checks two views of each line. Compare the readings with your photo before adding them to
-            notes.
+            Inkall checks three views of each line. Compare the readings with your photo before adding them
+            to notes.
           </Text>
           <Text style={s.hint}>
             The one-time download comes from Hugging Face. Your page stays on this phone. Reading works
@@ -48,38 +48,9 @@ function Setup({ state, preview }: { state: State; preview: string }) {
 }
 
 type Editor = { row: Line; update: (row: Line) => void };
-function Alternatives({ row, update, rows }: Editor & { rows: Line[] }) {
-  const hints = suggestions(row.text, rows);
-  return (
-    <>
-      {!!hints.length && <Text style={s.label}>From lines you checked</Text>}
-      {hints.map((h) => (
-        <Action
-          key={h.word}
-          title={h.word + ' → ' + h.replacement}
-          tone="soft"
-          onPress={() => update(editLine(row, h.text))}
-        />
-      ))}
-      {!!row.alternative && (
-        <View style={s.col}>
-          <Text style={s.label}>Other reading</Text>
-          <Text selectable style={s.text}>
-            {row.alternative}
-          </Text>
-          <Action
-            tone="soft"
-            title="Swap readings"
-            onPress={() => update({ ...editLine(row, row.alternative), alternative: row.text })}
-          />
-        </View>
-      )}
-    </>
-  );
-}
 function Compare({ row, update, rows }: Editor & { rows: Line[] }) {
   const [large, zoom] = useState(false);
-  const numbers = /[0-9%]/.test(row.text + row.alternative);
+
   return (
     <View style={s.panel}>
       <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
@@ -91,13 +62,7 @@ function Compare({ row, update, rows }: Editor & { rows: Line[] }) {
         />
       </ScrollView>
       <Action title={large ? 'Fit line' : 'Enlarge line'} tone="soft" onPress={() => zoom(!large)} />
-      <Text style={s.hint}>
-        {numbers
-          ? 'Check every digit, decimal and unit.'
-          : row.uncertain
-            ? 'Uncertain reading. Check spelling and missing words.'
-            : 'Check the text against your handwriting.'}
-      </Text>
+      <Warnings row={row} />
       <Field
         multiline
         autoCorrect={false}
@@ -105,7 +70,7 @@ function Compare({ row, update, rows }: Editor & { rows: Line[] }) {
         value={row.text}
         onChangeText={(v) => update(editLine(row, v))}
       />
-      <Alternatives row={row} update={update} rows={rows} />
+      <Readings row={row} update={update} rows={rows} />
     </View>
   );
 }
@@ -138,7 +103,7 @@ function Review({ state, accept }: { state: State; accept: Props['accept'] }) {
   }
   return (
     <>
-      <Text style={s.hint}>Lines can be missed or merged. Only checked lines will be added.</Text>
+      <Text style={s.hint}>{state.feedback} Only checked lines will be added.</Text>
       <Navigation index={index} count={rows.length} go={go} />
       <Compare rows={rows} key={index} row={row} update={update} />
       <Action
@@ -168,7 +133,7 @@ export function VisionReview({ preview, back, accept }: Props) {
     <Modal visible animationType="slide" onRequestClose={close}>
       <Page key={state.rows.length ? 'review' : 'setup'} modal>
         <Section title="Visual reader">
-          <Action title="Back" tone="plain" onPress={close} />
+          <Action title="Basic scans" tone="plain" onPress={close} />
         </Section>
         {state.rows.length ? (
           <Review state={state} accept={accept} />

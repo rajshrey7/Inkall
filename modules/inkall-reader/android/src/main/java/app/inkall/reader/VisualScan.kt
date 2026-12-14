@@ -77,7 +77,7 @@ internal object VisualScan {
     try {
       val bytes = ByteArrayOutputStream()
       kotlin.check(image.compress(Bitmap.CompressFormat.JPEG, 90, bytes))
-      return mapOf("alternative" to result.alternative, "text" to result.text, "uncertain" to result.uncertain,
+      return mapOf("close" to result.close, "alternative" to result.alternative, "text" to result.text, "uncertain" to result.uncertain,
         "preview" to Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP))
     } finally {
       image.recycle()

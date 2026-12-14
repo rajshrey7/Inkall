@@ -4,6 +4,10 @@ import type { AppErrorCode } from '../../core';
 import { hasVision, installVision, removeVision } from '../models/visionDownload';
 import { extract, type Line, type Rect, type VisualReader } from './service';
 
+import { installed } from '../models/download';
+import { completeStructured } from '../models/runtime';
+import { readPage } from './context';
+import { topicWords } from './proofread';
 const reader = requireOptionalNativeModule<VisualReader>('InkallReader');
 const messages: Partial<Record<AppErrorCode, string>> = {
   MODEL_INTEGRITY: 'Reader verification failed. Remove it and download it again.',
@@ -38,10 +42,8 @@ function useTask() {
   }
   return { status, error, run, setStatus, stop: () => current.current?.abort() };
 }
-export function useVision(preview: string) {
-  const task = useTask();
+function usePack(task: ReturnType<typeof useTask>) {
   const [ready, setReady] = useState(hasVision);
-  const [rows, setRows] = useState<Line[]>([]);
   const install = () =>
     task.run('Starting download…', async (signal) => {
       const result = await installVision(signal, (n) => task.setStatus('Downloading reader · ' + n + '%'));
@@ -54,12 +56,42 @@ export function useVision(preview: string) {
       setReady(hasVision());
       return result.ok ? undefined : result.error.code;
     });
-  const read = (rect: Rect, single: boolean) =>
-    task.run('Checking two views of each line on this device…', async (signal) => {
+  return { ready, install, remove };
+}
+export function useVision(preview: string) {
+  const task = useTask();
+  const [ai, toggleAI] = useState<boolean | undefined>(() => (installed() ? true : undefined));
+  const [feedback, report] = useState('');
+  const pack = usePack(task);
+  const [rows, setRows] = useState<Line[]>([]);
+  const read = (rect: Rect, single: boolean, vocabulary: string) =>
+    task.run('Checking three views of each line on this device…', async (signal) => {
       if (!reader?.readVision) return 'OCR_ENGINE';
       const result = await extract(reader, preview, rect, single, signal);
       if (!result.ok) return result.error.code;
-      if (!signal.aborted) setRows(result.value);
+      if (signal.aborted) return;
+      if (ai) task.setStatus('Looking for related terms with on-device AI…');
+      const words = ai ? await topicWords(result.value, signal, completeStructured) : '';
+      if (signal.aborted) return;
+      task.setStatus('Comparing spellings across the page…');
+      report(
+        ai && !words
+          ? 'AI returned no usable hints. Using offline spelling.'
+          : words
+            ? 'AI spelling hints enabled.'
+            : 'Offline spelling enabled.',
+      );
+      setRows(readPage(result.value, vocabulary + ' ' + words));
     });
-  return { ...task, ready, rows, setRows, install, remove, read, available: !!reader?.readVision };
+  return {
+    ...task,
+    ai,
+    toggleAI,
+    feedback,
+    ...pack,
+    rows,
+    setRows,
+    read,
+    available: !!reader?.readVision,
+  };
 }

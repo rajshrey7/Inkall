@@ -55,4 +55,13 @@ class InkLinesTest {
 
   @Test(expected = IllegalArgumentException::class)
   fun invalidAlphabetRejected() { alphabet("invalid") }
+  @Test fun tighterViewKeepsOriginalAndHandlesSparseInk() {
+    val page = ByteArray(120*40) { -1 }
+    for (y in 13..25) for (x in 10..110) page[y*120+x] = 40
+    val source = page.copyOf()
+    val input = closeInput(page,120,40)
+    assertArrayEquals(source,page)
+    assertTrue(input.any { it < 0 })
+    assertTrue(closeInput(ByteArray(1),1,1).all { it.isFinite() })
+  }
 }

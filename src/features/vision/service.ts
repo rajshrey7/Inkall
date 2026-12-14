@@ -6,6 +6,9 @@ export type Rect = [number, number, number, number];
 export type Line = {
   text: string;
   alternative: string;
+  close?: string;
+  draft?: string;
+  readings?: string[];
   preview: string;
   uncertain: boolean;
   checked?: boolean;

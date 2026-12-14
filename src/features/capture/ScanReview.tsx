@@ -38,7 +38,7 @@ function Photo({ preview }: { preview: string }) {
   );
 }
 export function ScanReview({ scan, accept, cancel }: Props) {
-  const [visual, show] = useState(false);
+  const [visual, show] = useState(!!scan.preview);
   const [version, select] = useState<'original' | 'enhanced'>(scan.enhanced ? 'enhanced' : 'original');
   const [edits, edit] = useState({ original: scan.original, enhanced: scan.enhanced });
   if (visual) return <VisionReview preview={scan.preview} back={() => show(false)} accept={accept} />;

@@ -1,7 +1,7 @@
 import type { Line } from './service';
 
 // Keep vocabulary within the reviewed page. Never rewrite a token containing a digit.
-function distance(a: string, b: string) {
+export function distance(a: string, b: string) {
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const next = [i];

@@ -7,7 +7,7 @@ import java.io.File
 import java.nio.FloatBuffer
 
 internal data class Reading(val text: String, val score: Float, val uncertain: Boolean)
-internal data class Choices(val text: String, val alternative: String, val uncertain: Boolean)
+internal data class Choices(val text: String, val alternative: String, val uncertain: Boolean, val close: String = "")
 
 // Collapse consecutive labels before discarding CTC blanks. A blank separates repeated digits.
 internal fun decode(scores: FloatBuffer, labels: List<String>): Reading {
@@ -76,7 +76,10 @@ internal class VisualModel private constructor(
     val plain = predict(modelInput(pixels, w, h, false))
     checkStop()
     val enhanced = predict(modelInput(pixels, w, h, true))
-    return choose(plain, enhanced)
+    val ranked = choose(plain, enhanced)
+    checkStop()
+    val close = predict(closeInput(pixels, w, h))
+    return ranked.copy(close = close.text, uncertain = ranked.uncertain || close.text != ranked.text)
   }
 
   private fun predict(input: FloatArray): Reading {
