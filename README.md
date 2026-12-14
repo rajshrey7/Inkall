@@ -2,7 +2,7 @@
 
 Inkall turns notes into editable flashcards and schedules reviews with FSRS. Typed notes, image recognition, PDF page recognition and reviews work offline. Optional AI uses a one-time model download and runs locally on supported 64-bit Android devices.
 
-## Install the 0.0.11 preview
+## Install the 0.0.12 preview
 
 Keep the installed app and its data. Use the same Expo project, Android package and signing key as your first preview. Do not uninstall the old app to resolve a signature error. Uninstalling clears local decks.
 
@@ -11,7 +11,7 @@ From your existing Git checkout on Windows, use the following commands in Comman
 ```bat
 cd /d D:\Inkall-Dev
 git fetch origin
-git switch -c inkall-v011 origin/dev
+git switch -c inkall-v012 origin/dev
 npm ci
 npx eas-cli@latest project:info
 npx eas-cli@latest build --platform android --profile preview

@@ -1,3 +1,4 @@
+import { wordChoices } from './wordChoices';
 import { measurements } from './measurements';
 import { alignWords, joinFragments } from './evidence';
 import type { Line } from './service';
@@ -28,6 +29,7 @@ function lexicon() {
     }
   return { known, buckets };
 }
+let sortedWords: string[] | undefined;
 let dictionary: ReturnType<typeof lexicon> | undefined;
 export function dictionaryWord(word: string) {
   return (dictionary ??= lexicon()).known.has(word.toLowerCase());
@@ -178,14 +180,22 @@ export function readPage(rows: Line[], vocabulary = ''): Line[] {
     const suggested = propose(repairLabel(joined, labels), resolve);
     const aligned = alignWords(suggested, readings.slice(1), known, resolve);
     const { text, changes } = measurements(aligned, readings.slice(1));
+    const wordOptions =
+      row.word && row.letters?.length && /^[a-z]{4,22}$/i.test(text)
+        ? wordChoices(row.word, row.letters, (sortedWords ??= Array.from(dict.known.keys()).sort()), (w) =>
+            dict.known.has(w),
+          )
+        : [];
     return {
       ...row,
+      letters: undefined,
+      wordOptions,
       text,
       draft: text,
       changes,
       readings,
       checked: false,
-      uncertain: row.uncertain || text !== row.text,
+      uncertain: wordOptions.length > 0 || row.uncertain || text !== row.text,
     };
   });
 }

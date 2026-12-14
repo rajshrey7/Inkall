@@ -133,3 +133,27 @@ test('edit distance preserves insertion deletion substitution and empty-string c
   expect(distance('ink', '')).toBe(3);
   expect(distance('ink', 'ink')).toBe(0);
 });
+
+const { wordChoices } = require('../src/features/vision/wordChoices');
+function frames(path) {
+  return [...path].flatMap((c) =>
+    Array.from({ length: 27 }, (_, i) => Number(i === (c === '_' ? 0 : c.charCodeAt(0) - 96))),
+  );
+}
+test('word search requires a blank between identical letters and rejects unusable evidence', () => {
+  const find = (text, scores) => wordChoices(text, scores, ['letter'], (w) => w === 'letter');
+  expect(find('lexter', frames('let_ter'))).toEqual(['letter']);
+  expect(find('lexter', frames('letter'))).toEqual([]);
+  for (const text of ['letter', '3.54', 'two terms', 'term!'])
+    expect(find(text, frames('let_ter'))).toEqual([]);
+  for (const scores of [[1], Array(27).fill(NaN), frames('_'.repeat(81))])
+    expect(find('lexter', scores)).toEqual([]);
+});
+test('a word candidate stays optional and selecting it resets confirmation', () => {
+  const source = row('lexter');
+  const [result] = readPage([{ ...source, word: 'lexter', letters: frames('let_ter') }]);
+  expect(result.wordOptions).toContain('letter');
+  expect(result.letters).toBeUndefined();
+  expect(result.text).toBe(readPage([source])[0].text);
+  expect(confirmed([editLine({ ...result, checked: true }, 'letter')])).toBe('');
+});

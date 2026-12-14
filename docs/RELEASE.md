@@ -1,6 +1,6 @@
-# Inkall Android 0.0.11 preview
+# Inkall Android 0.0.12 preview
 
-This preview targets the existing Android application with version code 11. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
+This preview targets the existing Android application with version code 12. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 
 ## Automated checks
 
@@ -40,3 +40,7 @@ Repeated line spacing helps separate handwriting where strokes cross between row
 ## Reader changes in 0.0.11
 
 The offline spelling pass can recover a word from intact interior letters and aligned alternate views. Corrections stay in the editable draft. Model files and storage formats are unchanged. See the word recovery section in [desktop replay](../research/ink/Replay.md).
+
+## Reader changes in 0.0.12
+
+Select one word in the handwriting preview and enable Single word or line. Check that an unfamiliar spelling can offer other possible words and that a selection requires fresh confirmation. Verify that the original remains available in Compare other readings. Check that digits and multiword drafts have no such controls. A new native build is needed. The experimental sequence model remains outside the app.
