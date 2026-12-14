@@ -21,6 +21,8 @@ A note passes when the entire unordered set of question and answer pairs matches
 
 ## Handwriting evaluation
 
+See [visual reader replay](ink/Replay.md) for the desktop PDF study and how to compare native reader versions.
+
 Run `npm run evaluate:ocr` for a synthetic calculator check. There is no measured Android handwriting baseline yet. To measure actual scans, copy each of the two raw reader results before deduplication or manual edits, then transcribe the same page independently. Record failed reads as empty strings. If the two passes returned identical text, record the text twice. The UI hides identical second readings. Do not treat the hidden value as a failed read.
 
 For a local run, use `npm run evaluate:ocr -- "D:\private\paired.json"` with a UTF-8 JSON file containing an array like this.

@@ -1,6 +1,6 @@
-# Inkall Android 0.0.9 preview
+# Inkall Android 0.0.10 preview
 
-This preview targets the existing Android application with version code 9. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
+This preview targets the existing Android application with version code 10. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 
 ## Automated checks
 
@@ -32,3 +32,7 @@ The desktop evaluation uses a manually cropped single column and a reference tra
 - [ ] Measure cold launch, answer reveal and single-page OCR on a mid-range Android phone. Targets are under 2 seconds, 100 milliseconds and 3 seconds respectively. Check memory during scans, model use and large restores.
 
 Record device model, Android version, preview build and failures without private notes. After the checks pass, complete tasks 2.12 and 2.15 and follow the release workflow in AGENTS.md.
+
+## Reader changes in 0.0.10
+
+Repeated line spacing helps separate handwriting where strokes cross between rows. The four OCR views, download size and review requirements are unchanged. See [desktop replay](../research/ink/Replay.md) for evaluation scope. The Android PDF renderer, phone latency and actual memory use still need device verification.
