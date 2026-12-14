@@ -1,12 +1,20 @@
-# Inkall Android 0.0.6 preview
+# Inkall Android 0.0.7 preview
 
-This preview targets the existing Android application with version code 6. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
+This preview targets the existing Android application with version code 7. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 
 ## Automated checks
 
 Run the commands in the README with Node 24. The suite uses on-disk SQLite behind the Expo test adapter. It covers migration, rollback, countdowns, grading, quiz scores, reminder reconciliation and backup validation. A 1,000-card regression exercises planning, quiz generation, JSON export and restore, then reopens both decks. Android prebuild and Metro export check the native configuration and JS bundle. Device timings require a signed build.
 
+## Visual reader verification
+
+The visual reader is experimental. The JVM tests exercise line separation, blank inputs, aspect ratio, repeated digits, candidate disagreement and invalid alphabets. Unit tests also cover download integrity, aborts, spelling suggestions and approval. These checks cannot establish accuracy on an unfamiliar writer.
+
 ## Device checks before release
+
+- [ ] On the 6 GB phone, record installed storage before and after both optional downloads. Check the 1 GB target with the same decks, plus peak memory, time per line and total time for a 30-line page.
+- [ ] Cancel a reader download. Retry and switch to airplane mode. Restart and read a photo and a PDF region without a connection. Stop one scan, check for late results and remove the reader. Verify the existing scan modes still work.
+- [ ] Compare the two built-in passes and visual reading on previously unseen pages. Record missing lines, word errors and exact decimal and unit matches by row. Test corners in reverse order and single-line mode. Verify zoom, swap, spelling suggestions and unchecking after edits. Add checked lines once, then inspect the resulting drafts.
 
 - [ ] Preview “The assembly was held in 1949. An array can store multiple values.” Check for a time question and a question about an array. Switch the date question to a blank and back. Edit it, save and verify the wording in a quiz. Repeat with on-device AI and check the source excerpts.
 

@@ -35,3 +35,11 @@ BackupFiles in src/features/backup/files uses the Android pickers. The validated
 Generated cards must keep answers grounded in the supplied notes. The local model output is filtered for same-sentence support, answer leakage and ambiguity. AI suggestions select facts. Questions are rendered from the matching sentence using the same English patterns as quick cards or a single exact blank. Source excerpts are only for preview. Quizzes skip conflicting prompts, prefer compatible options and can use fewer questions when facts are sparse. Existing decks are never rewritten.
 
 The optional readHandwriting call uses index −1 for a photo and zero-based PDF indices. It returns original and enhanced transcriptions plus a bounded JPEG preview in memory. The enhanced pass changes local contrast and splits at low-ink rows. Its reading may be worse on a particular word. No automatic correction is applied. Only the user-approved text enters the note editor.
+
+## Visual handwriting
+
+VisualReader in src/features/vision/service.ts takes the existing in-memory JPEG preview, a normalized region [left, top, right, bottom, singleLineFlag], verified private model URIs and a job ID. The flag is 0 or 1. readVision returns up to 40 rows or an error code. Each row has text, an optional alternative represented by an empty string when absent, an uncertainty flag and a source strip. stopVision requests cancellation between passes. Drop late replies.
+
+The download manager in src/features/models/visionDownload.ts is the only network path for this reader. Download the pinned ONNX weights and recognition alphabet on request. Verify both byte lengths and SHA-256 digests before publishing and again before each scan. No images, transcripts, edits or vocabulary leave the device.
+
+InkLines estimates local baseline slopes and looks for valleys between ink peaks. The model reads two views of the same strip serially. Preserve complete candidates. Disagreement and weak character scores are review hints, never calibrated probabilities. Spelling suggestions use only checked lines in the same session. Checking is opt-in per line and editing clears approval. Only checked, nonempty lines enter the notes in reading order. Close the inference session before returning to the editor.
