@@ -1,10 +1,10 @@
 // Keep the local project link and Android application ID when upgrading.
 module.exports = ({ config }) => ({
   ...config,
-  version: '0.0.9',
+  version: '0.0.10',
   android: {
     ...config.android,
-    versionCode: 9,
+    versionCode: 10,
     allowBackup: false,
     blockedPermissions: [
       ...new Set([

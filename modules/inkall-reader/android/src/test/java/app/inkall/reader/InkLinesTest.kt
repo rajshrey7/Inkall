@@ -76,4 +76,42 @@ class InkLinesTest {
     assertTrue(input.any { it < 0 } && input.any { it > 0 })
     assertArrayEquals(before,pixels)
   }
+
+  @Test fun touchingRowsAreSeparatedAtRepeatedSpacing() {
+    val width = 400
+    val paper = ByteArray(width*400) { -1 }
+    for (y in 20 until 380) for (x in 25..375) {
+      val body = (y-20)%30 in 8..20 && x%9 < 4
+      val bridge = x%16 == 0
+      if (body || bridge) paper[y*width+x] = 30
+    }
+    val page = InkLines(width,400,paper)
+    val rows = page.find(false)
+    assertEquals(12,rows.size)
+    rows.forEachIndexed { i, row ->
+      assertEquals(30,row.h)
+      assertTrue(34+i*30 in row.y until row.y+row.h)
+      assertTrue(page.pixels(row).any { it.toInt() == 30 })
+    }
+    assertArrayEquals(paper,page.pixels(page.find(true).single()))
+  }
+
+  @Test fun blankLineIsNotFilledAndExtraHeadingTriggersFallback() {
+    val hist = IntArray(600)
+    for (i in 0 until 14) if (i != 5) hist.fill(100,90+i*34,104+i*34)
+    val (period, rows) = requireNotNull(RowSpacing(hist,500).centers())
+    assertEquals(34,period)
+    assertEquals(13,rows.size)
+    assertTrue(rows.none { it in 255..275 })
+    hist.fill(80,39,50) // Halfway between the expected baselines.
+    assertNull(RowSpacing(hist,500).centers())
+  }
+
+  @Test fun sparseAndFlatSelectionsDoNotForceRegularSpacing() {
+    assertNull(RowSpacing(IntArray(80),120).centers())
+    assertNull(RowSpacing(IntArray(1200) { 72 },600).centers())
+    val page = IntArray(600)
+    for (i in 0 until 4) page.fill(88,100+i*40,116+i*40)
+    assertNull(RowSpacing(page,500).centers())
+  }
 }

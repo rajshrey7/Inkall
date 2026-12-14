@@ -26,6 +26,18 @@ internal class InkLines(val w: Int, val h: Int, val gray: ByteArray) {
       val y = i / w
       hist[y + pad - offset(i % w, y)]++
     }
+    val spacing = RowSpacing(hist,w).centers()
+    if (spacing != null) {
+      val (step,centers) = spacing
+      return centers.map { y ->
+        val band = trim(y-pad-step/3,y-pad+step/3) ?: return irregular(hist)
+        band.copy(y = y-pad-step*55/100,h = step)
+      }
+    }
+    return irregular(hist)
+  }
+
+  private fun irregular(hist: IntArray): List<Band> {
     val limit = maxOf(3, w / 34)
     val records = mutableListOf<Band>()
     var first = -1

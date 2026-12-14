@@ -1,0 +1,34 @@
+# Visual reader desktop replay
+
+This experiment compares the Android reader algorithms from c797fde and preview 0.0.10 using the same English recognition model and dictionary. It runs the Kotlin segmentation and ONNX inference on the JVM, then calls the app’s TypeScript page correction. No typed vocabulary, language model or user edits. Model weights were unchanged.
+
+## Public PDF sample
+
+Development used [MIT 6.046J lecture 1](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-1-notes-handwritten/) pages 1–3 and [AP English Language 2023 set 2 Q1](https://apcentral.collegeboard.org/media/pdf/ap23-apc-english-language-q1-set-2.pdf) pages 6, 8 and 10. Only the development pages informed spacing parameters. An experimental change to candidate ranking was discarded after regressions. The separate evaluation below used three other documents.
+
+Render pages with PyMuPDF at 1440 pixels on the longest side, save as RGB JPEG at quality 82 and crop the essay area after decoding. Coordinates are left, top, exclusive right, exclusive bottom in pixels. Use one-based PDF page numbers. Keep the full lecture page. Score each page against a manual reading in visual order, omitting crossed-out text. Ambiguous handwriting, diagrams and writer spelling make these references approximate.
+
+| Evaluation page | Crop | Reference characters | Earlier errors | Updated errors |
+| --- | --- | ---: | ---: | ---: |
+| [Q2](https://apcentral.collegeboard.org/media/pdf/ap23-apc-english-language-q2-set-2.pdf) page 9 | 133,202,1005,1205 | 1131 | 241 | 207 |
+| Q2 page 11 | 106,202,976,1205 | 668 | 276 | 45 |
+| [Q3](https://apcentral.collegeboard.org/media/pdf/ap23-apc-english-language-q3-set-2.pdf) page 9 | 138,202,1007,1205 | 1127 | 239 | 151 |
+| [MIT lecture 16](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-16-notes-handwritten/) page 1 | full | 406 | 25 | 25 |
+| Total | | 3332 | 781 | 428 |
+
+The character error rate fell from 23.44% to 12.85%. The largest gain came from one page where 16 strips became 20. The lecture page still produced 24 strips for about 22 lines. Divide the sum of page-level Levenshtein distances by total reference length after lowercasing and retaining ASCII letters and digits only. This excludes spaces, punctuation and decimal points. It cannot establish numerical fidelity or question quality. These pages are now regression examples. Use new documents for future independent comparisons.
+
+## Running locally
+
+Use Node 24 after npm ci, JDK 21, Kotlin 2.2.21 and the desktop ONNX Runtime 1.22.0 jar. Set ORT to its path, MODEL and CONFIG to the verified model and alphabet files from the app’s vision download manifest, and WORK to a private directory outside the checkout. Store the selection as an opaque image and the reference as UTF-8 text there.
+
+Run from the candidate checkout in Bash. Set SRC to the corresponding Kotlin reader directory for each version. Compile with that version’s source list and use separate output files. The earlier version needs only InkLines, VisualModel and Detail. The example below runs the candidate.
+
+```bash
+SRC=modules/inkall-reader/android/src/main/java/app/inkall/reader
+kotlinc -cp "$ORT" "$SRC"/{InkLines,VisualModel,Detail,RowSpacing}.kt research/ink/Replay.kt -include-runtime -d "$WORK/replay.jar"
+java -cp "$ORT:$WORK/replay.jar" app.inkall.reader.ReplayKt "$MODEL" "$CONFIG" "$WORK/page.png" > "$WORK/after.tsv"
+node research/ink/compare.cjs "$WORK/reference.txt" "$WORK/before.tsv" "$WORK/after.tsv"
+```
+
+Append more triples to aggregate pages. Each TSV holds four Base64 strings per strip, including blanks. Treat it as sensitive text. An empty output counts as a full deletion if the process succeeded. Discard output from failed processes. Do not commit pages, transcripts or model files. Desktop rendering and execution differ from Android. This study does not measure the PDF picker, Android rendering, speed or memory.
