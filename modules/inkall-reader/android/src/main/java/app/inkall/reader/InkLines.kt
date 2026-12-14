@@ -172,3 +172,19 @@ internal fun modelInput(pixels: ByteArray, w: Int, h: Int, enhance: Boolean): Fl
   rgb.copyInto(rgb, 2 * area, 0, area)
   return rgb
 }
+
+// A closer view reduces blank margins and bleed from adjacent lines.
+// Keep the untrimmed strip for review and use this view only as a candidate.
+internal fun closeInput(pixels: ByteArray, w: Int, h: Int): FloatArray {
+  val counts = IntArray(256)
+  for (p in pixels) counts[p.u()]++
+  var total = 0
+  val paper = counts.indices.first { total += counts[it]; total * 100 >= pixels.size * 85 }
+  val density = IntArray(h) { y -> (0 until w).count { pixels[y*w+it].u() < paper - 50 } }
+  val peak = density.max()
+  val active = density.indices.filter { density[it] * 4 >= peak }
+  val edge = (active.size - 1) * 0.03
+  val first = maxOf(0, active[edge.toInt()] - 5)
+  val last = minOf(h, active[(active.size - 1 - edge).toInt()] + 6)
+  return modelInput(pixels.copyOfRange(first*w, last*w), w, last - first, false)
+}
