@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Action, s } from '../../ui/kit';
 import { editLine, type Line } from './service';
@@ -6,8 +7,6 @@ import { suggestions } from './spelling';
 type Editor = { row: Line; update: (row: Line) => void };
 export function Readings({ row, update, rows }: Editor & { rows: Line[] }) {
   const hints = suggestions(row.text, rows);
-  const readings = row.readings ?? [];
-  const options = Array.from(new Set([...readings, row.draft])).filter((t) => !!t && t !== row.text);
   return (
     <>
       {!!hints.length && <Text style={s.label}>From lines you checked</Text>}
@@ -19,22 +18,40 @@ export function Readings({ row, update, rows }: Editor & { rows: Line[] }) {
           onPress={() => update(editLine(row, h.text))}
         />
       ))}
-      {options.map(
-        (text, i) =>
-          text && (
-            <View key={i} style={s.col}>
-              <Text style={s.label}>
-                {readings.includes(text)
-                  ? 'Raw scan ' + (readings.indexOf(text) + 1)
-                  : 'Spelling suggestion'}
-              </Text>
-              <Text selectable style={s.text}>
-                {text}
-              </Text>
-              <Action tone="soft" title="Use this reading" onPress={() => update(editLine(row, text))} />
-            </View>
-          ),
+      <Alternatives row={row} update={update} />
+    </>
+  );
+}
+function Alternatives({ row, update }: Editor) {
+  const [expanded, toggle] = useState(false);
+  const readings = row.readings ?? [];
+  const options = Array.from(new Set([...readings, row.draft])).filter((t) => !!t && t !== row.text);
+  return (
+    <>
+      {options.length > 0 && (
+        <Action
+          tone="plain"
+          title={expanded ? 'Hide other readings' : 'Compare other readings (' + options.length + ')'}
+          onPress={() => toggle(!expanded)}
+        />
       )}
+      {expanded &&
+        options.map(
+          (text, i) =>
+            text && (
+              <View key={i} style={s.col}>
+                <Text style={s.label}>
+                  {readings.includes(text)
+                    ? 'Raw scan ' + (readings.indexOf(text) + 1)
+                    : 'Suggested reading'}
+                </Text>
+                <Text selectable style={s.text}>
+                  {text}
+                </Text>
+                <Action tone="soft" title="Use this reading" onPress={() => update(editLine(row, text))} />
+              </View>
+            ),
+        )}
     </>
   );
 }
@@ -45,7 +62,12 @@ export function Warnings({ row }: { row: Line }) {
   const changed = !!row.draft && row.text === row.draft && row.draft !== scans[0];
   return (
     <>
-      {changed && <Text style={s.title}>Suggested spelling · compare with the raw scan</Text>}
+      {changed && <Text style={s.title}>Suggested reading · compare with the image</Text>}
+      {row.changes?.map(({ from, to, source }) => (
+        <Text key={from} style={s.error}>
+          Raw scan 1 read {from}. Raw scan {source} read {to}. Verify the value and unit.
+        </Text>
+      ))}
       {conflict ? (
         <Text style={s.error}>Numbers disagree. Verify each digit, decimal and unit on the image.</Text>
       ) : (

@@ -7,7 +7,9 @@ export type Line = {
   text: string;
   alternative: string;
   close?: string;
+  detail?: string;
   draft?: string;
+  changes?: import('./measurements').Choice[];
   readings?: string[];
   preview: string;
   uncertain: boolean;

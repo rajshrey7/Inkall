@@ -33,8 +33,8 @@ function Setup({ state, preview }: { state: State; preview: string }) {
         <View style={s.panel}>
           <Text style={s.title}>English handwriting · Experimental</Text>
           <Text style={s.text}>
-            Inkall checks three views of each line. Compare the readings with your photo before adding them
-            to notes.
+            Inkall checks up to four views of each line. Compare the readings with your photo before adding
+            them to notes.
           </Text>
           <Text style={s.hint}>
             The one-time download comes from Hugging Face. Your page stays on this phone. Reading works
@@ -107,7 +107,13 @@ function Review({ state, accept }: { state: State; accept: Props['accept'] }) {
       <Navigation index={index} count={rows.length} go={go} />
       <Compare rows={rows} key={index} row={row} update={update} />
       <Action
-        title={row.checked ? '✓ Checked' : 'I checked this line'}
+        title={
+          row.checked
+            ? '✓ Checked'
+            : row.changes?.length
+              ? 'I verified the values and units'
+              : 'I checked this line'
+        }
         disabled={!row.text.trim() || row.checked}
         onPress={() => keep(true)}
       />

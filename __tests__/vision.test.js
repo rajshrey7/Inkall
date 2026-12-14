@@ -73,3 +73,34 @@ test('identifiers, units, negations and already valid words are left alone', () 
 test('a plausible dictionary neighbor must not displace a regular plural', () => {
   expect(readPage([row('volcanoes and notebooks')], 'notebook')[0].text).toBe('volcanoes and notebooks');
 });
+
+const { measurements } = require('../src/features/vision/measurements');
+const { alignWords, joinFragments } = require('../src/features/vision/evidence');
+test('detail can propose a unit but cannot approve it or hide any source', () => {
+  const [entry] = readPage([{ ...row('mass 8.49', 'mass 849', 'mass 8.4'), detail: 'mass 8.4g' }]);
+  expect(entry.readings).toEqual(['mass 8.49', 'mass 849', 'mass 8.4', 'mass 8.4g']);
+  expect(entry.text).toBe('mass 8.4g');
+  expect(entry.changes).toEqual([{ from: '8.49', to: '8.4g', source: 4 }]);
+  expect(confirmed([entry])).toBe('');
+  expect(measurements('mass 8.4 9', ['mass 8.4 g']).text).toBe('mass 8.4 g');
+});
+test('reject conflicting units, shifted measurements, signed numbers and grouped digits', () => {
+  for (const input of ['8.49 kg', '8.49%', '-8.49', '1,008.49', '18.49', '3.2 8.49']) {
+    expect(measurements(input, ['8.4g', '008.4g']).text).toBe(input);
+  }
+  expect(measurements('8.49', ['8.4g', '8.4 mg']).changes).toEqual([]);
+  expect(measurements('8.49', ['8.4']).changes).toEqual([]);
+});
+test('match words after omissions and refuse ties', () => {
+  const known = (w) => ['difference', 'cart', 'cast'].includes(w);
+  expect(alignWords('The diffrence is small', ['The main difference is small'], known)).toBe(
+    'The difference is small',
+  );
+  expect(alignWords('catt', ['cart', 'cast'], known)).toBe('catt');
+});
+test('join only supported fragments without swallowing negations', () => {
+  expect(joinFragments('the alpha bet is not able', ['the alphabet is notable'], () => false)).toBe(
+    'the alphabet is not able',
+  );
+  expect(joinFragments('alpha bet', [], () => false)).toBe('alpha bet');
+});

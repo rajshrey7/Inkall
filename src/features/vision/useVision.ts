@@ -65,7 +65,7 @@ export function useVision(preview: string) {
   const pack = usePack(task);
   const [rows, setRows] = useState<Line[]>([]);
   const read = (rect: Rect, single: boolean, vocabulary: string) =>
-    task.run('Checking three views of each line on this device…', async (signal) => {
+    task.run('Reading lines and smaller groups of words on this device…', async (signal) => {
       if (!reader?.readVision) return 'OCR_ENGINE';
       const result = await extract(reader, preview, rect, single, signal);
       if (!result.ok) return result.error.code;

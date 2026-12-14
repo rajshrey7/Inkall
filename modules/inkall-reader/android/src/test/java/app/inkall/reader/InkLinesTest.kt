@@ -64,4 +64,16 @@ class InkLinesTest {
     assertTrue(input.any { it < 0 })
     assertTrue(closeInput(ByteArray(1),1,1).all { it.isFinite() })
   }
+
+  @Test fun detailSkipsBlankStripsAndPreservesOriginalInk() {
+    val pixels = ByteArray(300*48) { -1 }
+    assertNull(Detail(pixels,300,48).input())
+    for (x in 15..60) for (y in 16..27) pixels[y*300+x] = 45
+    for (x in 110..150) for (y in 8..33) pixels[y*300+x] = 30
+    val before = pixels.copyOf()
+    val input = requireNotNull(Detail(pixels,300,48).input())
+    assertTrue(input.size % (48*3) == 0 && input.all { it.isFinite() })
+    assertTrue(input.any { it < 0 } && input.any { it > 0 })
+    assertArrayEquals(before,pixels)
+  }
 }
