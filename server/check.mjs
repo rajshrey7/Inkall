@@ -1,0 +1,61 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { gateway } from './index.mjs';
+const token = 'a'.repeat(32);
+const quote = 'Protein is 12.3 g';
+const card = { front: 'How much protein?', back: '12.3 g', quote };
+function setup(t, output) {
+  const calls = [];
+  const server = gateway(token, 'fake', async (url, options) => {
+    calls.push(JSON.parse(options.body));
+    return Response.json({
+      status: 'completed',
+      output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(output) }] }],
+    });
+  }).listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  return {
+    calls,
+    post: async (path, value, auth = token) => {
+      if (!server.listening) await new Promise((resolve) => server.once('listening', resolve));
+      return fetch('http://127.0.0.1:' + server.address().port + '/' + path, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value }),
+      });
+    },
+  };
+}
+test('unauthorized and malformed requests do not reach provider', async (t) => {
+  const { post, calls } = setup(t, {});
+  assert.equal((await post('study', quote, 'bad')).status, 401);
+  assert.equal((await post('read', 'https://example.org')).status, 400);
+  assert.equal((await post('study', '[?]')).status, 400);
+  assert.equal((await post('study', 'x'.repeat(16001))).status, 400);
+  assert.equal(calls.length, 0);
+});
+test('page preserves uncertainty and line breaks', async (t) => {
+  const { post, calls } = setup(t, { lines: ['First', '[?] g'] });
+  assert.deepEqual(await (await post('read', '/9j/AAAA')).json(), { text: 'First\n[?] g' });
+  assert.equal(calls[0].store, false);
+  assert.equal(calls[0].input[0].content[0].type, 'input_image');
+});
+test('reject fabricated excerpts, numeric suffixes and false question quantities', async (t) => {
+  const { post } = setup(t, {
+    highlights: [quote, 'extra'],
+    cards: [
+      { ...card, back: '2.3 g' },
+      { ...card, back: '123 g' },
+      { ...card, front: 'Why 12.3 kg?' },
+      card,
+      card,
+    ],
+  });
+  assert.deepEqual(await (await post('study', quote)).json(), { highlights: [quote], cards: [card] });
+});
+test('bad results fail closed and calls are capped', async (t) => {
+  const { post, calls } = setup(t, {});
+  for (let i = 0; i < 30; i++) assert.equal((await post('study', quote)).status, 502);
+  assert.equal((await post('study', quote)).status, 429);
+  assert.equal(calls.length, 30);
+});

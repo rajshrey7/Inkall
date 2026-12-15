@@ -1,3 +1,4 @@
+import { Cloud } from '../cloud/Cloud';
 import { useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
@@ -45,6 +46,7 @@ function useNotes(refresh: () => void) {
     setNotes,
     capture,
     draft,
+    setDraft,
     notice,
     preview,
     reset,
@@ -71,7 +73,7 @@ function Entry({ notes, ai, setNotes, reset }: Notes) {
         }}
       />
       <Text style={s.hint}>
-        Use sentences or term and definition pairs. Images and PDFs are read on this device.
+        Use sentences or term and definition pairs. Reading stays offline unless you choose cloud AI.
       </Text>
     </View>
   );
@@ -83,6 +85,7 @@ export function NotePreview({ decks, refresh }: Props) {
     <View style={{ gap: 16 }}>
       <ImportBar capture={capture} disabled={ai.busy} />
       <Entry {...state} />
+      <Cloud kind="study" value={notes} done={state.setDraft} disabled={ai.busy || capture.busy || !decks} />
       <ModelPanel ai={ai} disabled={capture.busy} />
       <Notice message={ai.error} />
       {!!notice && (

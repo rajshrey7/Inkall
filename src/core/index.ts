@@ -6,6 +6,8 @@ export type AppErrorCode =
   | 'REMINDER_DENIED'
   | 'REMINDER_FAILED'
   | 'AI_LIMIT'
+  | 'CLOUD_FAILED'
+  | 'CLOUD_AUTH'
   | 'MODEL_INTEGRITY'
   | 'DOWNLOAD_FAILED'
   | 'CARD_LIMIT'
