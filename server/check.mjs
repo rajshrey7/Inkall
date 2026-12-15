@@ -63,3 +63,16 @@ test('bad results fail closed and calls are capped', async (t) => {
   assert.equal((await post('study', quote)).status, 429);
   assert.equal(calls.length, 30);
 });
+test('startup identifies configuration errors without revealing values', () => {
+  for (const [code, key, message] of [
+    [undefined, 'fake', 'Missing INKALL_TOKEN'],
+    [token, ' ', 'Missing GEMINI_API_KEY'],
+    [token, token, 'INKALL_TOKEN must differ'],
+    ['INKALL_TOKEN=' + token, 'fake', 'Invalid INKALL_TOKEN'],
+    [token, 'GEMINI_API_KEY=fake', 'Invalid GEMINI_API_KEY'],
+  ]) {
+    assert.throws(() => gateway(code, key), (e) =>
+      e.message.startsWith(message) && !e.message.includes(token) && !e.message.includes('fake'));
+  }
+  assert.doesNotThrow(() => gateway(' ' + token + '\n', ' fake '));
+});

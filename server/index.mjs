@@ -20,8 +20,15 @@ async function input(req, kind) {
   return value.length <= 16000 && value.trim() && !value.includes('[?]') ? value : null;
 }
 export function gateway(token, key, send) {
-  if (!/^[a-zA-Z0-9_-]{32,128}$/.test(token ?? '') || !key || key === token)
-    throw Error('Configure separate INKALL_TOKEN and GEMINI_API_KEY');
+  token = token?.trim();
+  key = key?.trim();
+  if (!token) throw Error('Missing INKALL_TOKEN in service environment');
+  if (!key) throw Error('Missing GEMINI_API_KEY in service environment');
+  if (key === token) throw Error('INKALL_TOKEN must differ from GEMINI_API_KEY');
+  if (!/^[a-zA-Z0-9_-]{32,128}$/.test(token))
+    throw Error('Invalid INKALL_TOKEN. Paste only the generated value without quotes or variable name.');
+  if (/^(GEMINI_API_KEY\s*=|["'])|\s|["']$/.test(key))
+    throw Error('Invalid GEMINI_API_KEY. Paste only the value without quotes or variable name.');
   validateModel(process.env.GEMINI_MODEL);
   const expected = Buffer.from('Bearer ' + token);
   let day = '',
