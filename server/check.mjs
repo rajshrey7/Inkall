@@ -1,22 +1,28 @@
+import { budget } from './budget.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gateway } from './index.mjs';
 const token = 'a'.repeat(32);
 const quote = 'Protein is 12.3 g';
 const card = { front: 'How much protein?', back: '12.3 g', quote };
-function setup(t, output) {
+function setup(t, output, meter) {
   const calls = [];
-  const server = gateway(token, 'fake', async (url, options) => {
-    assert.equal(
-      url,
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',
-    );
-    assert.equal(options.headers['x-goog-api-key'], 'fake');
-    calls.push(JSON.parse(options.body));
-    return Response.json({
-      candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(output) }] } }],
-    });
-  }).listen(0, '127.0.0.1');
+  const server = gateway(
+    token,
+    'fake',
+    async (url, options) => {
+      assert.equal(
+        url,
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',
+      );
+      assert.equal(options.headers['x-goog-api-key'], 'fake');
+      calls.push(JSON.parse(options.body));
+      return Response.json({
+        candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(output) }] } }],
+      });
+    },
+    meter,
+  ).listen(0, '127.0.0.1');
   t.after(() => server.close());
   return {
     calls,
@@ -58,7 +64,7 @@ test('reject fabricated excerpts, numeric suffixes and false question quantities
   assert.deepEqual(await (await post('study', quote)).json(), { highlights: [quote], cards: [card] });
 });
 test('bad results fail closed and calls are capped', async (t) => {
-  const { post, calls } = setup(t, {});
+  const { post, calls } = setup(t, {}, budget({ limit: 30, rpm: 30 }));
   for (let i = 0; i < 30; i++) assert.equal((await post('study', quote)).status, 502);
   assert.equal((await post('study', quote)).status, 429);
   assert.equal(calls.length, 30);
@@ -118,4 +124,46 @@ test('study respects request size and excluded questions', async (t) => {
     result.cards.map((c) => c.front),
     ['Alternative?'],
   );
+});
+test('450 daily, 12 rolling starts per minute, then Pacific midnight recovery', async () => {
+  let time = Date.parse('2026-07-01T12:00Z');
+  const m = budget({
+    now: () => time,
+    sleep: async (ms) => {
+      time += ms;
+    },
+  });
+  for (let i = 0; i < 450; i++) await m.run('read', i, async () => i);
+  assert.ok(time >= Date.parse('2026-07-01T12:37Z'));
+  await assert.rejects(
+    m.run('read', 451, async () => 0),
+    { status: 429 },
+  );
+  time = Date.parse('2026-07-02T06:59Z');
+  assert.equal(m.usage().remaining, 0);
+  time += 60000;
+  assert.equal(m.usage().remaining, 450);
+});
+test('identical work coalesces, expires and counts only provider starts', async () => {
+  let time = 0;
+  const m = budget({ now: () => time });
+  const run = () => m.run('quiz', 'same', async () => 1);
+  await Promise.all([run(), run()]);
+  await run();
+  assert.equal(m.usage().used, 1);
+  time += 600001;
+  await run();
+  assert.equal(m.usage().used, 2);
+});
+test('restart restores counters without saving content', async () => {
+  const fs = await import('node:fs');
+  const dir = fs.mkdtempSync('/tmp/quota-'),
+    path = dir + '/usage';
+  try {
+    await budget({ path }).run('read', 'private', async () => 1);
+    assert.equal(budget({ path }).usage().used, 1);
+    assert.ok(!fs.readFileSync(path, 'utf8').includes('private'));
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
 });

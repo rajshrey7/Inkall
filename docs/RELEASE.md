@@ -1,3 +1,7 @@
+# Android 0.0.14
+
+Update from the same signing project. Open Progress to set your display name and appearance. In Create, check the cloud allowance after a request. Compare repeated identical submissions within ten minutes. Confirm day rollover, quiz feedback, swipe reveal, theme persistence, weekly exam selection, activity totals and offline reviews. Check existing decks and settings after restart. Measure installed size separately from JavaScript bundle size. Earlier optional downloads are not erased.
+
 # Inkall Android 0.0.13 preview
 
 Install as an update with the existing signing key. Deploy the matching dev server before testing quizzes. No new secrets or schema migration are required. The optional model controls are retired. Previously downloaded weights are left intact. See [cloud setup](CLOUD.md).

@@ -39,3 +39,16 @@ test('daily counts are atomic, migrate from v2 and survive deck removal and rest
     goal: 25,
   });
 });
+test('28 day insights use local weeks, distinguish missing ratings and exclude future dates', () => {
+  const now = new Date(2026, 11, 16, 12);
+  const at = (d) => new Date(2026, 11, 16 + d, 13).getTime();
+  const summary = summarize(
+    [{ day: dayKey(new Date(at(-7))), total: 4 }],
+    10,
+    now,
+    [-28, -27, -6, 0, 1].map((d) => ({ at: at(d), rating: d === -6 ? 1 : 3 })),
+  );
+  expect(summary.history).toHaveLength(28);
+  expect(summary.previous).toBe(4);
+  expect(summary.recall).toEqual([100, null, null, 50]);
+});

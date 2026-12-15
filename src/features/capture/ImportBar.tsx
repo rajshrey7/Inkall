@@ -1,7 +1,7 @@
 import { Access } from '../cloud/Access';
 import { Camera, Image, FileText, X } from 'lucide-react-native';
 import { Switch, Pressable, Text, View } from 'react-native';
-import { s, c, Field, Action, IconButton, Notice } from '../../ui/kit';
+import { Field, Action, IconButton, Notice, useSkin } from '../../ui/kit';
 import type { useCapture } from './useCapture';
 import { ScanReview } from './ScanReview';
 const options = [
@@ -12,6 +12,7 @@ const options = [
 
 type Props = { capture: ReturnType<typeof useCapture>; disabled: boolean };
 function Sources({ capture: { choose }, disabled: blocked }: Props) {
+  const { c, s } = useSkin();
   return (
     <View style={s.row}>
       {options.map(([kind, label, Icon]) => (
@@ -23,6 +24,7 @@ function Sources({ capture: { choose }, disabled: blocked }: Props) {
           style={({ pressed }) => [
             s.panel,
             {
+              backgroundColor: kind === 'pdf' ? c.peach : kind === 'camera' ? c.lavender : c.sky,
               flex: 1,
               paddingHorizontal: 2,
               paddingVertical: 14,
@@ -40,6 +42,7 @@ function Sources({ capture: { choose }, disabled: blocked }: Props) {
   );
 }
 function PdfPage({ capture, disabled: blocked }: Props) {
+  const { s } = useSkin();
   const { doc, page, select, close, add } = capture;
   if (!doc) return null;
   return (
@@ -71,6 +74,7 @@ function PdfPage({ capture, disabled: blocked }: Props) {
   );
 }
 export function ImportBar({ capture, disabled }: Props) {
+  const { c, s } = useSkin();
   const { busy, error, doc } = capture;
   const Component = doc ? PdfPage : Sources;
   return (
@@ -105,6 +109,7 @@ export function ImportBar({ capture, disabled }: Props) {
 }
 
 function Range({ capture, disabled }: Props) {
+  const { s } = useSkin();
   const { range: r } = capture;
   return (
     <>

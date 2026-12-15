@@ -1,3 +1,4 @@
+import { budget } from './budget.mjs';
 import { Buffer } from 'node:buffer';
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
@@ -38,7 +39,7 @@ async function input(req, kind) {
     return;
   return value.length <= 16000 && value.trim() && !value.includes('[?]') ? { value, limit, exclude } : null;
 }
-export function gateway(token, key, send) {
+export function gateway(token, key, send, meter = budget()) {
   token = token?.trim();
   key = key?.trim();
   if (!token) throw Error('Missing INKALL_TOKEN in service environment');
@@ -50,9 +51,6 @@ export function gateway(token, key, send) {
     throw Error('Invalid GEMINI_API_KEY. Paste only the value without quotes or variable name.');
   validateModel(process.env.GEMINI_MODEL);
   const expected = Buffer.from('Bearer ' + token);
-  let day = '',
-    count = 0,
-    active = 0;
   return createServer(async (req, res) => {
     const reply = (status, data = {}) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -60,29 +58,24 @@ export function gateway(token, key, send) {
     };
     const auth = Buffer.from(req.headers.authorization ?? '');
     if (auth.length !== expected.length || !timingSafeEqual(auth, expected)) return reply(401);
+    if (req.method === 'GET' && req.url === '/usage') return reply(200, meter.usage());
     if (req.method !== 'POST' || !['/read', '/study', '/quiz'].includes(req.url)) return reply(404);
     const kind = req.url.slice(1);
     const value = await input(req, kind).catch(() => null);
     if (!value) return reply(400);
-    const today = new Date().toISOString().slice(0, 10);
-    if (day !== today) {
-      day = today;
-      count = 0;
-    }
-    if (count >= 30 || active >= 2) return reply(429);
-    count++;
-    active++;
     try {
-      reply(200, await generate(kind, value.value, key, send, value));
+      const output = await meter.run(kind, value, () => generate(kind, value.value, key, send, value));
+      res.setHeader('X-Inkall-Usage', JSON.stringify(meter.usage()));
+      reply(200, output);
     } catch (error) {
-      reply(error.message === 'HTTP 429' ? 429 : 502);
-    } finally {
-      active--;
+      reply(error.status === 429 || error.message === 'HTTP 429' ? 429 : 502, { usage: meter.usage() });
     }
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  gateway(process.env.INKALL_TOKEN, process.env.GEMINI_API_KEY).listen(
-    Number(process.env.PORT || 8080),
-    process.env.HOST || '127.0.0.1',
-  );
+  gateway(
+    process.env.INKALL_TOKEN,
+    process.env.GEMINI_API_KEY,
+    fetch,
+    budget({ path: process.env.INKALL_USAGE_PATH || '/tmp/inkall-usage.json' }),
+  ).listen(Number(process.env.PORT || 8080), process.env.HOST || '127.0.0.1');

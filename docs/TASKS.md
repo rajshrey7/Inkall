@@ -85,3 +85,8 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
   - [x] Offer secure access code reuse and removal.
   - [x] Show the daily goal, seven-day activity and study shortcuts on Today.
 - [ ] Verify signed update, authentication, live quiz and PDF range on Android.
+
+## Pastel preview
+
+- [x] `feat/pastel-preview` Add quota scheduling, cache and usage display. Update themes, navigation, cards, quizzes, dashboard, library, planner, analytics and loading states. Retire native llama and ONNX dependencies.
+- [ ] Test signed upgrade on a physical device and compare install size. Confirm Render persistence configuration.

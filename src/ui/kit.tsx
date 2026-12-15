@@ -1,85 +1,25 @@
+import { ActivityIndicator } from 'react-native';
+import { useSkin, f } from './theme';
+import * as haptics from 'expo-haptics';
 import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+export { Theme, useSkin, usePreferences, c, s, f } from './theme';
 
-export const c = {
-  paper: '#F8F8F2',
-  ink: '#152F29',
-  pine: '#194D40',
-  muted: '#536A61',
-  line: '#DFE6DC',
-  mint: '#DDF0DD',
-  lime: '#DFFC90',
-  gold: '#FFD288',
-  white: '#FFFFFF',
-  red: '#A43525',
-  rose: '#FFEAE3',
-};
-export const f = { title: 'Lora', body: 'Manrope', bold: 'ManropeBold' };
-export const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: c.paper },
-  body: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 36,
-    gap: 18,
-    maxWidth: 650,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  spread: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  col: { gap: 10 },
-  panel: {
-    backgroundColor: c.white,
-    borderWidth: 1,
-    borderColor: c.line,
-    padding: 17,
-    borderRadius: 22,
-    gap: 12,
-  },
-  h1: { fontFamily: f.title, fontSize: 36, color: c.ink, letterSpacing: -1 },
-  h2: { fontFamily: f.bold, fontSize: 19, color: c.ink, letterSpacing: -0.5 },
-  title: { fontFamily: f.bold, fontSize: 16, color: c.ink },
-  text: { fontFamily: f.body, fontSize: 15, lineHeight: 22, color: c.ink },
-  label: {
-    fontFamily: f.bold,
-    fontSize: 11,
-    letterSpacing: 1.3,
-    color: c.muted,
-    textTransform: 'uppercase',
-  },
-  hint: { fontFamily: f.body, fontSize: 14, lineHeight: 21, color: c.muted },
-  input: {
-    fontFamily: f.body,
-    fontSize: 16,
-    padding: 13,
-    minHeight: 50,
-    color: c.ink,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#B9CABF',
-    backgroundColor: c.white,
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 15,
-    minHeight: 48,
-    paddingVertical: 10,
-    gap: 8,
-    borderRadius: 16,
-  },
-  error: { fontFamily: f.body, color: c.red, fontSize: 14 },
-});
+export function Loading({ label }: { label: string }) {
+  const { c, s } = useSkin();
+  return (
+    <View style={[s.row, s.panel]}>
+      <ActivityIndicator color={c.pine} />
+      <Text accessibilityLiveRegion="polite" style={s.hint}>
+        {label}
+      </Text>
+    </View>
+  );
+}
 export function Page({ children, modal = false }: { children: ReactNode; modal?: boolean }) {
+  const { s } = useSkin();
   return (
     <SafeAreaView style={s.page} edges={modal ? undefined : ['top', 'left', 'right']}>
       <ScrollView
@@ -94,6 +34,7 @@ export function Page({ children, modal = false }: { children: ReactNode; modal?:
   );
 }
 export function Field(props: TextInputProps) {
+  const { c, s } = useSkin();
   return (
     <TextInput
       placeholderTextColor={c.muted}
@@ -103,13 +44,13 @@ export function Field(props: TextInputProps) {
     />
   );
 }
-const tones = {
-  primary: [c.pine, c.white],
+const palette = (c: ReturnType<typeof useSkin>['c']) => ({
+  primary: [c.pine, c.onPine],
   soft: [c.mint, c.ink],
   bright: [c.lime, c.ink],
   plain: ['transparent', c.pine],
   danger: [c.rose, c.red],
-};
+});
 export function Action({
   title,
   icon: Icon,
@@ -121,16 +62,20 @@ export function Action({
   icon?: LucideIcon;
   onPress: () => void;
   disabled?: boolean;
-  tone?: keyof typeof tones;
+  tone?: keyof ReturnType<typeof palette>;
 }) {
-  const [backgroundColor, color] = tones[tone];
+  const { c, s } = useSkin();
+  const [backgroundColor, color] = palette(c)[tone];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
       disabled={disabled}
       accessibilityState={{ disabled }}
-      onPress={onPress}
+      onPress={() => {
+        void haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
       style={({ pressed }) => [s.button, { backgroundColor, opacity: disabled ? 0.48 : pressed ? 0.72 : 1 }]}
     >
       {Icon && <Icon color={color} size={19} />}
@@ -159,11 +104,15 @@ export function IconButton({
   onPress: () => void;
   danger?: boolean;
 }) {
+  const { c } = useSkin();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      onPress={onPress}
+      onPress={() => {
+        void haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
       style={({ pressed }) => ({
         height: 44,
         width: 44,
@@ -178,13 +127,18 @@ export function IconButton({
   );
 }
 export function Notice({ message }: { message: string }) {
+  const { c, s } = useSkin();
   return message ? (
-    <Text accessibilityRole="alert" style={s.error}>
+    <Text
+      accessibilityRole="alert"
+      style={[s.error, { backgroundColor: c.rose, borderRadius: 14, padding: 12 }]}
+    >
       {message}
     </Text>
   ) : null;
 }
 export function Section({ title, children }: { title: string; children?: ReactNode }) {
+  const { s } = useSkin();
   return (
     <View style={s.spread}>
       <Text accessibilityRole="header" style={[s.h2, { flexShrink: 1 }]}>

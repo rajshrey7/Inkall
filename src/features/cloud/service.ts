@@ -1,3 +1,4 @@
+import { setMeter } from './meter';
 import { z } from 'zod';
 import type { Result } from '../../core';
 
@@ -38,7 +39,7 @@ export async function request<K extends Kind>(
   const stop = () => controller.abort();
   if (signal?.aborted) return { ok: false, error: { code: 'CANCELLED' } };
   signal?.addEventListener('abort', stop);
-  const timer = setTimeout(stop, 120000);
+  const timer = setTimeout(stop, 180000);
   try {
     const response = await fetch(endpoint + '/' + kind, {
       method: 'POST',
@@ -47,8 +48,13 @@ export async function request<K extends Kind>(
       signal: controller.signal,
       redirect: 'error',
     });
+    const raw = response.headers.get('x-inkall-usage');
+    if (raw) setMeter(JSON.parse(raw));
     if (response.status === 401) return { ok: false, error: { code: 'CLOUD_AUTH' } };
-    if (response.status === 429) return { ok: false, error: { code: 'AI_LIMIT' } };
+    if (response.status === 429) {
+      setMeter((await response.json().catch(() => ({}))).usage);
+      return { ok: false, error: { code: 'AI_LIMIT' } };
+    }
     if (response.ok) return { ok: true, value: schema[kind].parse(await response.json()) as Output<K> };
   } catch {
   } finally {

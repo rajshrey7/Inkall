@@ -29,3 +29,17 @@ test('separate request payloads and invalid replies', async () => {
     ['https://example.org/study', 'edited'],
   ]);
 });
+test('reads remaining gateway budget on cached or fresh responses', async () => {
+  process.env.EXPO_PUBLIC_INKALL_URL = 'https://example.org';
+  const usage = { day: '2026-12-16', remaining: 440, limit: 450 };
+  global.fetch = jest
+    .fn()
+    .mockResolvedValue(
+      Response.json({ text: 'ok' }, { headers: { 'X-Inkall-Usage': JSON.stringify(usage) } }),
+    );
+  const { request } = require('../src/features/cloud/service');
+  const meter = require('../src/features/cloud/meter');
+  const update = jest.spyOn(meter, 'setMeter');
+  await request('read', 'image', 'token');
+  expect(update).toHaveBeenCalledWith(usage);
+});

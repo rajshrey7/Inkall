@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import Svg, { Circle } from 'react-native-svg';
 import { NextExam } from '../features/exams/Exam';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
@@ -15,10 +17,11 @@ import { DeckList } from '../features/decks/DeckList';
 import { useDecks } from '../features/decks/useDecks';
 import { ReviewPlan } from '../features/review/ReviewPlan';
 import { useProgress } from '../features/progress/useProgress';
-import { Action, c, f, Notice, Page, Section, s } from './kit';
+import { Theme, Action, f, Notice, Page, Section, useSkin } from './kit';
 
 type Stats = NonNullable<ReturnType<typeof useProgress>['stats']>;
 function Daily({ today, goal, week, weekTotal }: Stats) {
+  const { c, s } = useSkin();
   const peak = Math.max(1, ...week.map((d) => d.total));
   return (
     <Pressable
@@ -30,6 +33,21 @@ function Daily({ today, goal, week, weekTotal }: Stats) {
       style={s.panel}
     >
       <View style={s.spread}>
+        <Svg width={50} height={50}>
+          <Circle cx={25} cy={25} r={20} stroke={c.line} strokeWidth={6} fill="none" />
+          <Circle
+            cx={25}
+            cy={25}
+            r={20}
+            stroke={c.pine}
+            strokeWidth={6}
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={[126, 126]}
+            strokeDashoffset={126 * (1 - Math.min(1, today / goal))}
+            transform="rotate(-90 25 25)"
+          />
+        </Svg>
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={s.label}>Daily goal</Text>
           <Text style={s.h2}>
@@ -43,7 +61,7 @@ function Daily({ today, goal, week, weekTotal }: Stats) {
               <View key={date.getTime()} style={{ flex: 1, alignItems: 'center', gap: 3 }}>
                 <View
                   style={{
-                    backgroundColor: total ? (i === 6 ? '#B96123' : c.pine) : c.line,
+                    backgroundColor: total ? (i === 6 ? c.amber : c.pine) : c.line,
                     width: '85%',
                     height: 4 + (32 * total) / peak,
                     borderRadius: 4,
@@ -71,10 +89,11 @@ function Daily({ today, goal, week, weekTotal }: Stats) {
   );
 }
 function Shortcuts() {
+  const { c, s } = useSkin();
   const links = [
     ['Create', Plus, '/create', c.mint],
-    ['Practice', ListChecks, '/decks', '#FFF0D4'],
-    ['Plan', CalendarDays, '/plan', '#E5E9FC'],
+    ['Practice', ListChecks, '/decks', c.peach],
+    ['Plan', CalendarDays, '/plan', c.sky],
   ] as const;
   return (
     <View style={s.row}>
@@ -101,6 +120,7 @@ function Shortcuts() {
   );
 }
 function Streak({ streak }: { streak: number }) {
+  const { c, s } = useSkin();
   return (
     <Pressable
       accessibilityRole="button"
@@ -108,7 +128,7 @@ function Streak({ streak }: { streak: number }) {
       style={[
         s.row,
         {
-          backgroundColor: '#FFEDCB',
+          backgroundColor: c.lime,
           borderRadius: 40,
           paddingHorizontal: 13,
           paddingVertical: 8,
@@ -116,12 +136,16 @@ function Streak({ streak }: { streak: number }) {
         },
       ]}
     >
-      <Flame color="#9C4817" fill={c.gold} size={18} />
-      <Text style={{ fontFamily: f.bold, color: '#743D18' }}>{streak} day streak</Text>
+      <Flame color={c.amber} fill={c.gold} size={18} />
+      <Text style={{ fontFamily: f.bold, color: c.amber }}>{streak} day streak</Text>
     </Pressable>
   );
 }
 function Masthead({ streak }: { streak?: number }) {
+  const { c, s } = useSkin();
+  const { name } = useContext(Theme);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   return (
     <>
       <View style={s.spread}>
@@ -139,12 +163,16 @@ function Masthead({ streak }: { streak?: number }) {
             day: 'numeric',
           })}
         </Text>
-        <Text style={s.h1}>Today</Text>
+        <Text style={s.h1}>
+          {greeting}
+          {name ? ', ' + name : ''}
+        </Text>
       </View>
     </>
   );
 }
 export default function TodayScreen() {
+  const { c, s } = useSkin();
   const { items: decks, error, refresh } = useDecks();
   const progress = useProgress();
   const open = () => router.navigate('/create');

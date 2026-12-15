@@ -6,7 +6,9 @@ The app works offline without configuration. The cloud option uses a single pers
 
 1. Use Node 24. Run `node --test server/check.mjs` from the repository root. This uses a local server with a fake provider.
 2. Generate a private code with `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Save it in a password manager.
-3. Deploy the **server directory** as the Docker build context behind HTTPS. Set secret variables INKALL_TOKEN to that code and GEMINI_API_KEY to a separate Gemini project key on the server only. The container listens on PORT, default 8080. For a local reverse proxy use `node server/index.mjs` on loopback. Disable request and authorization logging. Allow 4.2 MB requests and at least 80 seconds. Use a single instance. Set an external spending limit or quota before going live. The in-memory cap of 30 attempts per UTC day resets on restart. Two requests can run concurrently.
+3. Deploy the **server directory** as the Docker build context behind HTTPS. Set secret variables INKALL_TOKEN to that code and GEMINI_API_KEY to a separate Gemini project key on the server only. The container listens on PORT, default 8080. For a local reverse proxy use `node server/index.mjs` on loopback. Disable request and authorization logging. Allow 4.2 MB requests and at least 80 seconds. Use a single instance. Set an external spending limit or quota before going live. The single-instance gateway reserves up to 450 provider starts per Pacific day and 12 per rolling minute. Two slots run concurrently, with eight waiting. A full queue returns 429. A Gemini 429 pauses new starts for one minute. Failed starts count. Gemini may limit calls earlier, especially when other clients share a project.
+
+The default counter file /tmp/inkall-usage.json survives a process restart on the same filesystem. Render free containers can lose it on replacement. For durable counters mount a writable volume and set INKALL_USAGE_PATH to a file on that volume. This counter cannot guarantee a billing cap. Only date, count and recent start times go to disk. Identical requests share work and up to 32 successful outputs are cached in memory for ten minutes. Do not share this private instance with other users.
 4. The preview profile in eas.json sets EXPO_PUBLIC_INKALL_URL to the Inkall Render origin. Forks must replace it with their own HTTPS origin. This URL is visible in the APK. Never add either secret to Expo. Run `npx eas-cli@latest build --platform android --profile preview` and install the APK on the phone.
 
 ## Check on Android
@@ -19,7 +21,7 @@ Generate with Gemini processes all entered notes, including earlier imports. Cho
 
 In a deck, Gemini practice samples up to 5, 10, 25 or 50 distinct active cards and sends question and answer pairs only. The app uses the saved answer for grading and Gemini for alternatives and explanations. Check ambiguous options before applying missed cards to review. The offline mixed quiz remains available.
 
-The server calls Google Gemini 3.1 Flash-Lite. The gateway does not persist inputs. Use only non-sensitive public material for adult developer tests. Free-tier inputs and responses may be reviewed and used by Google. No automatic retry. A failed request may incur charges. Never submit private evaluation pages without permission.
+The server calls Google Gemini 3.1 Flash-Lite. The gateway does not write notes or images to disk. Use only non-sensitive public material for adult developer tests. Free-tier inputs and responses may be reviewed and used by Google. No automatic retry. A failed request may incur charges. Never submit private evaluation pages without permission.
 
 ## Limits
 

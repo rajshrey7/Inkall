@@ -1,9 +1,5 @@
 package app.inkall.reader
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
-import java.io.File
 import java.nio.FloatBuffer
 
 internal data class Reading(val text: String, val score: Float, val uncertain: Boolean, val letters: List<Double> = emptyList(), val spans: Map<String,List<Double>> = emptyMap())
@@ -91,54 +87,4 @@ internal fun alphabet(config: String): List<String> {
   }
   require(entries.size == 436)
   return listOf("") + entries + " "
-}
-
-internal class VisualModel private constructor(
-  private val session: OrtSession, private val labels: List<String>
-) {
-  companion object {
-    private val env by lazy { OrtEnvironment.getEnvironment() }
-
-    fun <T> run(files: List<File>, block: (VisualModel) -> T): T {
-      val labels = alphabet(files[1].readText())
-      OrtSession.SessionOptions().use { options ->
-        options.setIntraOpNumThreads(2)
-        options.setInterOpNumThreads(1)
-        options.setMemoryPatternOptimization(false)
-        options.setCPUArenaAllocator(false)
-        env.createSession(files[0].path, options).use { session ->
-          return block(VisualModel(session, labels))
-        }
-      }
-    }
-  }
-
-  fun read(pixels: ByteArray, w: Int, h: Int, single: Boolean = false, checkStop: () -> Unit): Choices {
-    checkStop()
-    val plain = predict(modelInput(pixels, w, h, false), single, true)
-    checkStop()
-    val enhanced = predict(modelInput(pixels, w, h, true), collect = true)
-    val ranked = choose(plain, enhanced)
-    checkStop()
-    val close = predict(closeInput(pixels, w, h))
-    checkStop()
-    val detail = Detail(pixels,w,h).input()?.let { predict(it).text }.orEmpty()
-    return ranked.copy(word = if (plain.letters.isEmpty()) "" else plain.text, letters = plain.letters,
-      close = close.text, detail = detail, uncertain = ranked.uncertain ||
-      close.text != ranked.text || (detail.isNotBlank() && detail != ranked.text))
-  }
-
-  private fun predict(input: FloatArray, single: Boolean = false, collect: Boolean = false): Reading {
-    val shape = longArrayOf(1, 3, 48, input.size.toLong() / 144)
-    OnnxTensor.createTensor(env, FloatBuffer.wrap(input), shape).use { image ->
-      session.run(mapOf(session.inputNames.single() to image)).use { outputs ->
-        val output = outputs[0] as OnnxTensor
-        require(output.info.shape.last() == labels.size.toLong())
-        val buffer = output.floatBuffer
-        val result = decode(buffer.duplicate(), labels, collect)
-        if (!single || !result.text.matches(Regex("[a-zA-Z]{4,22}"))) return result
-        return result.copy(letters = letterScores(buffer, labels))
-      }
-    }
-  }
 }

@@ -65,3 +65,7 @@ The offline reader above remains local. Cloud controls are separate. The typed r
 ## Android preview 0.0.13
 
 Cloud jobs use Result and a cancellable Job. A user action authorizes only the described operation, which may span multiple sequential calls. POST /study accepts optional limit (1–20) and exclude (up to 100 question strings). Omitting them keeps older APK behavior. POST /quiz accepts a value array of 1–10 front and back pairs. Only validated alternatives, source indexes and explanations return. Local IDs and grading stay on device. See CLOUD.md for preview limits.
+
+## Preview 0.0.14
+
+Authenticated GET /usage and X-Inkall-Usage on successful AI responses expose day, used, limit and remaining. The Create screen stores the last snapshot and refreshes with explicit consent using a saved code. These counts measure gateway starts only. Device AI model bridges are retired. The original experiments are archived outside the Android application.

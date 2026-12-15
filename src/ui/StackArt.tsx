@@ -1,7 +1,8 @@
 import Svg, { Path, Rect, G, Circle } from 'react-native-svg';
-import { c } from './kit';
+import { useSkin } from './kit';
 
 export function StackArt() {
+  const { c } = useSkin();
   return (
     <Svg width="100%" height={120} viewBox="0 0 144 132">
       <Circle cx="80" cy="67" r="57" fill="#2E6251" />
