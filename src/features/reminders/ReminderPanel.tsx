@@ -3,7 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Bell } from 'lucide-react-native';
 import { Linking, Text, View } from 'react-native';
-import { Action, Notice, s } from '../../ui/kit';
+import { Action, Notice, useSkin } from '../../ui/kit';
 import { reminders } from './service';
 function useReminder() {
   const [minute, set] = useState<number | null>(null);
@@ -39,6 +39,7 @@ function useReminder() {
   return { minute, error, busy, choose, time, change };
 }
 export function ReminderPanel() {
+  const { s } = useSkin();
   const { minute, error, busy, choose, time, change } = useReminder();
   return (
     <View style={s.panel}>

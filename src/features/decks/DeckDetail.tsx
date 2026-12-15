@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Alert, FlatList, Modal, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Pencil, Trash2, Plus } from 'lucide-react-native';
-import { Action, Field, IconButton, Notice, s } from '../../ui/kit';
+import { Action, Field, IconButton, Notice, useSkin } from '../../ui/kit';
 import type { DeckSummary, StoredCard } from '../../db/repositories';
 import { deckService } from './index';
 import { useDeckCards, useMutation } from './useDecks';
@@ -18,7 +18,16 @@ function confirmRemoval(name: string, detail: string, remove: () => void) {
     { text: 'Delete', style: 'destructive', onPress: remove },
   ]);
 }
-function HeaderActions({ close, rename, remove }: { close: () => void; rename: () => void; remove: () => void }) {
+function HeaderActions({
+  close,
+  rename,
+  remove,
+}: {
+  close: () => void;
+  rename: () => void;
+  remove: () => void;
+}) {
+  const { s } = useSkin();
   return (
     <View style={s.spread}>
       <IconButton title="Back to decks" icon={ArrowLeft} onPress={close} />
@@ -30,6 +39,7 @@ function HeaderActions({ close, rename, remove }: { close: () => void; rename: (
   );
 }
 function DeckHeader({ deck, close, change }: { deck: DeckSummary; close: () => void; change: Mutation }) {
+  const { s } = useSkin();
   const [rename, setRename] = useState(false);
   const [name, setName] = useState(deck.name);
   function reset() {
@@ -71,6 +81,7 @@ function DeckHeader({ deck, close, change }: { deck: DeckSummary; close: () => v
 }
 
 function Editor({ deck, card, close, refresh }: Props & { card?: StoredCard }) {
+  const { s } = useSkin();
   const [front, setFront] = useState(card?.front ?? '');
   const [back, setBack] = useState(card?.back ?? '');
   const change = useMutation(refresh);
@@ -81,7 +92,13 @@ function Editor({ deck, card, close, refresh }: Props & { card?: StoredCard }) {
   return (
     <View style={s.panel}>
       <Text style={s.h2}>{card ? 'Edit card' : 'Add card'}</Text>
-      <Field multiline accessibilityLabel="Question" placeholder="Question" value={front} onChangeText={setFront} />
+      <Field
+        multiline
+        accessibilityLabel="Question"
+        placeholder="Question"
+        value={front}
+        onChangeText={setFront}
+      />
       <Field multiline accessibilityLabel="Answer" placeholder="Answer" value={back} onChangeText={setBack} />
       <Notice message={change.error} />
       <View style={s.spread}>
@@ -93,6 +110,7 @@ function Editor({ deck, card, close, refresh }: Props & { card?: StoredCard }) {
 }
 
 function CardRow({ card, edit, refresh }: { card: StoredCard; edit: () => void; refresh: () => void }) {
+  const { s } = useSkin();
   const change = useMutation(refresh);
   function remove() {
     confirmRemoval('this card', 'Its review schedule will also be removed.', () =>
@@ -142,13 +160,16 @@ function CardHeader({
   cards,
   query,
 }: ReturnType<typeof useDetail>) {
+  const { s } = useSkin();
   return editing !== undefined ? (
     <Editor deck={deck} card={editing ?? undefined} refresh={reload} close={back} />
   ) : (
     <View style={s.col}>
       <DeckHeader deck={deck} close={back} change={change} />
       <View style={[s.row, { flexWrap: 'wrap' }]}>
-        <View style={{ flexGrow: 1, flexBasis: 160 }}><ExamPicker deck={deck} change={change} /></View>
+        <View style={{ flexGrow: 1, flexBasis: 160 }}>
+          <ExamPicker deck={deck} change={change} />
+        </View>
         <BackupAction deckId={deck.id} />
       </View>
       {!!cards.items?.length && <Quiz deckId={deck.id} cards={cards.items} refresh={reload} />}
@@ -161,7 +182,12 @@ function CardHeader({
         }}
       />
       {!!cards.items?.length && (
-        <Field accessibilityLabel="Search cards" placeholder="Search cards" value={query} onChangeText={search} />
+        <Field
+          accessibilityLabel="Search cards"
+          placeholder="Search cards"
+          value={query}
+          onChangeText={search}
+        />
       )}
       <Notice message={cards.error} />
       {!!cards.error && <Action title="Try again" onPress={cards.refresh} />}
@@ -169,6 +195,7 @@ function CardHeader({
   );
 }
 export function DeckDetail(props: Props) {
+  const { s } = useSkin();
   const state = useDetail(props);
   const { editing, back, reload, cards, query, filtered, setEditing } = state;
   return (
@@ -184,7 +211,11 @@ export function DeckDetail(props: Props) {
           ListEmptyComponent={
             editing === undefined && !cards.error ? (
               <Text style={s.hint}>
-                {!cards.items ? 'Loading…' : query ? 'No matching cards.' : 'Add your first card to start studying.'}
+                {!cards.items
+                  ? 'Loading…'
+                  : query
+                    ? 'No matching cards.'
+                    : 'Add your first card to start studying.'}
               </Text>
             ) : undefined
           }

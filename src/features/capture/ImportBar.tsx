@@ -1,6 +1,7 @@
+import { Access } from '../cloud/Access';
 import { Camera, Image, FileText, X } from 'lucide-react-native';
 import { Switch, Pressable, Text, View } from 'react-native';
-import { s, c, Field, Action, IconButton, Notice } from '../../ui/kit';
+import { Field, Action, IconButton, Notice, useSkin } from '../../ui/kit';
 import type { useCapture } from './useCapture';
 import { ScanReview } from './ScanReview';
 const options = [
@@ -11,6 +12,7 @@ const options = [
 
 type Props = { capture: ReturnType<typeof useCapture>; disabled: boolean };
 function Sources({ capture: { choose }, disabled: blocked }: Props) {
+  const { c, s } = useSkin();
   return (
     <View style={s.row}>
       {options.map(([kind, label, Icon]) => (
@@ -22,6 +24,7 @@ function Sources({ capture: { choose }, disabled: blocked }: Props) {
           style={({ pressed }) => [
             s.panel,
             {
+              backgroundColor: kind === 'pdf' ? c.peach : kind === 'camera' ? c.lavender : c.sky,
               flex: 1,
               paddingHorizontal: 2,
               paddingVertical: 14,
@@ -39,12 +42,13 @@ function Sources({ capture: { choose }, disabled: blocked }: Props) {
   );
 }
 function PdfPage({ capture, disabled: blocked }: Props) {
+  const { s } = useSkin();
   const { doc, page, select, close, add } = capture;
   if (!doc) return null;
   return (
     <View style={s.panel}>
       <View style={s.spread}>
-        <Text style={s.title}>Import a PDF page</Text>
+        <Text style={s.title}>Import PDF</Text>
         {!blocked && <IconButton title="Close PDF" icon={X} onPress={close} />}
       </View>
       <View style={s.row}>
@@ -59,8 +63,9 @@ function PdfPage({ capture, disabled: blocked }: Props) {
         />
         <Text style={s.hint}>of {doc.pages}</Text>
       </View>
+      <Range capture={capture} disabled={blocked} />
       <Action
-        title={capture.manual ? 'Read handwritten page' : 'Append page to notes'}
+        title={capture.manual ? 'Preview one page' : 'Append page to notes'}
         tone="soft"
         disabled={blocked || !/^\d+$/.test(page) || Number(page) < 1 || Number(page) > doc.pages}
         onPress={add}
@@ -69,6 +74,7 @@ function PdfPage({ capture, disabled: blocked }: Props) {
   );
 }
 export function ImportBar({ capture, disabled }: Props) {
+  const { c, s } = useSkin();
   const { busy, error, doc } = capture;
   const Component = doc ? PdfPage : Sources;
   return (
@@ -78,7 +84,7 @@ export function ImportBar({ capture, disabled }: Props) {
           <Text style={s.title}>Handwriting</Text>
           <Text style={s.hint}>
             {capture.manual
-              ? 'Compare two scans. Use a straight, close photo of one column.'
+              ? 'Review handwritten images or select a PDF range. A close, straight photo works best.'
               : 'Turn on for handwritten images and scanned PDFs.'}
           </Text>
         </View>
@@ -99,5 +105,46 @@ export function ImportBar({ capture, disabled }: Props) {
       )}
       <Notice message={error} />
     </View>
+  );
+}
+
+function Range({ capture, disabled }: Props) {
+  const { s } = useSkin();
+  const { range: r } = capture;
+  return (
+    <>
+      <Field
+        editable={!disabled}
+        accessibilityLabel="Last PDF page"
+        keyboardType="number-pad"
+        value={r.last}
+        onChangeText={r.end}
+        placeholder="Through page · default is last page"
+      />
+      <Text style={s.hint}>
+        {r.valid
+          ? 'Pages ' + r.from + '–' + r.to + ' · Check the imported draft before generating cards.'
+          : 'Enter a valid page range.'}
+      </Text>
+      <Access
+        title="Transcribe range with Gemini"
+        disabled={disabled || !r.valid}
+        run={r.readRange}
+        done={r.done}
+        scope={
+          'Send each complete PDF page from ' +
+          r.from +
+          ' through ' +
+          r.to +
+          ' for transcription. One request per page. Cancel discards this run. Check numbers against the original.'
+        }
+      />
+      <Action
+        title="Import range offline"
+        tone="soft"
+        disabled={disabled || !r.valid}
+        onPress={capture.importOffline}
+      />
+    </>
   );
 }

@@ -1,13 +1,14 @@
+import { Cloud } from '../cloud/Cloud';
 import { useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
-import { Action, Field, Notice, s } from '../../ui/kit';
+import { Action, Field, Notice, useSkin } from '../../ui/kit';
 import type { DeckSummary } from '../../db/repositories';
 import { ImportBar } from '../capture/ImportBar';
 import { useCapture } from '../capture/useCapture';
 import { Preview } from './Preview';
-import { useModel } from '../models/useModel';
-import { ModelPanel } from '../models/ModelPanel';
+import { generate } from './generate';
+
 import type { DraftCard } from './index';
 
 interface Props {
@@ -17,10 +18,10 @@ interface Props {
 function useNotes(refresh: () => void) {
   const [notes, setNotes] = useState('');
   const [draft, setDraft] = useState<{ cards: DraftCard[]; message: string }>();
-  const ai = useModel();
+  const [error, warn] = useState('');
   const [notice, notify] = useState('');
   function reset() {
-    ai.clear();
+    warn('');
     notify('');
   }
   const capture = useCapture((text) => {
@@ -34,17 +35,25 @@ function useNotes(refresh: () => void) {
     notify(message);
     refresh();
   }
-  function preview() {
+  async function preview() {
     Keyboard.dismiss();
     reset();
-    void ai.preview(notes.trim(), setDraft);
+    const res = await generate(notes.trim(), null, new AbortController().signal);
+    if (res.ok) setDraft(res.value);
+    else
+      warn(
+        res.error.code === 'CARD_LIMIT'
+          ? 'Offline batches support 40 cards. Shorten this selection.'
+          : 'Try a complete sentence or term and definition pair.',
+      );
   }
   return {
-    ai,
+    error,
     notes,
     setNotes,
     capture,
     draft,
+    setDraft,
     notice,
     preview,
     reset,
@@ -53,12 +62,13 @@ function useNotes(refresh: () => void) {
   };
 }
 type Notes = ReturnType<typeof useNotes>;
-function Entry({ notes, ai, setNotes, reset }: Notes) {
+function Entry({ notes, capture, setNotes, reset }: Notes) {
+  const { s } = useSkin();
   return (
     <View style={s.col}>
       <Text style={s.title}>Your notes</Text>
       <Field
-        editable={!ai.running}
+        editable={!capture.busy}
         autoCorrect={false}
         multiline
         accessibilityLabel="Your notes"
@@ -71,35 +81,34 @@ function Entry({ notes, ai, setNotes, reset }: Notes) {
         }}
       />
       <Text style={s.hint}>
-        Use sentences or term and definition pairs. Images and PDFs are read on this device.
+        Use sentences or term and definition pairs. Reading stays offline unless you choose cloud AI.
       </Text>
     </View>
   );
 }
 export function NotePreview({ decks, refresh }: Props) {
+  const { s } = useSkin();
   const state = useNotes(refresh);
-  const { ai, capture, notes, notice, preview, draft, saved, close } = state;
+  const { error, capture, notes, notice, preview, draft, saved, close } = state;
   return (
     <View style={{ gap: 16 }}>
-      <ImportBar capture={capture} disabled={ai.busy} />
+      <ImportBar capture={capture} disabled={false} />
       <Entry {...state} />
-      <ModelPanel ai={ai} disabled={capture.busy} />
-      <Notice message={ai.error} />
+      <Cloud kind="study" value={notes} done={state.setDraft} disabled={capture.busy || !decks} />
+
+      <Notice message={error} />
       {!!notice && (
         <Text accessibilityLiveRegion="polite" style={s.text}>
           {notice}
         </Text>
       )}
-      {ai.running ? (
-        <Action title="Generating… Tap to cancel" tone="soft" onPress={ai.cancel} />
-      ) : (
-        <Action
-          title={ai.enabled ? 'Generate with AI' : 'Preview quick cards'}
-          icon={ArrowRight}
-          disabled={!notes.trim() || ai.busy || capture.busy || !decks}
-          onPress={preview}
-        />
-      )}
+      <Action
+        title="Quick cards offline"
+        tone="soft"
+        icon={ArrowRight}
+        disabled={!notes.trim() || capture.busy || !decks}
+        onPress={preview}
+      />
       {draft && decks && <Preview notes={notes} {...draft} decks={decks} onSaved={saved} close={close} />}
     </View>
   );

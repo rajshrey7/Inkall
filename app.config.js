@@ -1,10 +1,10 @@
 // Keep the local project link and Android application ID when upgrading.
 module.exports = ({ config }) => ({
   ...config,
-  version: '0.0.7',
+  version: '0.0.14',
   android: {
     ...config.android,
-    versionCode: 7,
+    versionCode: 14,
     allowBackup: false,
     blockedPermissions: [
       ...new Set([
@@ -24,8 +24,6 @@ module.exports = ({ config }) => ({
               android: {
                 ...entry[1].android,
                 extraProguardRules: [
-                  '-keep class ai.onnxruntime.** { *; }',
-                  '-keep class com.rnllama.** { *; }',
                   '-keep class com.googlecode.tesseract.android.** { *; }',
                   '-keep class com.googlecode.leptonica.android.** { *; }',
                   '-keep class com.google.mlkit.** implements com.google.firebase.components.ComponentRegistrar { *; }',
@@ -37,7 +35,6 @@ module.exports = ({ config }) => ({
         : entry,
     ),
     ['expo-image-picker', { microphonePermission: false }],
-    './plugins/with-inkall-llama',
     './plugins/with-inkall-ocr',
   ],
 });

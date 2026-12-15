@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { Download, Upload } from 'lucide-react-native';
-import { Action, Notice, s } from '../../ui/kit';
+import { Action, Notice, useSkin } from '../../ui/kit';
 import { transfer } from './service';
 import { storageMessage } from '../decks';
 function useBackup(deckId?: string, refresh?: () => void) {
@@ -33,6 +33,7 @@ function useBackup(deckId?: string, refresh?: () => void) {
   return { busy, error, message, run };
 }
 export function BackupAction({ deckId, refresh }: { deckId?: string; refresh?: () => void }) {
+  const { s } = useSkin();
   const { busy, error, message, run } = useBackup(deckId, refresh);
   function choose() {
     if (!deckId) return run();

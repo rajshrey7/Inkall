@@ -1,12 +1,13 @@
-import { VisionReview } from '../vision/VisionReview';
+import { Cloud } from '../cloud/Cloud';
 import { useState } from 'react';
 import { Image, Modal, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { ZoomIn, ZoomOut } from 'lucide-react-native';
-import { Action, Field, Page, Section, s } from '../../ui/kit';
+import { Action, Field, Page, Section, useSkin } from '../../ui/kit';
 import type { Scan } from '../ocr';
 
 type Props = { scan: Scan; accept: (text: string) => void; cancel: () => void };
 function Photo({ preview }: { preview: string }) {
+  const { s } = useSkin();
   const [zoom, toggle] = useState(false);
   const { width } = useWindowDimensions();
   const size = Math.min(width - 40, 610);
@@ -38,10 +39,8 @@ function Photo({ preview }: { preview: string }) {
   );
 }
 export function ScanReview({ scan, accept, cancel }: Props) {
-  const [visual, show] = useState(false);
   const [version, select] = useState<'original' | 'enhanced'>(scan.enhanced ? 'enhanced' : 'original');
   const [edits, edit] = useState({ original: scan.original, enhanced: scan.enhanced });
-  if (visual) return <VisionReview preview={scan.preview} back={() => show(false)} accept={accept} />;
   return (
     <Modal visible animationType="slide" onRequestClose={cancel}>
       <Comparison
@@ -52,7 +51,6 @@ export function ScanReview({ scan, accept, cancel }: Props) {
         select={select}
         text={edits[version]}
         change={(v) => edit((old) => ({ ...old, [version]: v }))}
-        read={() => show(true)}
       />
     </Modal>
   );
@@ -60,6 +58,7 @@ export function ScanReview({ scan, accept, cancel }: Props) {
 type Selection = 'original' | 'enhanced';
 type ModeProps = { version: Selection; select: (mode: Selection) => void };
 function Modes({ version, select }: ModeProps) {
+  const { s } = useSkin();
   return (
     <View style={s.row}>
       {(['original', 'enhanced'] as const).map((v) => (
@@ -74,18 +73,28 @@ function Modes({ version, select }: ModeProps) {
     </View>
   );
 }
-type Editor = Props & ModeProps & { text: string; change: (v: string) => void; read: () => void };
-function Comparison({ scan, accept, cancel, version, select, text, change, read }: Editor) {
+type Editor = Props & ModeProps & { text: string; change: (v: string) => void };
+function Comparison({ scan, accept, cancel, version, select, text, change }: Editor) {
+  const { s } = useSkin();
+  const [cloud, draft] = useState<string>();
   return (
     <Page modal>
       <Section title="Check handwriting">
         <Action title="Cancel" tone="plain" onPress={cancel} />
       </Section>
       {!!scan.preview && <Photo preview={scan.preview} />}
-      {!!scan.preview && <Action title="Read visually · Beta" tone="bright" onPress={read} />}
-      {!!scan.original && !!scan.enhanced && <Modes version={version} select={select} />}
+      {!!scan.preview && cloud === undefined && <Cloud kind="read" value={scan.preview} done={draft} />}
+      {cloud !== undefined && (
+        <>
+          <Text style={s.title}>Cloud draft · Check numbers and units</Text>
+          <Action tone="soft" title="Discard cloud draft" onPress={() => draft(undefined)} />
+        </>
+      )}
+      {cloud === undefined && !!scan.original && !!scan.enhanced && (
+        <Modes version={version} select={select} />
+      )}
       <Text style={s.hint}>
-        {!scan.original && !scan.enhanced
+        {cloud === undefined && !scan.original && !scan.enhanced
           ? 'No text detected. Type from the page or cancel and try a closer photo.'
           : 'Check names, numbers and missing words. Only the text shown below will be added.'}
       </Text>
@@ -94,10 +103,15 @@ function Comparison({ scan, accept, cancel, version, select, text, change, read 
         autoCorrect={false}
         accessibilityLabel="Correct scanned text"
         style={{ minHeight: 150, maxHeight: 320, lineHeight: 24 }}
-        value={text}
-        onChangeText={change}
+        value={cloud ?? text}
+        onChangeText={cloud === undefined ? change : draft}
       />
-      <Action title="Add to notes" disabled={!text.trim()} onPress={() => accept(text.trim())} />
+      {!!cloud?.includes('[?]') && <Text style={s.error}>Resolve each [?] against the photo first.</Text>}
+      <Action
+        title={cloud === undefined ? 'Add to notes' : 'I checked the draft · Add to notes'}
+        disabled={!(cloud ?? text).trim() || !!cloud?.includes('[?]')}
+        onPress={() => accept((cloud ?? text).trim())}
+      />
     </Page>
   );
 }

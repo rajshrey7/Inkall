@@ -1,10 +1,9 @@
 import { quizRepo, advanced } from '../../db';
-import { installed } from '../models/download';
-import { makeQuiz, suggest } from './optional';
+
+import { makeQuiz } from './optional';
 import type { StoredCard } from '../../db/repositories';
 export const quizService = {
-  start: (cards: StoredCard[], signal: AbortSignal) =>
-    makeQuiz(cards, signal, installed() ? suggest : undefined),
+  start: (cards: StoredCard[], signal: AbortSignal) => makeQuiz(cards, signal),
   history: advanced.quizHistory,
   ...quizRepo,
 };

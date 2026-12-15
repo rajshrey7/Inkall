@@ -4,8 +4,18 @@ import { visionFiles } from '../models/visionDownload';
 export type Point = { x: number; y: number };
 export type Rect = [number, number, number, number];
 export type Line = {
+  spans?: Record<string, number[]>;
+  visualHints?: { from: string; to: string }[];
+  word?: string;
+  letters?: number[];
+  wordOptions?: string[];
   text: string;
   alternative: string;
+  close?: string;
+  detail?: string;
+  draft?: string;
+  changes?: import('./measurements').Choice[];
+  readings?: string[];
   preview: string;
   uncertain: boolean;
   checked?: boolean;

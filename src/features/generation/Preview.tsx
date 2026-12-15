@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Modal, Text, View } from 'react-native';
 import { ArrowLeft, Trash2 } from 'lucide-react-native';
-import { Action, Field, IconButton, Page, s } from '../../ui/kit';
+import { Action, Field, IconButton, Page, useSkin } from '../../ui/kit';
 import type { DeckSummary } from '../../db/repositories';
 import { SaveToDeck } from '../decks/SaveToDeck';
 import type { DraftCard } from './index';
@@ -24,6 +24,7 @@ type DraftProps = {
   swap?: () => void;
 };
 function Draft({ card, index, edit, remove, quote, swap }: DraftProps) {
+  const { s } = useSkin();
   return (
     <View style={s.panel}>
       <View style={s.spread}>
@@ -87,6 +88,7 @@ function Drafts({
   );
 }
 export function Preview({ notes, cards, decks, message, close, onSaved }: Props) {
+  const { s } = useSkin();
   const [drafts, set] = useState(() => {
     const source = facts(notes);
     return cards.map((card) => previewDraft(card, source));

@@ -28,7 +28,7 @@ internal object VisualScan {
         val files = paths.map { File(URI(it)).canonicalFile }
         require(files.all { it.parentFile == root.canonicalFile && it.name.matches(Regex("inkall-vision-[a-f0-9]{64}")) })
         val rows = VisualModel.run(files) { model ->
-          bands.map { band -> line(page, band, model, check) }
+          bands.map { band -> line(page, band, model, region.last() == 1.0, check) }
         }
         mapOf("rows" to rows)
       }
@@ -68,16 +68,17 @@ internal object VisualScan {
     }
   }
 
-  private fun line(page: InkLines, band: Band, model: VisualModel, check: () -> Unit): Map<String, Any> {
+  private fun line(page: InkLines, band: Band, model: VisualModel, single: Boolean, check: () -> Unit): Map<String, Any> {
     check()
     val pixels = page.pixels(band)
-    val result = model.read(pixels, band.w, band.h, check)
+    val result = model.read(pixels, band.w, band.h, single, check)
     val colors = IntArray(pixels.size) { -0x1000000 or ((pixels[it].toInt() and 255) * 0x10101) }
     val image = Bitmap.createBitmap(colors, band.w, band.h, Bitmap.Config.ARGB_8888)
     try {
       val bytes = ByteArrayOutputStream()
       kotlin.check(image.compress(Bitmap.CompressFormat.JPEG, 90, bytes))
-      return mapOf("alternative" to result.alternative, "text" to result.text, "uncertain" to result.uncertain,
+      return mapOf("spans" to result.spans, "word" to result.word, "letters" to result.letters,
+        "detail" to result.detail, "close" to result.close, "alternative" to result.alternative, "text" to result.text, "uncertain" to result.uncertain,
         "preview" to Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP))
     } finally {
       image.recycle()

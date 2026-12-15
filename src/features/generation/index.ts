@@ -3,6 +3,7 @@ import { pair } from './rules';
 
 export interface DraftCard {
   source?: 'rule' | 'llm';
+  quote?: string;
   front: string;
   back: string;
 }

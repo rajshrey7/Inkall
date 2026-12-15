@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Inkall · Character reader</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f6ed;color:#193e36;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:890px;margin:auto;padding:4vh 5vw}
+header,.line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:1px solid #bdcbc1;padding-bottom:16px}
+strong{font:italic bold 28px Georgia}small{font-size:13px;letter-spacing:.04em}
+h1{font:normal clamp(32px,5vw,52px)/1.1 Georgia;margin:28px 0 10px}
+p{color:#49645b;margin:10px 0 22px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px}
+article{min-width:0}aside{padding:22px;background:#e4eddf;border-radius:20px}
+canvas{display:block;width:100%;height:auto;touch-action:none;border-radius:16px;outline:1px solid #bdcbc1;cursor:crosshair;background:white}
+#sample{width:54px;border-radius:6px;image-rendering:pixelated;margin-top:12px}
+#sample[hidden]{display:none}
+button,select,label{background:#24564b;color:white;border:1px solid #24564b;padding:10px 16px;cursor:pointer;font:inherit;border-radius:100px}
+select,button{background:transparent;color:#193e36;font-size:14px}
+input{position:absolute;width:1px;height:1px;opacity:0}
+label:focus-within{outline:3px solid #8b6f28}
+#actions{margin-top:14px}#results{margin:24px 0 0}
+.row{display:grid;grid-template-columns:34px auto 54px;align-items:center;gap:8px;margin:10px 0;font:26px Georgia}
+.row:first-child{font-size:42px}
+.row span{text-align:right;font:15px system-ui;font-variant-numeric:tabular-nums}
+.track{background:#c9d8c7;border-radius:8px;overflow:hidden}
+.bar{background:#2e6357;height:9px}
+footer{margin-top:26px;border-top:1px solid #bdcbc1;padding-top:14px;color:#49645b;font-size:13px}
+#status{font-size:14px;margin-bottom:0}
+@media(max-width:640px){main{max-width:440px;padding-top:16px}.grid{grid-template-columns:1fr;gap:16px}h1{margin-top:18px}aside{padding:16px}#results{margin:10px 0}p{font-size:15px}}
+</style>
+<main>
+<header><strong>Inkall</strong><small>OFFLINE · RESEARCH PREVIEW</small></header>
+<h1>Character reader</h1>
+<p id="help">Draw one letter or digit. You can also open a photo and drag a box around a single character.</p>
+<div class="grid">
+<article>
+<canvas width="600" height="600" aria-label="Draw one character or select it in a photo"></canvas>
+<div class="line" id="actions"><label>Open photo<input id="file" type="file" accept="image/*"></label><button id="clear">Clear</button></div>
+</article>
+<aside><div class="line"><b>Best guesses</b>
+<select id="mode" aria-label="Character type"><option value="all">All characters</option><option value="digit">Digits only</option><option value="letter">Letters only</option></select></div>
+<canvas id="sample" width="20" height="20" hidden aria-label="Input seen by the model"></canvas><div id="results" aria-live="polite"></div><p id="status" role="status">Your results will appear here.</p></aside>
+</div>
+<footer>Scores are relative to the selected characters. A high score can still be wrong. Uppercase and lowercase letters share a label. This prototype does not read whole words or decimal points. Photos stay in your browser.<br>Trained with NIST Special Database 19.</footer>
+</main>
+<script>
+'use strict';
+const data=new Float32Array(Uint8Array.from(atob('__MODEL__'),c=>c.charCodeAt(0)).buffer);
+const labels='0123456789abcdefghijklmnopqrstuvwxyz';
+function infer(input){
+ let offset=0;
+ function take(n){const chunk=data.subarray(offset,offset+n);offset+=n;return chunk}
+ function conv(a,h,channels,out,k,stride){
+  const w=take(out*channels*k*k),bias=take(out),size=h/stride,pad=k>>1;
+  const result=new Float32Array(size*size*out);
+  for(let o=0;o<out;o++)for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   let sum=bias[o];
+   for(let i=0;i<channels;i++)for(let j=0;j<k;j++){
+    const v=y*stride+j-pad;
+    if(v<0||v>=h)continue;
+    for(let t=0;t<k;t++){
+     const u=x*stride+t-pad;
+     if(u>=0&&u<h)sum+=w[((o*channels+i)*k+j)*k+t]*a[(i*h+v)*h+u];
+    }
+   }
+   result[(o*size+y)*size+x]=Math.max(0,sum);
+  }
+  return result;
+ }
+ function dense(a,n,relu){
+  const w=take(n*a.length),bias=take(n);
+  return bias.map((v,i)=>{
+   for(let j=0;j<a.length;j++)v+=a[j]*w[i*a.length+j];
+   return relu?Math.max(0,v):v;
+  });
+ }
+ const a=conv(input,20,1,16,5,2),b=conv(a,10,16,24,3,1),pool=new Float32Array(600);
+ for(let i=0;i<pool.length;i++){
+  const p=Math.floor(i/25)*100+Math.floor(i%25/5)*20+2*(i%5);
+  pool[i]=Math.max(b[p],b[p+1],b[p+10],b[p+11]);
+ }
+ const scores=dense(dense(conv(pool,5,24,40,3,1),80,true),36,false);
+ if(offset!==data.length)throw Error('Unexpected weight count');
+ return Array.from(scores);
+}
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas');
+const ctx=canvas.getContext('2d',{willReadFrequently:true});
+let photo=null,start=null,box=null,scores=null,request=0,original=null;
+function reset(){
+ request++;original?.close();original=null;photo=start=box=scores=null;$('sample').hidden=true;
+ ctx.fillStyle='white';ctx.fillRect(0,0,600,600);
+ $('file').value='';$('results').replaceChildren();$('status').textContent='Draw a character to begin.';
+}
+function show(){
+ if(!scores)return;
+ const mode=$('mode').value;
+ const ids=scores.map((_,i)=>i).filter(i=>mode==='all'||(mode==='digit'?i<10:i>=10)).sort((a,b)=>scores[b]-scores[a]);
+ const probs=ids.map(i=>Math.exp(scores[i]-scores[ids[0]])),total=probs.reduce((a,b)=>a+b);
+ $('results').replaceChildren();
+ for(let j=0;j<3;j++){
+  const row=document.createElement('div'),pct=100*probs[j]/total;
+  row.className='row';
+  row.innerHTML=labels[ids[j]]+'<div class="track"><div class="bar" style="width:'+pct+'%"></div></div><span>'+pct.toFixed(1)+'%</span>';
+  $('results').append(row);
+ }
+ $('status').textContent=probs[0]/total<0.8?'Uncertain. Compare these guesses with the original.':'Check the shape against the original.';
+}
+function selection(){
+ if(!box||!original)return ctx.getImageData(0,0,600,600);
+ const [x,y,w,h]=box;
+ const scale=Math.max(original.width,original.height)/600;
+ const zoom=Math.min(scale,512/Math.max(w,h));
+ const local=document.createElement('canvas');
+ local.width=Math.max(1,Math.round(w*zoom));local.height=Math.max(1,Math.round(h*zoom));
+ const g=local.getContext('2d');g.fillStyle='white';g.fillRect(0,0,local.width,local.height);
+ g.drawImage(original,(x-300)*scale+original.width/2,(y-300)*scale+original.height/2,
+  w*scale,h*scale,0,0,local.width,local.height);
+ return g.getImageData(0,0,local.width,local.height);
+}
+function recognize(){
+ $('sample').hidden=true;
+ const {width:w,height:h,data:pixels}=selection();
+ scores=null;$('results').replaceChildren();$('status').textContent='Select one clear character on light paper.';
+ if(w<4||h<4)return;
+ const gray=new Uint8Array(w*h);
+ const hist=new Uint32Array(256);
+ for(let i=0;i<gray.length;i++){
+  gray[i]=(77*pixels[4*i]+150*pixels[4*i+1]+29*pixels[4*i+2])>>8;hist[gray[i]]++;
+ }
+ function percentile(p){let n=w*h*p;for(let i=0;i<256;i++){n-=hist[i];if(n<=0)return i}return 255}
+ const high=percentile(.87),low=percentile(.025);
+ if(high-low<30&&!photo&&percentile(.001)>210)return;
+ const level=high-Math.max(30,(high-low)*.48);
+ let left=w,top=h,right=-1,bottom=-1;
+ const mask=document.createElement('canvas');mask.width=w;mask.height=h;
+ const m=mask.getContext('2d'),bits=m.createImageData(w,h);
+ for(let i=0;i<gray.length;i++){
+  bits.data[4*i+3]=255;
+  if(gray[i]>=level)continue;
+  let u=i%w,v=Math.floor(i/w);
+  left=Math.min(left,u);right=Math.max(right,u);top=Math.min(top,v);bottom=Math.max(bottom,v);
+  bits.data[4*i]=bits.data[4*i+1]=bits.data[4*i+2]=255;
+ }
+ if(right-left<1||bottom-top<1)return;
+ m.putImageData(bits,0,0);
+ const small=$('sample');small.hidden=false;
+ const g=small.getContext('2d');g.fillRect(0,0,20,20);g.imageSmoothingQuality='high';
+ const a=right-left+1,b=bottom-top+1,s=16/Math.max(a,b),u=Math.max(1,Math.round(a*s)),v=Math.max(1,Math.round(b*s));
+ g.drawImage(mask,left,top,a,b,(20-u)>>1,(20-v)>>1,u,v);
+ const r=g.getImageData(0,0,20,20).data;
+ scores=infer(Float32Array.from({length:400},(_,i)=>r[4*i]/255));show();
+}
+function point(e){
+ const r=canvas.getBoundingClientRect();
+ return [Math.round(600*(e.clientX-r.left)/r.width),Math.round(600*(e.clientY-r.top)/r.height)].map(v=>Math.max(0,Math.min(600,v)));
+}
+function drag(e){
+ if(!start||!canvas.hasPointerCapture(e.pointerId))return;
+ const [x,y]=point(e);
+ if(photo){
+  ctx.putImageData(photo,0,0);box=[Math.min(start[0],x),Math.min(start[1],y),Math.abs(x-start[0]),Math.abs(y-start[1])];
+  ctx.lineWidth=3;ctx.strokeStyle='#1b976e';ctx.strokeRect(...box);
+ }else{
+  ctx.lineTo(x,y);ctx.stroke();
+ }
+}
+canvas.onpointerdown=e=>{
+ if(start)return;
+ canvas.setPointerCapture(e.pointerId);start=point(e);
+ if(!photo){ctx.beginPath();ctx.moveTo(...start);ctx.lineWidth=24;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#152820'}
+};
+canvas.onpointermove=drag;
+canvas.onpointerup=e=>{
+ if(!start||!canvas.hasPointerCapture(e.pointerId))return;
+ drag(e);start=null;
+ if(photo)ctx.putImageData(photo,0,0);
+ recognize();
+ if(photo)ctx.strokeRect(...box);
+};
+canvas.onpointercancel=()=>{start=null};
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ reset();const id=request;
+ try{
+  const img=await createImageBitmap(file);
+  if(request!==id){img.close();return}
+  const s=600/Math.max(img.width,img.height),w=img.width*s,h=img.height*s;
+  ctx.fillStyle='white';ctx.fillRect(0,0,600,600);
+  ctx.drawImage(img,(600-w)/2,(600-h)/2,w,h);original=img;
+  photo=ctx.getImageData(0,0,600,600);
+  $('status').textContent='Drag a tight box around one character. Clear to return to drawing.';
+ }catch{if(id===request)$('status').textContent='Could not open this image. Try a JPEG or PNG.'}
+};
+$('mode').onchange=show;$('clear').onclick=reset;reset();
+</script>
+</html>

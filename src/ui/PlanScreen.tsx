@@ -1,12 +1,14 @@
+import { ExamWeek } from './ExamWeek';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { CalendarDays, Layers, Play } from 'lucide-react-native';
 import { usePlanner } from '../features/review/usePlanner';
 import { countdown } from '../features/exams/calendar';
-import { Action, Notice, Page, c, s, Section } from './kit';
+import { Loading, Action, Notice, Page, Section, useSkin } from './kit';
 
 type Data = NonNullable<ReturnType<typeof usePlanner>['data']>;
 function Metric({ title, value }: { title: string; value: string | number }) {
+  const { s } = useSkin();
   return (
     <View style={{ flex: 1, gap: 2 }}>
       <Text style={s.h2}>{value}</Text>
@@ -15,6 +17,7 @@ function Metric({ title, value }: { title: string; value: string | number }) {
   );
 }
 function Forecast({ deck, stats, queue, total, examDate }: Data['plans'][number]) {
+  const { c, s } = useSkin();
   const pct = stats.projected === null ? null : Math.round(stats.projected * 100);
   const Icon = examDate ? CalendarDays : Layers;
   return (
@@ -26,7 +29,12 @@ function Forecast({ deck, stats, queue, total, examDate }: Data['plans'][number]
       </View>
       {examDate ? (
         <>
-          <Text style={s.title}>
+          <Text
+            style={[
+              s.title,
+              { backgroundColor: stats.final ? c.rose : c.lime, padding: 10, borderRadius: 12 },
+            ]}
+          >
             {countdown(+examDate)} · {examDate.toLocaleDateString()}
           </Text>
           <View style={s.spread}>
@@ -59,6 +67,7 @@ function Forecast({ deck, stats, queue, total, examDate }: Data['plans'][number]
   );
 }
 function Limit({ value, change }: { value: number; change: (n: number) => void }) {
+  const { s } = useSkin();
   return (
     <View style={s.panel}>
       <Text style={s.title}>Daily limit per exam deck</Text>
@@ -80,16 +89,17 @@ function Limit({ value, change }: { value: number; change: (n: number) => void }
   );
 }
 export default function PlanScreen() {
+  const { c, s } = useSkin();
   const { data, change, error, refresh } = usePlanner();
   return (
     <Page>
       <Text style={s.h1}>Revision plan</Text>
       <Notice message={error} />
       {!!error && <Action title="Try again" onPress={refresh} />}
-      {!data && !error && <Text style={s.hint}>Planning your reviews…</Text>}
+      {!data && !error && <Loading label="Planning your reviews…" />}
       {data && (
         <>
-          <View style={[s.panel, { backgroundColor: c.mint }]}>
+          <View style={[s.panel, { backgroundColor: c.sky }]}>
             <Text style={s.label}>Ready now</Text>
             <Text style={s.h1}>
               {data.ids.length} {data.ids.length === 1 ? 'card' : 'cards'}
@@ -100,6 +110,7 @@ export default function PlanScreen() {
               onPress={() => router.navigate(data.ids.length ? '/' : '/decks')}
             />
           </View>
+          <ExamWeek plans={data.plans} />
           <Section title="By deck" />
           {!data.plans.some((p) => p.examDate) && (
             <Text style={s.hint}>

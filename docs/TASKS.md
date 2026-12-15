@@ -54,3 +54,39 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [ ] Check the candidate on real handwritten pages, especially numbers and thin annotations, before Android integration.
 - [x] `feat/visual-handwriting` Add an optional offline line reader, region selection, dual readings, checked-line spelling suggestions and explicit approval before import.
 - [ ] Verify visual reading on unseen handwriting, measure the 1 GB storage target on a 6 GB phone and check the signed update.
+- [x] `fix/page-reading` Show visual reading first, compare a third crop, use page vocabulary and optional offline language hints, preserve raw alternatives and flag conflicting digits. Verify with a private transcription and automated tests.
+- [x] `fix/handwriting-detail` Rescale groups of strokes, align alternate readings, keep source text and flag possible unit substitutions for explicit review. Cover blank strips, negations and conflicting values.
+- [x] `fix/ruled-handwriting` Separate connected lines on regularly spaced pages, preserve free-form fallback and compare public handwritten PDFs with a local desktop replay.
+- [x] `fix/word-recovery` Recover long terms from page vocabulary and aligned alternate scans. Check ambiguous readings, numbers, review state and four additional handwritten pages.
+- [x] `feat/handwriting-model` Train a small isolated character classifier on separate NIST writer groups, evaluate its ONNX export and provide an offline research demo.
+- [ ] Evaluate full measurement strings on unfamiliar notebook pages before enabling any automatic correction.
+- [x] `feat/handwritten-words` Train and evaluate a sequence adapter on held-back words, check full-line regressions and offer optional offline single-word alternatives from the existing reader.
+- [x] `fix/measurement-review` Flag a possible handwritten unit even on unanimous readings and offer a source-backed leading digit for matching labelled decimals.
+- [x] `feat/line-ranking` Fit a desktop ranker for handwritten line scans and compare raw and corrected readings on separate pages.
+- [x] `feat/line-words` Recover words from full-line visual scores, preserve raw readings and test page support, duplicate words, numbers and user terms.
+
+## Optional cloud preview
+
+- [x] `feat/cloud-reader` Add consent, transcription review, quoted cards and server tests.
+- [ ] Deploy private gateway, measure live quality and verify on Android.
+
+- [x] `feat/gemini` Switch the private preview to Gemini and provide a local key check.
+- [x] `fix/gateway-config` Identify missing or malformed Render credentials without logging values.
+- [x] `feat/render-preview` Set the public Render URL in Android preview builds.
+
+## Study upgrade
+
+- [x] `feat/study-upgrade` Integrate the seven requested priorities into the private preview.
+  - [x] Retire model download and visual experiment controls from the study flow.
+  - [x] Offer selectable flashcard targets.
+  - [x] Batch note sections, check quotes, remove repeats and report partial coverage.
+  - [x] Read PDF ranges in order and resume after a failed page.
+  - [x] Generate MCQ alternatives and explanations with Gemini and grade locally.
+  - [x] Offer secure access code reuse and removal.
+  - [x] Show the daily goal, seven-day activity and study shortcuts on Today.
+- [ ] Verify signed update, authentication, live quiz and PDF range on Android.
+
+## Pastel preview
+
+- [x] `feat/pastel-preview` Add quota scheduling, cache and usage display. Update themes, navigation, cards, quizzes, dashboard, library, planner, analytics and loading states. Retire native llama and ONNX dependencies.
+- [ ] Test signed upgrade on a physical device and compare install size. Confirm Render persistence configuration.

@@ -38,8 +38,34 @@ The optional readHandwriting call uses index −1 for a photo and zero-based PDF
 
 ## Visual handwriting
 
-VisualReader in src/features/vision/service.ts takes the existing in-memory JPEG preview, a normalized region [left, top, right, bottom, singleLineFlag], verified private model URIs and a job ID. The flag is 0 or 1. readVision returns up to 40 rows or an error code. Each row has text, an optional alternative represented by an empty string when absent, an uncertainty flag and a source strip. stopVision requests cancellation between passes. Drop late replies.
+VisualReader in src/features/vision/service.ts takes the existing in-memory JPEG preview, a normalized region [left, top, right, bottom, singleLineFlag], verified private model URIs and a job ID. The flag is 0 or 1. readVision returns up to 40 rows or an error code. Each row has text, an optional alternative represented by an empty string when absent, a tighter third reading in close, an uncertainty flag and a source strip. stopVision requests cancellation between passes. Drop late replies.
 
 The download manager in src/features/models/visionDownload.ts is the only network path for this reader. Download the pinned ONNX weights and recognition alphabet on request. Verify both byte lengths and SHA-256 digests before publishing and again before each scan. No images, transcripts, edits or vocabulary leave the device.
 
-InkLines estimates local baseline slopes and looks for valleys between ink peaks. The model reads two views of the same strip serially. Preserve complete candidates. Disagreement and weak character scores are review hints, never calibrated probabilities. Spelling suggestions use only checked lines in the same session. Checking is opt-in per line and editing clears approval. Only checked, nonempty lines enter the notes in reading order. Close the inference session before returning to the editor.
+InkLines estimates local baseline slopes and looks for valleys between ink peaks. The model reads three views of the same strip serially. The optional fourth view (`detail`) repacks at most 36 independently resized groups into a strip up to 3200 pixels wide. Align words in order. A possible final 9 versus g substitution requires a matching decimal prefix and a literal gram reading on the same line. Preserve both readings, identify the source and require user verification. Preserve complete candidates. Disagreement and weak character scores are review hints, never calibrated probabilities. The spelling pass uses an offline English dictionary, repeated page labels, optional vocabulary and optional local AI hints. Suggestions from checked lines remain separate. Checking is opt-in per line and editing clears approval. Only checked, nonempty lines enter the notes in reading order. Close the inference session before returning to the editor.
+
+The visual model releases its session before optional local language inference. topicWords accepts unique alphabetic tokens and returns at most 20 dictionary words. Discard unsuccessful or cancelled completions. Apply hints only through bounded spelling comparisons. Retain each distinct raw reading, keep numeric text out of spelling replacement and flag different numeric readings. Handwriting opens visual review first. The earlier scans remain accessible. The dictionary notice is bundled under English dictionary credits.
+
+For multi-line selections the visual reader estimates repeated vertical spacing from the deskewed ink histogram. A strong repeating pattern with at least seven supported rows can guide strip height. Blank slots stay empty. Weak patterns, sustained off-grid ink and failed trims fall back to free-form segmentation. Single-line selections bypass spacing analysis. No file, model or bridge format changes.
+
+Word recovery uses the current page only. A fourth distinct scan can contribute long dictionary terms to page vocabulary. Alternate spellings are aligned by position and constrained by edit distance. Never add a corrected guess back to the vocabulary. Cache proposals only until the page is processed. Keep raw scans, leave digit-bearing tokens out of spelling repair and require explicit line approval.
+
+## Single-word review
+
+For explicit single selections, Android may return `word` from the plain scan and a transient `letters` array for 4–22 ASCII letters. Each of at most 80 frames contains the blank probability followed by 26 summed upper/lowercase probabilities in alphabet order. Missing or invalid evidence yields no choices. The context pass drops the scores after use. The review shows up to three dictionary suggestions for unedited alphabetic drafts. Choosing one clears confirmation. Full-page scans use the separate word spans below. No new network request, database field or model is required.
+
+### Word evidence in full lines
+
+The winning plain or enhanced scan can include a transient `spans` map keyed by unique ASCII tokens of 5–22 letters. Each value uses the same 27 probabilities per frame. Limit each line to six tokens and 144 frames in total. Discard scores before storing review state. A unique close candidate already present in the first draft of the page can change the unconfirmed draft. Other close matches can appear as optional edits. Preserve original scans and require confirmation.
+
+## Optional cloud requests
+
+The offline reader above remains local. Cloud controls are separate. The typed request service in src/features/cloud/service.ts returns Result with either a draft transcription or quoted study cards and highlights. Each call requires a separate send action. See [cloud setup](CLOUD.md).
+
+## Android preview 0.0.13
+
+Cloud jobs use Result and a cancellable Job. A user action authorizes only the described operation, which may span multiple sequential calls. POST /study accepts optional limit (1–20) and exclude (up to 100 question strings). Omitting them keeps older APK behavior. POST /quiz accepts a value array of 1–10 front and back pairs. Only validated alternatives, source indexes and explanations return. Local IDs and grading stay on device. See CLOUD.md for preview limits.
+
+## Preview 0.0.14
+
+Authenticated GET /usage and X-Inkall-Usage on successful AI responses expose day, used, limit and remaining. The Create screen stores the last snapshot and refreshes with explicit consent using a saved code. These counts measure gateway starts only. Device AI model bridges are retired. The original experiments are archived outside the Android application.

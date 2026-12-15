@@ -1,24 +1,35 @@
+import { Access } from '../cloud/Access';
+import { configured } from '../cloud/service';
+import { Targets } from '../cloud/Cloud';
+import { quiz as createQuiz } from '../cloud/jobs';
+import { clearCards } from './quality';
 import { useState } from 'react';
+import { score } from './generator';
+import { Feedback } from './Feedback';
 import { Modal, Text, View } from 'react-native';
 import { ListChecks } from 'lucide-react-native';
-import { Action, Field, Notice, Page, c, s } from '../../ui/kit';
+import { Action, Field, Notice, Page, useSkin } from '../../ui/kit';
 import type { StoredCard } from '../../db/repositories';
 import { useQuiz } from './useQuiz';
 type Session = ReturnType<typeof useQuiz>;
 const labels = { mcq: 'Choose the answer', tf: 'Does this answer match?', fill: 'Fill in the blank' };
 function Prompt({ items, answers, answer, busy }: Session) {
+  const { c, s } = useSkin();
   const [choice, select] = useState('');
+  const [checked, check] = useState(false);
   const q = items[answers.length];
+  const correct = score([q], [choice]).count === 1;
   return (
     <View style={s.col}>
       <Text style={s.label}>{labels[q.kind]}</Text>
-      <View style={s.panel}>
+      <View style={[s.panel, { backgroundColor: c.peach }]}>
         <Text style={s.h2}>{q.prompt}</Text>
       </View>
       {q.options.length ? (
         q.options.map((option) => (
           <Action
             key={option}
+            disabled={checked}
             title={option}
             tone={choice === option ? 'primary' : 'soft'}
             onPress={() => select(option)}
@@ -26,6 +37,7 @@ function Prompt({ items, answers, answer, busy }: Session) {
         ))
       ) : (
         <Field
+          editable={!checked}
           value={choice}
           onChangeText={select}
           accessibilityLabel="Your answer"
@@ -34,16 +46,26 @@ function Prompt({ items, answers, answer, busy }: Session) {
           multiline
         />
       )}
+      {checked && <Feedback correct={correct} answer={q.answer} explanation={q.explanation} />}
       <Action
-        title={busy ? 'Saving…' : answers.length + 1 === items.length ? 'See results' : 'Next question'}
+        title={
+          !checked
+            ? 'Check answer'
+            : busy
+              ? 'Saving…'
+              : answers.length + 1 === items.length
+                ? 'See results'
+                : 'Next question'
+        }
         tone="bright"
         disabled={busy || !choice.trim()}
-        onPress={() => answer(choice)}
+        onPress={() => (checked ? answer(choice) : check(true))}
       />
     </View>
   );
 }
 function Results({ summary, items, answers, applied, apply, start, close }: Session) {
+  const { c, s } = useSkin();
   if (!summary) return null;
   return (
     <>
@@ -65,7 +87,7 @@ function Results({ summary, items, answers, applied, apply, start, close }: Sess
       </View>
       <View style={s.spread}>
         <Action title="Done" onPress={close} />
-        <Action title="New quiz" tone="soft" onPress={start} />
+        <Action title="New offline quiz" tone="soft" onPress={start} />
       </View>
       {items.map(
         (q, i) =>
@@ -75,7 +97,7 @@ function Results({ summary, items, answers, applied, apply, start, close }: Sess
               <Text style={s.title}>{q.prompt}</Text>
               <Text style={s.error}>You answered “{answers[i]}”</Text>
               <Text style={s.text}>Correct answer · {q.answer}</Text>
-              {q.kind !== 'mcq' && <Text style={s.hint}>{q.explanation}</Text>}
+              {!!q.explanation && <Text style={s.hint}>{q.explanation}</Text>}
             </View>
           ),
       )}
@@ -91,17 +113,19 @@ export function Quiz({
   deckId: string;
   refresh: () => void;
 }) {
+  const { c, s } = useSkin();
   const quiz = useQuiz(deckId, cards, refresh);
   const { items, answers, summary, error, busy, start, close } = quiz;
   if (!items.length)
     return (
       <>
         <Action
-          title={busy ? 'Cancel quiz generation' : 'Take a quiz'}
+          title={busy ? 'Cancel quiz generation' : 'Offline quiz'}
           icon={ListChecks}
           tone="soft"
           onPress={busy ? close : start}
         />
+        {!busy && <GeminiQuiz cards={cards} session={quiz} />}
         <Notice message={error} />
       </>
     );
@@ -128,5 +152,37 @@ export function Quiz({
         {summary ? <Results {...quiz} /> : <Prompt {...quiz} />}
       </Page>
     </Modal>
+  );
+}
+
+function GeminiQuiz({ cards, session }: { cards: StoredCard[]; session: Session }) {
+  const { s } = useSkin();
+  const [count, set] = useState(10);
+  if (!configured) return null;
+  const pool = clearCards(cards.filter((c) => !c.suspended));
+  if (!pool.length) return null;
+  const size = Math.min(count, pool.length);
+  return (
+    <View style={s.panel}>
+      <Text style={s.title}>Gemini practice</Text>
+      <Targets options={[5, 10, 25, 50]} value={count} set={set} />
+      <Access
+        title={'Create up to ' + size + ' MCQs'}
+        scope={
+          'Send both sides of ' +
+          size +
+          ' randomly selected active cards. Gemini drafts distractors and explanations. Your saved answers determine scoring.'
+        }
+        run={(job) => {
+          const shuffled = [...pool];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          return createQuiz(shuffled.slice(0, size), job);
+        }}
+        done={session.begin}
+      />
+    </View>
   );
 }
