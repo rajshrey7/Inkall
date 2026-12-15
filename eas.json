@@ -5,6 +5,9 @@
   "build": {
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_INKALL_URL": "https://inkall-api.onrender.com"
+      },
       "developmentClient": false,
       "android": {
         "buildType": "apk"
