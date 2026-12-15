@@ -13,11 +13,30 @@ async function input(req, kind) {
     if (size > 4200000) return;
     chunks.push(chunk);
   }
-  const { value } = JSON.parse(Buffer.concat(chunks).toString());
+  const { value, limit = 20, exclude = [] } = JSON.parse(Buffer.concat(chunks).toString());
+  if (kind === 'quiz') {
+    if (!Array.isArray(value) || !value.length || value.length > 10) return;
+    if (
+      !value.every((c) =>
+        [c.front, c.back].every((v) => typeof v === 'string' && v.trim() && v.length <= 500),
+      )
+    )
+      return;
+    return { value: value.map(({ front, back }) => ({ front, back })) };
+  }
   if (typeof value !== 'string') return;
   if (kind === 'read')
-    return value.length <= 4000000 && /^\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(value) ? value : null;
-  return value.length <= 16000 && value.trim() && !value.includes('[?]') ? value : null;
+    return value.length <= 4000000 && /^\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(value) ? { value } : null;
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 20 ||
+    !Array.isArray(exclude) ||
+    exclude.length > 100 ||
+    exclude.some((v) => typeof v !== 'string' || v.length > 350)
+  )
+    return;
+  return value.length <= 16000 && value.trim() && !value.includes('[?]') ? { value, limit, exclude } : null;
 }
 export function gateway(token, key, send) {
   token = token?.trim();
@@ -41,7 +60,7 @@ export function gateway(token, key, send) {
     };
     const auth = Buffer.from(req.headers.authorization ?? '');
     if (auth.length !== expected.length || !timingSafeEqual(auth, expected)) return reply(401);
-    if (req.method !== 'POST' || !['/read', '/study'].includes(req.url)) return reply(404);
+    if (req.method !== 'POST' || !['/read', '/study', '/quiz'].includes(req.url)) return reply(404);
     const kind = req.url.slice(1);
     const value = await input(req, kind).catch(() => null);
     if (!value) return reply(400);
@@ -54,9 +73,9 @@ export function gateway(token, key, send) {
     count++;
     active++;
     try {
-      reply(200, await generate(kind, value, key, send));
-    } catch {
-      reply(502);
+      reply(200, await generate(kind, value.value, key, send, value));
+    } catch (error) {
+      reply(error.message === 'HTTP 429' ? 429 : 502);
     } finally {
       active--;
     }

@@ -1,4 +1,11 @@
-# Inkall Android 0.0.12 preview
+# Inkall Android 0.0.13 preview
+
+Install as an update with the existing signing key. Deploy the matching dev server before testing quizzes. No new secrets or schema migration are required. The optional model controls are retired. Previously downloaded weights are left intact. See [cloud setup](CLOUD.md).
+
+Check that existing decks survive the upgrade. Verify the daily chart against Progress. Exercise a multi-page PDF, a resumed range, a short note and a large deck. Check saving and forgetting the access code across restarts. Review generated questions against their excerpts. Verify Gemini quiz scores and missed cards. Repeat offline review and reminder checks in airplane mode. Do not use personal notes on the free tier.
+
+## Historical 0.0.12 checklist
+
 
 This preview targets the existing Android application with version code 12. The candidate lives on dev. The stable v0.2.0 tag remains pending phone verification. Use the same Expo project and signing key as earlier previews. Install as an update. The database migrates in place to version 4. Keep the upgraded database on this version or newer because earlier previews cannot open it.
 

@@ -12,12 +12,14 @@ export function useQuiz(deckId: string, cards: StoredCard[], refresh: () => void
   const [error, warn] = useState('');
   const [busy, wait] = useState(false);
   const lock = useRef(false);
-  const { start, cancel } = useStart(cards, warn, wait, (questions) => {
+  function begin(questions: Question[]) {
+    warn('');
     set(questions);
     update([]);
     finish(undefined);
     mark(false);
-  });
+  }
+  const { start, cancel } = useStart(cards, warn, wait, begin);
   async function answer(text: string) {
     if (lock.current || summary || !text.trim()) return;
     const next = [...answers, text.trim()];
@@ -39,7 +41,7 @@ export function useQuiz(deckId: string, cards: StoredCard[], refresh: () => void
     set([]);
     warn('');
   }
-  return { items, answers, summary, applied, error, busy, start, answer, apply, close };
+  return { begin, items, answers, summary, applied, error, busy, start, answer, apply, close };
 }
 function useApply(
   summary: Summary | undefined,

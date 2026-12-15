@@ -1,3 +1,8 @@
+import { Access } from '../cloud/Access';
+import { configured } from '../cloud/service';
+import { Targets } from '../cloud/Cloud';
+import { quiz as createQuiz } from '../cloud/jobs';
+import { clearCards } from './quality';
 import { useState } from 'react';
 import { Modal, Text, View } from 'react-native';
 import { ListChecks } from 'lucide-react-native';
@@ -65,7 +70,7 @@ function Results({ summary, items, answers, applied, apply, start, close }: Sess
       </View>
       <View style={s.spread}>
         <Action title="Done" onPress={close} />
-        <Action title="New quiz" tone="soft" onPress={start} />
+        <Action title="New offline quiz" tone="soft" onPress={start} />
       </View>
       {items.map(
         (q, i) =>
@@ -75,7 +80,7 @@ function Results({ summary, items, answers, applied, apply, start, close }: Sess
               <Text style={s.title}>{q.prompt}</Text>
               <Text style={s.error}>You answered “{answers[i]}”</Text>
               <Text style={s.text}>Correct answer · {q.answer}</Text>
-              {q.kind !== 'mcq' && <Text style={s.hint}>{q.explanation}</Text>}
+              {!!q.explanation && <Text style={s.hint}>{q.explanation}</Text>}
             </View>
           ),
       )}
@@ -97,11 +102,12 @@ export function Quiz({
     return (
       <>
         <Action
-          title={busy ? 'Cancel quiz generation' : 'Take a quiz'}
+          title={busy ? 'Cancel quiz generation' : 'Offline quiz'}
           icon={ListChecks}
           tone="soft"
           onPress={busy ? close : start}
         />
+        {!busy && <GeminiQuiz cards={cards} session={quiz} />}
         <Notice message={error} />
       </>
     );
@@ -128,5 +134,36 @@ export function Quiz({
         {summary ? <Results {...quiz} /> : <Prompt {...quiz} />}
       </Page>
     </Modal>
+  );
+}
+
+function GeminiQuiz({ cards, session }: { cards: StoredCard[]; session: Session }) {
+  const [count, set] = useState(10);
+  if (!configured) return null;
+  const pool = clearCards(cards.filter((c) => !c.suspended));
+  if (!pool.length) return null;
+  const size = Math.min(count, pool.length);
+  return (
+    <View style={s.panel}>
+      <Text style={s.title}>Gemini practice</Text>
+      <Targets options={[5, 10, 25, 50]} value={count} set={set} />
+      <Access
+        title={'Create up to ' + size + ' MCQs'}
+        scope={
+          'Send both sides of ' +
+          size +
+          ' randomly selected active cards. Gemini drafts distractors and explanations. Your saved answers determine scoring.'
+        }
+        run={(job) => {
+          const shuffled = [...pool];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          return createQuiz(shuffled.slice(0, size), job);
+        }}
+        done={session.begin}
+      />
+    </View>
   );
 }

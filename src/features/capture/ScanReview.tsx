@@ -1,6 +1,4 @@
 import { Cloud } from '../cloud/Cloud';
-import { configured } from '../cloud/service';
-import { VisionReview } from '../vision/VisionReview';
 import { useState } from 'react';
 import { Image, Modal, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { ZoomIn, ZoomOut } from 'lucide-react-native';
@@ -40,10 +38,8 @@ function Photo({ preview }: { preview: string }) {
   );
 }
 export function ScanReview({ scan, accept, cancel }: Props) {
-  const [visual, show] = useState(!!scan.preview && !configured);
   const [version, select] = useState<'original' | 'enhanced'>(scan.enhanced ? 'enhanced' : 'original');
   const [edits, edit] = useState({ original: scan.original, enhanced: scan.enhanced });
-  if (visual) return <VisionReview preview={scan.preview} back={() => show(false)} accept={accept} />;
   return (
     <Modal visible animationType="slide" onRequestClose={cancel}>
       <Comparison
@@ -54,7 +50,6 @@ export function ScanReview({ scan, accept, cancel }: Props) {
         select={select}
         text={edits[version]}
         change={(v) => edit((old) => ({ ...old, [version]: v }))}
-        read={() => show(true)}
       />
     </Modal>
   );
@@ -76,8 +71,8 @@ function Modes({ version, select }: ModeProps) {
     </View>
   );
 }
-type Editor = Props & ModeProps & { text: string; change: (v: string) => void; read: () => void };
-function Comparison({ scan, accept, cancel, version, select, text, change, read }: Editor) {
+type Editor = Props & ModeProps & { text: string; change: (v: string) => void };
+function Comparison({ scan, accept, cancel, version, select, text, change }: Editor) {
   const [cloud, draft] = useState<string>();
   return (
     <Page modal>
@@ -91,9 +86,6 @@ function Comparison({ scan, accept, cancel, version, select, text, change, read 
           <Text style={s.title}>Cloud draft · Check numbers and units</Text>
           <Action tone="soft" title="Discard cloud draft" onPress={() => draft(undefined)} />
         </>
-      )}
-      {cloud === undefined && !!scan.preview && (
-        <Action title="Read visually · Beta" tone="bright" onPress={read} />
       )}
       {cloud === undefined && !!scan.original && !!scan.enhanced && (
         <Modes version={version} select={select} />

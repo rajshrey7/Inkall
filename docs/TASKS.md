@@ -73,3 +73,15 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [x] `feat/gemini` Switch the private preview to Gemini and provide a local key check.
 - [x] `fix/gateway-config` Identify missing or malformed Render credentials without logging values.
 - [x] `feat/render-preview` Set the public Render URL in Android preview builds.
+
+## Study upgrade
+
+- [x] `feat/study-upgrade` Integrate the seven requested priorities into the private preview.
+  - [x] Retire model download and visual experiment controls from the study flow.
+  - [x] Offer selectable flashcard targets.
+  - [x] Batch note sections, check quotes, remove repeats and report partial coverage.
+  - [x] Read PDF ranges in order and resume after a failed page.
+  - [x] Generate MCQ alternatives and explanations with Gemini and grade locally.
+  - [x] Offer secure access code reuse and removal.
+  - [x] Show the daily goal, seven-day activity and study shortcuts on Today.
+- [ ] Verify signed update, authentication, live quiz and PDF range on Android.
