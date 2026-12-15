@@ -31,7 +31,7 @@ java -cp "$ORT:$WORK/replay.jar" app.inkall.reader.ReplayKt "$MODEL" "$CONFIG" "
 node research/ink/compare.cjs "$WORK/reference.txt" "$WORK/before.tsv" "$WORK/after.tsv"
 ```
 
-Append more triples to aggregate pages. Each TSV holds four Base64 strings per strip, including blanks. Treat it as sensitive text. An empty output counts as a full deletion if the process succeeded. Discard output from failed processes. Do not commit pages, transcripts or model files. Desktop rendering and execution differ from Android. This study does not measure the PDF picker, Android rendering, speed or memory.
+Append more triples to aggregate pages. Each TSV holds four Base64 strings per strip, including blanks. The current harness prepends a column of word scores. The comparison script also accepts older four-column files. Remove the first column with cut -f2- to isolate the effect of word recovery. Treat it as sensitive text. An empty output counts as a full deletion if the process succeeded. Discard output from failed processes. Do not commit pages, transcripts or model files. Desktop rendering and execution differ from Android. This study does not measure the PDF picker, Android rendering, speed or memory.
 
 ## Word recovery in 0.0.11
 

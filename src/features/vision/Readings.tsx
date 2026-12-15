@@ -19,6 +19,7 @@ export function Readings({ row, update, rows }: Editor & { rows: Line[] }) {
           onPress={() => update(editLine(row, h.text))}
         />
       ))}
+      <LineHints row={row} update={update} />
       <MeasurementReview row={row} update={update} />
       <WordOptions row={row} update={update} />
       <Alternatives row={row} update={update} />
@@ -121,6 +122,23 @@ function MeasurementReview({ row, update }: Editor) {
             />
           </View>
         ))}
+    </>
+  );
+}
+
+function LineHints({ row, update }: Editor) {
+  if (row.text !== row.draft || !row.visualHints?.length) return null;
+  return (
+    <>
+      <Text style={s.label}>Check these words against the image</Text>
+      {row.visualHints.map(({ from, to }) => (
+        <Action
+          key={from}
+          tone="soft"
+          title={from + ' → ' + to}
+          onPress={() => update(editLine(row, row.text.replace(new RegExp('\\b' + from + '\\b'), to)))}
+        />
+      ))}
     </>
   );
 }

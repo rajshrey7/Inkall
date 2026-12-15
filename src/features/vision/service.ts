@@ -4,6 +4,8 @@ import { visionFiles } from '../models/visionDownload';
 export type Point = { x: number; y: number };
 export type Rect = [number, number, number, number];
 export type Line = {
+  spans?: Record<string, number[]>;
+  visualHints?: { from: string; to: string }[];
   word?: string;
   letters?: number[];
   wordOptions?: string[];

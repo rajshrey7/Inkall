@@ -77,7 +77,7 @@ internal object VisualScan {
     try {
       val bytes = ByteArrayOutputStream()
       kotlin.check(image.compress(Bitmap.CompressFormat.JPEG, 90, bytes))
-      return mapOf("word" to result.word, "letters" to result.letters,
+      return mapOf("spans" to result.spans, "word" to result.word, "letters" to result.letters,
         "detail" to result.detail, "close" to result.close, "alternative" to result.alternative, "text" to result.text, "uncertain" to result.uncertain,
         "preview" to Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP))
     } finally {

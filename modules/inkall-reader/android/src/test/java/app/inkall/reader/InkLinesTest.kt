@@ -130,4 +130,22 @@ class InkLinesTest {
     assertTrue(letterScores(FloatBuffer.allocate(81*438),labels).isEmpty())
     assertTrue(letterScores(scores,listOf("")).isEmpty())
   }
+  @Test fun wordFramesKeepRepeatedLettersAndSkipAmbiguousSpans() {
+    val labels = MutableList(438) { "" }
+    for (i in 0..25) {
+      labels[11+i] = ('A'+i).toString()
+      labels[37+i] = ('a'+i).toString()
+    }
+    labels[437] = " "
+    val trace = "let_ter ap_ple ap_ple"
+    val buffer = FloatBuffer.allocate(trace.length*438)
+    for ((i,c) in trace.withIndex()) {
+      val id = when(c) { '_' -> 0; ' ' -> 437; else -> 37+(c-'a') }
+      buffer.put(i*438+id,1f)
+    }
+    val spans=decode(buffer,labels).spans
+    assertEquals(setOf("letter"),spans.keys)
+    assertEquals(7*27,spans.getValue("letter").size)
+    assertEquals(1.0,spans.getValue("letter")[3*27],0.0)
+  }
 }
