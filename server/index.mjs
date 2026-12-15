@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { generate } from './provider.mjs';
+import { generate, validateModel } from './provider.mjs';
 
 async function input(req, kind) {
   if (req.headers['content-type'] !== 'application/json') return;
@@ -21,7 +21,8 @@ async function input(req, kind) {
 }
 export function gateway(token, key, send) {
   if (!/^[a-zA-Z0-9_-]{32,128}$/.test(token ?? '') || !key || key === token)
-    throw Error('Configure separate INKALL_TOKEN and OPENAI_API_KEY');
+    throw Error('Configure separate INKALL_TOKEN and GEMINI_API_KEY');
+  validateModel(process.env.GEMINI_MODEL);
   const expected = Buffer.from('Bearer ' + token);
   let day = '',
     count = 0,
@@ -55,7 +56,7 @@ export function gateway(token, key, send) {
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  gateway(process.env.INKALL_TOKEN, process.env.OPENAI_API_KEY).listen(
+  gateway(process.env.INKALL_TOKEN, process.env.GEMINI_API_KEY).listen(
     Number(process.env.PORT || 8080),
     process.env.HOST || '127.0.0.1',
   );

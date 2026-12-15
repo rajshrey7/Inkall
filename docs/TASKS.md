@@ -69,3 +69,5 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 
 - [x] `feat/cloud-reader` Add consent, transcription review, quoted cards and server tests.
 - [ ] Deploy private gateway, measure live quality and verify on Android.
+
+- [x] `feat/gemini` Switch the private preview to Gemini and provide a local key check.

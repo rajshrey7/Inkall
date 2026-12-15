@@ -1,0 +1,11 @@
+import { randomBytes } from 'node:crypto';
+import { existsSync, appendFileSync, readFileSync } from 'node:fs';
+import { model } from './provider.mjs';
+const file = new URL('./.env', import.meta.url);
+const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
+const lines = [];
+if (!/^\s*GEMINI_API_KEY\s*=/m.test(existing)) lines.push('GEMINI_API_KEY=');
+if (!/^\s*GEMINI_MODEL\s*=/m.test(existing)) lines.push('GEMINI_MODEL=' + model);
+if (!/^\s*INKALL_TOKEN\s*=/m.test(existing)) lines.push('INKALL_TOKEN=' + randomBytes(24).toString('hex'));
+if (lines.length) appendFileSync(file, (existing ? '\n' : '') + lines.join('\n') + '\n', { mode: 0o600 });
+console.log('Open server/.env privately. Fill GEMINI_API_KEY and leave INKALL_TOKEN private.');

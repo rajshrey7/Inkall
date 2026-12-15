@@ -7,10 +7,14 @@ const card = { front: 'How much protein?', back: '12.3 g', quote };
 function setup(t, output) {
   const calls = [];
   const server = gateway(token, 'fake', async (url, options) => {
+    assert.equal(
+      url,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',
+    );
+    assert.equal(options.headers['x-goog-api-key'], 'fake');
     calls.push(JSON.parse(options.body));
     return Response.json({
-      status: 'completed',
-      output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(output) }] }],
+      candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(output) }] } }],
     });
   }).listen(0, '127.0.0.1');
   t.after(() => server.close());
@@ -37,8 +41,8 @@ test('unauthorized and malformed requests do not reach provider', async (t) => {
 test('page preserves uncertainty and line breaks', async (t) => {
   const { post, calls } = setup(t, { lines: ['First', '[?] g'] });
   assert.deepEqual(await (await post('read', '/9j/AAAA')).json(), { text: 'First\n[?] g' });
-  assert.equal(calls[0].store, false);
-  assert.equal(calls[0].input[0].content[0].type, 'input_image');
+  assert.equal(calls[0].generationConfig.responseMimeType, 'application/json');
+  assert.equal(calls[0].contents[0].parts[0].inlineData.mimeType, 'image/jpeg');
 });
 test('reject fabricated excerpts, numeric suffixes and false question quantities', async (t) => {
   const { post } = setup(t, {

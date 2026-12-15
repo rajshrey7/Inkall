@@ -55,7 +55,9 @@ function Consent({ props, close }: { props: Props; close: () => void }) {
         <Text style={s.h2}>{read ? 'Read this page' : 'Create study cards'}</Text>
         <Text style={s.text}>
           Send {read ? 'the entire displayed page, including background details' : 'all text in Your notes'}{' '}
-          to the Inkall server and OpenAI for this request. Internet required. API charges may apply.
+          to the Inkall server and Google Gemini for this request. Free-tier data may be used for training and
+          reviewed by people. Do not send personal, confidential or sensitive content. Adults only. API
+          charges may apply.
         </Text>
         <Text style={s.hint}>
           {read
@@ -72,11 +74,13 @@ function Consent({ props, close }: { props: Props; close: () => void }) {
           value={token}
           onChangeText={set}
         />
-        <Text style={s.hint}>Use your private Inkall code. Never enter an OpenAI key.</Text>
+        <Text style={s.hint}>Use your private Inkall code. Never enter a Gemini API key.</Text>
         {!!error && <Text style={s.error}>{error}</Text>}
         <Action
           title={busy ? 'Working…' : read ? 'Send page for transcription' : 'Confirm and send notes'}
-          disabled={busy || !/^[a-zA-Z0-9_-]{32,128}$/.test(token.trim()) || token.trim().startsWith('sk-')}
+          disabled={
+            busy || !/^[a-zA-Z0-9_-]{32,128}$/.test(token.trim()) || /^(sk-|AIza|AQ\.)/.test(token.trim())
+          }
           onPress={send}
         />
         <Action title="Cancel" tone="plain" disabled={busy} onPress={close} />
