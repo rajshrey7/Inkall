@@ -1,41 +1,103 @@
 import { NextExam } from '../features/exams/Exam';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { ArrowRight, Feather, Flame, ChevronRight, Plus, Layers } from 'lucide-react-native';
+import {
+  ArrowRight,
+  Feather,
+  Flame,
+  ChevronRight,
+  Plus,
+  Layers,
+  CalendarDays,
+  ListChecks,
+} from 'lucide-react-native';
 import { DeckList } from '../features/decks/DeckList';
 import { useDecks } from '../features/decks/useDecks';
 import { ReviewPlan } from '../features/review/ReviewPlan';
 import { useProgress } from '../features/progress/useProgress';
 import { Action, c, f, Notice, Page, Section, s } from './kit';
 
-function Daily({ today, goal }: { today: number; goal: number }) {
+type Stats = NonNullable<ReturnType<typeof useProgress>['stats']>;
+function Daily({ today, goal, week, weekTotal }: Stats) {
+  const peak = Math.max(1, ...week.map((d) => d.total));
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="View progress and change daily goal"
+      accessibilityLabel={
+        'Daily goal ' + today + ' of ' + goal + '. ' + weekTotal + ' reviews in seven days. Open progress.'
+      }
       onPress={() => router.navigate('/progress')}
       style={s.panel}
     >
       <View style={s.spread}>
-        <Text style={s.title}>{today >= goal ? 'Goal reached!' : 'Daily goal'}</Text>
-        <View style={s.row}>
-          <Text style={s.hint}>
-            {today} / {goal} reviews
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={s.label}>Daily goal</Text>
+          <Text style={s.h2}>
+            {today} / {goal}
           </Text>
-          <ChevronRight size={17} color={c.pine} />
+          <Text style={s.hint}>{today >= goal ? 'Goal reached' : goal - today + ' reviews left'}</Text>
         </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <View style={[s.row, { alignItems: 'flex-end', gap: 5 }]}>
+            {week.map(({ date, total }, i) => (
+              <View key={date.getTime()} style={{ flex: 1, alignItems: 'center', gap: 3 }}>
+                <View
+                  style={{
+                    backgroundColor: total ? (i === 6 ? '#B96123' : c.pine) : c.line,
+                    width: '85%',
+                    height: 4 + (32 * total) / peak,
+                    borderRadius: 4,
+                  }}
+                />
+                <Text style={[s.hint, { fontSize: 11 }]}>{'SMTWTFS'[date.getDay()]}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={[s.hint, { textAlign: 'right' }]}>{weekTotal} in 7 days</Text>
+        </View>
+        <ChevronRight size={16} color={c.pine} />
       </View>
-      <View style={{ backgroundColor: '#E4EDE2', height: 9, borderRadius: 5 }}>
+      <View style={{ backgroundColor: c.line, height: 7, borderRadius: 8 }}>
         <View
           style={{
-            width: `${Math.min(100, (100 * today) / goal)}%`,
-            height: 9,
-            borderRadius: 5,
-            backgroundColor: '#48835A',
+            height: 7,
+            borderRadius: 8,
+            backgroundColor: c.pine,
+            width: (Math.min(100, (today * 100) / goal) + '%') as `${number}%`,
           }}
         />
       </View>
     </Pressable>
+  );
+}
+function Shortcuts() {
+  const links = [
+    ['Create', Plus, '/create', c.mint],
+    ['Practice', ListChecks, '/decks', '#FFF0D4'],
+    ['Plan', CalendarDays, '/plan', '#E5E9FC'],
+  ] as const;
+  return (
+    <View style={s.row}>
+      {links.map(([label, Icon, path, color]) => (
+        <Pressable
+          key={label}
+          accessibilityRole="button"
+          onPress={() => router.navigate(path)}
+          style={({ pressed }) => ({
+            flex: 1,
+            alignItems: 'center',
+            gap: 7,
+            backgroundColor: color,
+            borderRadius: 18,
+            paddingVertical: 14,
+            opacity: pressed ? 0.7 : 1,
+          })}
+        >
+          <Icon color={c.ink} size={21} />
+          <Text style={{ fontFamily: f.bold, color: c.ink }}>{label}</Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 function Streak({ streak }: { streak: number }) {
@@ -89,7 +151,7 @@ export default function TodayScreen() {
   return (
     <Page>
       <Masthead streak={progress.stats?.streak} />
-      {decks && <NextExam decks={decks} />}
+
       <Notice message={error || progress.error} />
       {!!(error || progress.error) && (
         <Action
@@ -101,16 +163,22 @@ export default function TodayScreen() {
         />
       )}
       {decks && <ReviewPlan decks={decks} onClose={progress.refresh} create={open} />}
+      <Shortcuts />
+      {decks && <NextExam decks={decks} />}
       {progress.stats && <Daily {...progress.stats} />}
       {decks && (
         <View style={s.col}>
-          <Section title="Your decks">
-            <Action title="View all" tone="plain" icon={ArrowRight} onPress={() => router.navigate('/decks')} />
+          <Section title={decks.length + ' decks · ' + decks.reduce((n, d) => n + d.cardCount, 0) + ' cards'}>
+            <Action
+              title="View all"
+              tone="plain"
+              icon={ArrowRight}
+              onPress={() => router.navigate('/decks')}
+            />
           </Section>
           {decks.length ? (
             <>
               <DeckList refresh={refresh} decks={decks.slice(0, 3)} />
-              <Action title="Create cards" icon={Plus} tone="soft" onPress={open} />
             </>
           ) : (
             <View style={[s.panel, s.row]}>

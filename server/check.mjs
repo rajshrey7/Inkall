@@ -71,8 +71,51 @@ test('startup identifies configuration errors without revealing values', () => {
     ['INKALL_TOKEN=' + token, 'fake', 'Invalid INKALL_TOKEN'],
     [token, 'GEMINI_API_KEY=fake', 'Invalid GEMINI_API_KEY'],
   ]) {
-    assert.throws(() => gateway(code, key), (e) =>
-      e.message.startsWith(message) && !e.message.includes(token) && !e.message.includes('fake'));
+    assert.throws(
+      () => gateway(code, key),
+      (e) => e.message.startsWith(message) && !e.message.includes(token) && !e.message.includes('fake'),
+    );
   }
   assert.doesNotThrow(() => gateway(' ' + token + '\n', ' fake '));
+});
+test('quiz binds choices to valid indexes, rejects repeats and filters unsupported quantities', async (t) => {
+  const good = { index: 0, wrong: ['A', 'B', 'C'], explanation: 'Wrong 99 kg' };
+  const { post } = setup(t, {
+    items: [
+      { ...good, index: 1 },
+      { ...good, wrong: ['a', 'A', 'B'] },
+      { ...good, wrong: ['12.3 g', 'B', 'C'] },
+      good,
+      good,
+    ],
+  });
+  const res = await post('quiz', [card]);
+  assert.deepEqual(await res.json(), { items: [{ ...good, explanation: card.front + ' ' + card.back }] });
+  assert.equal((await post('quiz', Array(11).fill(card))).status, 400);
+});
+test('study respects request size and excluded questions', async (t) => {
+  const { generate } = await import('./provider.mjs');
+  const send = async () =>
+    Response.json({
+      candidates: [
+        {
+          finishReason: 'STOP',
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  cards: [card, { ...card, front: 'Alternative?' }, { ...card, front: 'Third?' }],
+                  highlights: [],
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    });
+  const result = await generate('study', quote, 'fake', send, { limit: 1, exclude: [card.front] });
+  assert.deepEqual(
+    result.cards.map((c) => c.front),
+    ['Alternative?'],
+  );
 });

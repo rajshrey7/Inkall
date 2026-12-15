@@ -61,3 +61,7 @@ The winning plain or enhanced scan can include a transient `spans` map keyed by 
 ## Optional cloud requests
 
 The offline reader above remains local. Cloud controls are separate. The typed request service in src/features/cloud/service.ts returns Result with either a draft transcription or quoted study cards and highlights. Each call requires a separate send action. See [cloud setup](CLOUD.md).
+
+## Android preview 0.0.13
+
+Cloud jobs use Result and a cancellable Job. A user action authorizes only the described operation, which may span multiple sequential calls. POST /study accepts optional limit (1–20) and exclude (up to 100 question strings). Omitting them keeps older APK behavior. POST /quiz accepts a value array of 1–10 front and back pairs. Only validated alternatives, source indexes and explanations return. Local IDs and grading stay on device. See CLOUD.md for preview limits.

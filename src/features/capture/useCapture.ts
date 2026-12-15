@@ -1,3 +1,5 @@
+import { pages } from './pages';
+import type { Job } from '../cloud/jobs';
 import { useEffect, useState, useRef } from 'react';
 import { requireOptionalNativeModule } from 'expo';
 import { handwriting, type Scan, recognize, countPages, readerMessage, type Reader } from '../ocr';
@@ -71,10 +73,39 @@ function useDocument() {
   }
   return { doc, page, select, open };
 }
+function useRange(
+  doc: Document | undefined,
+  page: string,
+  append: (text: string) => void,
+  select: (v: string) => void,
+  open: () => void,
+  warn: Report,
+) {
+  const [last, end] = useState('');
+  const from = Number(page),
+    to = Number(last || doc?.pages);
+  const valid =
+    !!doc && /^\d+$/.test(page) && /^\d*$/.test(last) && from >= 1 && to >= from && to <= doc.pages;
+  const readRange = (job?: Job) => pages(reader, doc!.uri, from, to, job);
+  function done(data: { text: string; next: number; issue: string }) {
+    append(data.text);
+    warn(data.issue);
+    if (data.next > doc!.pages) open();
+    else select(String(data.next));
+    if (!data.issue) end('');
+  }
+  async function offline() {
+    const result = await readRange();
+    if (result.ok) done(result.value);
+    else warn(readerMessage(result.error.code));
+  }
+  return { last, end, valid, from, to, readRange, done, offline };
+}
 export function useCapture(append: (text: string) => void) {
   const { busy, error, warn, run } = useImportTask();
   const { doc, page, select, open } = useDocument();
-  const [manual, setManual] = useState(false);
+  const [manual, setManual] = useState(true);
+  const range = useRange(doc, page, append, select, open, warn);
   const [scan, review] = useState<Scan>();
   function accept(text: string) {
     review(undefined);
@@ -92,6 +123,8 @@ export function useCapture(append: (text: string) => void) {
     accept(result.value);
   }
   return {
+    range,
+    importOffline: () => run(range.offline),
     busy,
     error,
     doc,
@@ -103,6 +136,7 @@ export function useCapture(append: (text: string) => void) {
     accept,
     cancel: () => review(undefined),
     close: () => {
+      range.end('');
       open();
       warn('');
     },
