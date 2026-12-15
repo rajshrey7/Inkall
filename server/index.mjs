@@ -1,0 +1,61 @@
+import { Buffer } from 'node:buffer';
+import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import { generate } from './provider.mjs';
+
+async function input(req, kind) {
+  if (req.headers['content-type'] !== 'application/json') return;
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 4200000) return;
+    chunks.push(chunk);
+  }
+  const { value } = JSON.parse(Buffer.concat(chunks).toString());
+  if (typeof value !== 'string') return;
+  if (kind === 'read')
+    return value.length <= 4000000 && /^\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(value) ? value : null;
+  return value.length <= 16000 && value.trim() && !value.includes('[?]') ? value : null;
+}
+export function gateway(token, key, send) {
+  if (!/^[a-zA-Z0-9_-]{32,128}$/.test(token ?? '') || !key || key === token)
+    throw Error('Configure separate INKALL_TOKEN and OPENAI_API_KEY');
+  const expected = Buffer.from('Bearer ' + token);
+  let day = '',
+    count = 0,
+    active = 0;
+  return createServer(async (req, res) => {
+    const reply = (status, data = {}) => {
+      res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(data));
+    };
+    const auth = Buffer.from(req.headers.authorization ?? '');
+    if (auth.length !== expected.length || !timingSafeEqual(auth, expected)) return reply(401);
+    if (req.method !== 'POST' || !['/read', '/study'].includes(req.url)) return reply(404);
+    const kind = req.url.slice(1);
+    const value = await input(req, kind).catch(() => null);
+    if (!value) return reply(400);
+    const today = new Date().toISOString().slice(0, 10);
+    if (day !== today) {
+      day = today;
+      count = 0;
+    }
+    if (count >= 30 || active >= 2) return reply(429);
+    count++;
+    active++;
+    try {
+      reply(200, await generate(kind, value, key, send));
+    } catch {
+      reply(502);
+    } finally {
+      active--;
+    }
+  });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  gateway(process.env.INKALL_TOKEN, process.env.OPENAI_API_KEY).listen(
+    Number(process.env.PORT || 8080),
+    process.env.HOST || '127.0.0.1',
+  );

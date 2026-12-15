@@ -57,3 +57,7 @@ For explicit single selections, Android may return `word` from the plain scan an
 ### Word evidence in full lines
 
 The winning plain or enhanced scan can include a transient `spans` map keyed by unique ASCII tokens of 5–22 letters. Each value uses the same 27 probabilities per frame. Limit each line to six tokens and 144 frames in total. Discard scores before storing review state. A unique close candidate already present in the first draft of the page can change the unconfirmed draft. Other close matches can appear as optional edits. Preserve original scans and require confirmation.
+
+## Optional cloud requests
+
+The offline reader above remains local. Cloud controls are separate. The typed request service in src/features/cloud/service.ts returns Result with either a draft transcription or quoted study cards and highlights. Each call requires a separate send action. See [cloud setup](CLOUD.md).

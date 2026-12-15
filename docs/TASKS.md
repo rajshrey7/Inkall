@@ -64,3 +64,8 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [x] `fix/measurement-review` Flag a possible handwritten unit even on unanimous readings and offer a source-backed leading digit for matching labelled decimals.
 - [x] `feat/line-ranking` Fit a desktop ranker for handwritten line scans and compare raw and corrected readings on separate pages.
 - [x] `feat/line-words` Recover words from full-line visual scores, preserve raw readings and test page support, duplicate words, numbers and user terms.
+
+## Optional cloud preview
+
+- [x] `feat/cloud-reader` Add consent, transcription review, quoted cards and server tests.
+- [ ] Deploy private gateway, measure live quality and verify on Android.

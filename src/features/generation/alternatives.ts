@@ -4,7 +4,7 @@ import { usable } from './facts';
 import type { DraftCard } from './index';
 
 export function previewDraft(card: DraftCard, lines: string[]) {
-  const quote = evidence(card, lines);
+  const quote = card.quote ?? evidence(card, lines);
   const blank = quote && !card.front.includes('_____') ? exactBlank(quote, card.back) : undefined;
   const alternate: DraftCard | undefined =
     blank && usable(blank) ? { ...blank, source: card.source } : undefined;

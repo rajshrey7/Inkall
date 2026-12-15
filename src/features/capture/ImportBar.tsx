@@ -78,7 +78,7 @@ export function ImportBar({ capture, disabled }: Props) {
           <Text style={s.title}>Handwriting</Text>
           <Text style={s.hint}>
             {capture.manual
-              ? 'Select one column in the visual reader. A close, straight photo works best.'
+              ? 'Review each page before adding it. A close, straight photo works best.'
               : 'Turn on for handwritten images and scanned PDFs.'}
           </Text>
         </View>

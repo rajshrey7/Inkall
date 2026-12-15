@@ -55,3 +55,13 @@ coverage/
 *.onnx
 *.npz
 /research/words/__pycache__/
+
+# Private OCR evidence and transcripts
+/eval/baseline/
+/eval/ground_truth/
+/eval/private/
+/eval/__pycache__/
+/eval/
+__pycache__/
+.env
+.env.*
