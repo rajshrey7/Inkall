@@ -71,3 +71,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 - [ ] Deploy private gateway, measure live quality and verify on Android.
 
 - [x] `feat/gemini` Switch the private preview to Gemini and provide a local key check.
+- [x] `fix/gateway-config` Identify missing or malformed Render credentials without logging values.
