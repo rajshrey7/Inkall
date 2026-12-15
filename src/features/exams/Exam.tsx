@@ -2,12 +2,13 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { CalendarDays, X } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { DeckSummary } from '../../db/repositories';
-import { Action, c, s, IconButton } from '../../ui/kit';
+import { Action, IconButton, useSkin } from '../../ui/kit';
 import { deckService } from '../decks';
 import type { useMutation } from '../decks/useDecks';
 import { countdown, examTime, daysLeft } from './calendar';
 
 export function ExamPicker({ deck, change }: { deck: DeckSummary; change: ReturnType<typeof useMutation> }) {
+  const { s } = useSkin();
   const when = deck.examDate;
   function save(exam: number | null) {
     return change.perform(() => deckService.setExam(deck.id, exam));
@@ -39,13 +40,14 @@ export function ExamPicker({ deck, change }: { deck: DeckSummary; change: Return
   );
 }
 export function NextExam({ decks }: { decks: DeckSummary[] }) {
+  const { c, s } = useSkin();
   const now = new Date();
   const next = decks
     .filter((d) => d.examDate && daysLeft(d.examDate, now) >= 0)
     .sort((a, b) => Number(a.examDate) - Number(b.examDate))[0];
   if (!next?.examDate) return null;
   return (
-    <View style={[s.row, { backgroundColor: '#FBEAC7', padding: 13, borderRadius: 16 }]}>
+    <View style={[s.row, { backgroundColor: c.lime, padding: 13, borderRadius: 16 }]}>
       <CalendarDays size={20} color={c.pine} />
       <Text numberOfLines={1} style={[s.title, { flex: 1 }]}>
         {next.name}

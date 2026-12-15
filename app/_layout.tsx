@@ -7,9 +7,10 @@ import { useFonts } from 'expo-font';
 import { Lora_600SemiBold } from '@expo-google-fonts/lora/600SemiBold';
 import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
 import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
-import { c } from '../src/ui/kit';
+import { Theme, usePreferences } from '../src/ui/kit';
 
 export default function RootLayout() {
+  const prefs = usePreferences();
   useEffect(() => {
     void reminders();
     const sub = AppState.addEventListener('change', (v) => {
@@ -24,14 +25,14 @@ export default function RootLayout() {
   });
   if (!ready && !error) return null;
   return (
-    <>
-      <StatusBar style="dark" />
+    <Theme.Provider value={prefs}>
+      <StatusBar style={prefs.dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: c.paper },
+          contentStyle: { backgroundColor: prefs.dark ? '#191920' : '#FAF9F6' },
         }}
       />
-    </>
+    </Theme.Provider>
   );
 }

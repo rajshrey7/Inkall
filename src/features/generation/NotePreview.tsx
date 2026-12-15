@@ -2,7 +2,7 @@ import { Cloud } from '../cloud/Cloud';
 import { useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
-import { Action, Field, Notice, s } from '../../ui/kit';
+import { Action, Field, Notice, useSkin } from '../../ui/kit';
 import type { DeckSummary } from '../../db/repositories';
 import { ImportBar } from '../capture/ImportBar';
 import { useCapture } from '../capture/useCapture';
@@ -63,6 +63,7 @@ function useNotes(refresh: () => void) {
 }
 type Notes = ReturnType<typeof useNotes>;
 function Entry({ notes, capture, setNotes, reset }: Notes) {
+  const { s } = useSkin();
   return (
     <View style={s.col}>
       <Text style={s.title}>Your notes</Text>
@@ -86,6 +87,7 @@ function Entry({ notes, capture, setNotes, reset }: Notes) {
   );
 }
 export function NotePreview({ decks, refresh }: Props) {
+  const { s } = useSkin();
   const state = useNotes(refresh);
   const { error, capture, notes, notice, preview, draft, saved, close } = state;
   return (

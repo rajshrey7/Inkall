@@ -1,11 +1,12 @@
+import { key } from './Usage';
+import { useMeter } from './meter';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Switch, Text, View } from 'react-native';
 import * as vault from 'expo-secure-store';
-import { Action, Field, Page, s } from '../../ui/kit';
+import { Action, Field, Page, useSkin } from '../../ui/kit';
 import type { Result } from '../../core';
 import type { Job } from './jobs';
-import { configured, endpoint } from './service';
-const key = 'inkall.' + endpoint?.slice(8).replace(/[^a-zA-Z0-9.-]/g, '_');
+import { configured } from './service';
 type Props<T> = {
   title: string;
   scope: string;
@@ -89,16 +90,24 @@ function useAccess<T>(props: Props<T>, close: () => void) {
 }
 function message(code: string) {
   if (code === 'CLOUD_AUTH') return 'Incorrect Inkall code. Forget the saved code and enter the current one.';
-  if (code === 'AI_LIMIT') return 'Request quota reached. Try later or continue offline.';
+  if (code === 'AI_LIMIT')
+    return 'Cloud limit reached. Minute limits recover automatically. The Inkall daily allowance resets at midnight Pacific time.';
   return 'No usable response. Check connectivity or try a smaller selection.';
 }
 function Consent<T>({ props, close }: { props: Props<T>; close: () => void }) {
+  const { s } = useSkin();
+  const meter = useMeter();
   const a = useAccess(props, close);
   const valid = /^[a-zA-Z0-9_-]{32,128}$/.test(a.token.trim()) && !/^(sk-|AIza|AQ\.)/.test(a.token.trim());
   return (
     <Modal visible animationType="slide" onRequestClose={a.cancel}>
       <Page modal>
         <Text style={s.h2}>{props.title}</Text>
+        {!!meter && (
+          <Text style={s.label}>
+            {meter.remaining} / {meter.limit} left · {meter.day} PT
+          </Text>
+        )}
         <Text style={s.text}>{props.scope}</Text>
         <Text style={s.hint}>
           Inkall sends this selection to Google Gemini through its server. Multiple requests may use quota.

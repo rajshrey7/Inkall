@@ -2,11 +2,12 @@ import { Cloud } from '../cloud/Cloud';
 import { useState } from 'react';
 import { Image, Modal, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { ZoomIn, ZoomOut } from 'lucide-react-native';
-import { Action, Field, Page, Section, s } from '../../ui/kit';
+import { Action, Field, Page, Section, useSkin } from '../../ui/kit';
 import type { Scan } from '../ocr';
 
 type Props = { scan: Scan; accept: (text: string) => void; cancel: () => void };
 function Photo({ preview }: { preview: string }) {
+  const { s } = useSkin();
   const [zoom, toggle] = useState(false);
   const { width } = useWindowDimensions();
   const size = Math.min(width - 40, 610);
@@ -57,6 +58,7 @@ export function ScanReview({ scan, accept, cancel }: Props) {
 type Selection = 'original' | 'enhanced';
 type ModeProps = { version: Selection; select: (mode: Selection) => void };
 function Modes({ version, select }: ModeProps) {
+  const { s } = useSkin();
   return (
     <View style={s.row}>
       {(['original', 'enhanced'] as const).map((v) => (
@@ -73,6 +75,7 @@ function Modes({ version, select }: ModeProps) {
 }
 type Editor = Props & ModeProps & { text: string; change: (v: string) => void };
 function Comparison({ scan, accept, cancel, version, select, text, change }: Editor) {
+  const { s } = useSkin();
   const [cloud, draft] = useState<string>();
   return (
     <Page modal>

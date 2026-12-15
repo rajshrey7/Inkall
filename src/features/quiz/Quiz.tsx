@@ -4,26 +4,32 @@ import { Targets } from '../cloud/Cloud';
 import { quiz as createQuiz } from '../cloud/jobs';
 import { clearCards } from './quality';
 import { useState } from 'react';
+import { score } from './generator';
+import { Feedback } from './Feedback';
 import { Modal, Text, View } from 'react-native';
 import { ListChecks } from 'lucide-react-native';
-import { Action, Field, Notice, Page, c, s } from '../../ui/kit';
+import { Action, Field, Notice, Page, useSkin } from '../../ui/kit';
 import type { StoredCard } from '../../db/repositories';
 import { useQuiz } from './useQuiz';
 type Session = ReturnType<typeof useQuiz>;
 const labels = { mcq: 'Choose the answer', tf: 'Does this answer match?', fill: 'Fill in the blank' };
 function Prompt({ items, answers, answer, busy }: Session) {
+  const { c, s } = useSkin();
   const [choice, select] = useState('');
+  const [checked, check] = useState(false);
   const q = items[answers.length];
+  const correct = score([q], [choice]).count === 1;
   return (
     <View style={s.col}>
       <Text style={s.label}>{labels[q.kind]}</Text>
-      <View style={s.panel}>
+      <View style={[s.panel, { backgroundColor: c.peach }]}>
         <Text style={s.h2}>{q.prompt}</Text>
       </View>
       {q.options.length ? (
         q.options.map((option) => (
           <Action
             key={option}
+            disabled={checked}
             title={option}
             tone={choice === option ? 'primary' : 'soft'}
             onPress={() => select(option)}
@@ -31,6 +37,7 @@ function Prompt({ items, answers, answer, busy }: Session) {
         ))
       ) : (
         <Field
+          editable={!checked}
           value={choice}
           onChangeText={select}
           accessibilityLabel="Your answer"
@@ -39,16 +46,26 @@ function Prompt({ items, answers, answer, busy }: Session) {
           multiline
         />
       )}
+      {checked && <Feedback correct={correct} answer={q.answer} explanation={q.explanation} />}
       <Action
-        title={busy ? 'Saving…' : answers.length + 1 === items.length ? 'See results' : 'Next question'}
+        title={
+          !checked
+            ? 'Check answer'
+            : busy
+              ? 'Saving…'
+              : answers.length + 1 === items.length
+                ? 'See results'
+                : 'Next question'
+        }
         tone="bright"
         disabled={busy || !choice.trim()}
-        onPress={() => answer(choice)}
+        onPress={() => (checked ? answer(choice) : check(true))}
       />
     </View>
   );
 }
 function Results({ summary, items, answers, applied, apply, start, close }: Session) {
+  const { c, s } = useSkin();
   if (!summary) return null;
   return (
     <>
@@ -96,6 +113,7 @@ export function Quiz({
   deckId: string;
   refresh: () => void;
 }) {
+  const { c, s } = useSkin();
   const quiz = useQuiz(deckId, cards, refresh);
   const { items, answers, summary, error, busy, start, close } = quiz;
   if (!items.length)
@@ -138,6 +156,7 @@ export function Quiz({
 }
 
 function GeminiQuiz({ cards, session }: { cards: StoredCard[]; session: Session }) {
+  const { s } = useSkin();
   const [count, set] = useState(10);
   if (!configured) return null;
   const pool = clearCards(cards.filter((c) => !c.suspended));

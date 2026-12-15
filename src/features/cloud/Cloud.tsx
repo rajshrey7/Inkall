@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Action, s } from '../../ui/kit';
+import { Action, useSkin } from '../../ui/kit';
 import { Access } from './Access';
 import { configured, request } from './service';
 import { study } from './jobs';
@@ -14,6 +14,7 @@ export function Targets({
   value: number;
   set: (n: number) => void;
 }) {
+  const { s } = useSkin();
   return (
     <View style={[s.row, { flexWrap: 'wrap' }]}>
       {options.map((n) => (
@@ -31,6 +32,7 @@ type Props = { disabled?: boolean; value: string } & (
   { kind: 'read'; done: (text: string) => void } | { kind: 'study'; done: (data: Batch) => void }
 );
 export function Cloud(props: Props) {
+  const { s } = useSkin();
   const [goal, set] = useState(0);
   if (!configured) return null;
   const value = props.value.trim();

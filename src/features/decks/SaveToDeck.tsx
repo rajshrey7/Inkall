@@ -4,7 +4,7 @@ import type { DeckSummary } from '../../db/repositories';
 import type { DraftCard } from '../generation';
 import { useSaveCards } from './useDecks';
 
-import { Action, Field, f } from '../../ui/kit';
+import { Action, Field, f, useSkin } from '../../ui/kit';
 interface Props {
   valid: boolean;
   decks: DeckSummary[];
@@ -20,6 +20,8 @@ interface ChoiceProps {
 }
 
 function DeckChoices({ decks, selectedId, select, disabled }: ChoiceProps) {
+  const { c } = useSkin();
+  const styles = makeStyles(c);
   if (!decks.length) return null;
   const options = [...decks, { id: undefined, name: '+ New deck' }];
   return (
@@ -33,9 +35,7 @@ function DeckChoices({ decks, selectedId, select, disabled }: ChoiceProps) {
           disabled={disabled}
           style={[styles.choice, id === selectedId && styles.selected]}
         >
-          <Text style={id === selectedId ? styles.light : styles.dark}>
-            {name}
-          </Text>
+          <Text style={id === selectedId ? styles.light : styles.dark}>{name}</Text>
         </Pressable>
       ))}
     </View>
@@ -61,26 +61,21 @@ function useDestination(decks: DeckSummary[], clearError: () => void) {
 }
 
 export function SaveToDeck({ cards, decks, onSaved, valid }: Props) {
+  const { c } = useSkin();
+  const styles = makeStyles(c);
   const { saving, save, error, clearError } = useSaveCards(onSaved);
   const choice = useDestination(decks, clearError);
   return (
     <View style={styles.form}>
-      <Text style={styles.label}>
-        {decks.length ? 'Choose a deck' : 'Name your first deck'}
-      </Text>
-      <DeckChoices
-        decks={decks}
-        selectedId={choice.deck?.id}
-        disabled={saving}
-        select={choice.select}
-      />
+      <Text style={styles.label}>{decks.length ? 'Choose a deck' : 'Name your first deck'}</Text>
+      <DeckChoices decks={decks} selectedId={choice.deck?.id} disabled={saving} select={choice.select} />
       {!choice.deck && (
         <Field
           accessibilityLabel="Deck name"
           style={styles.name}
           value={choice.draftName}
           placeholder="e.g. Data structures"
-          placeholderTextColor="#59665F"
+          placeholderTextColor={c.muted}
           editable={!saving}
           onChangeText={choice.changeName}
         />
@@ -100,29 +95,30 @@ export function SaveToDeck({ cards, decks, onSaved, valid }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  form: { gap: 12, marginTop: 8 },
-  label: { color: '#182D27', fontSize: 17, fontFamily: f.bold },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: {
-    maxWidth: '100%',
-    paddingHorizontal: 14,
-    minHeight: 46,
-    justifyContent: 'center',
-    borderColor: '#31584D',
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  selected: { backgroundColor: '#31584D' },
-  light: { fontFamily: f.bold, color: '#FFFFFF' },
-  dark: { color: '#31584D' },
-  name: {
-    fontSize: 16,
-    padding: 12,
-    color: '#182D27',
-    borderRadius: 8,
-    borderColor: '#71857B',
-    borderWidth: 1,
-  },
-  error: { color: '#A22717' },
-});
+const makeStyles = (c: ReturnType<typeof useSkin>['c']) =>
+  StyleSheet.create({
+    form: { gap: 12, marginTop: 8 },
+    label: { color: c.ink, fontSize: 17, fontFamily: f.bold },
+    choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    choice: {
+      maxWidth: '100%',
+      paddingHorizontal: 14,
+      minHeight: 46,
+      justifyContent: 'center',
+      borderColor: c.pine,
+      borderWidth: 1,
+      borderRadius: 12,
+    },
+    selected: { backgroundColor: c.pine },
+    light: { fontFamily: f.bold, color: c.onPine },
+    dark: { color: c.pine },
+    name: {
+      fontSize: 16,
+      padding: 12,
+      color: c.ink,
+      borderRadius: 8,
+      borderColor: c.muted,
+      borderWidth: 1,
+    },
+    error: { color: c.red },
+  });
