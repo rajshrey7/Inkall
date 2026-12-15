@@ -72,3 +72,4 @@ Task 1.1 requires a successful device launch showing Today, plus passing typeche
 
 - [x] `feat/gemini` Switch the private preview to Gemini and provide a local key check.
 - [x] `fix/gateway-config` Identify missing or malformed Render credentials without logging values.
+- [x] `feat/render-preview` Set the public Render URL in Android preview builds.

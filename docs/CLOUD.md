@@ -7,7 +7,7 @@ The app works offline without configuration. The cloud option uses a single pers
 1. Use Node 24. Run `node --test server/check.mjs` from the repository root. This uses a local server with a fake provider.
 2. Generate a private code with `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Save it in a password manager.
 3. Deploy the **server directory** as the Docker build context behind HTTPS. Set secret variables INKALL_TOKEN to that code and GEMINI_API_KEY to a separate funded project key on the server only. The container listens on PORT, default 8080. For a local reverse proxy use `node server/index.mjs` on loopback. Disable request and authorization logging. Allow 4.2 MB requests and at least 80 seconds. Use a single instance. Set an external spending limit or quota before going live. The in-memory cap of 30 attempts per UTC day resets on restart. Two requests can run concurrently.
-4. In Expo's preview environment set EXPO_PUBLIC_INKALL_URL to the public HTTPS origin, without a path. This URL is visible in the APK. Never add either secret to Expo. Run `npx eas-cli@latest build --platform android --profile preview` and install the APK on the phone.
+4. The preview profile in eas.json sets EXPO_PUBLIC_INKALL_URL to the Inkall Render origin. Forks must replace it with their own HTTPS origin. This URL is visible in the APK. Never add either secret to Expo. Run `npx eas-cli@latest build --platform android --profile preview` and install the APK on the phone.
 
 ## Check on Android
 
