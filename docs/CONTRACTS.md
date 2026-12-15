@@ -52,4 +52,8 @@ Word recovery uses the current page only. A fourth distinct scan can contribute 
 
 ## Single-word review
 
-For explicit single selections, Android may return `word` from the plain scan and a transient `letters` array for 4–22 ASCII letters. Each of at most 80 frames contains the blank probability followed by 26 summed upper/lowercase probabilities in alphabet order. Missing or invalid evidence yields no choices. The context pass drops the scores after use. The review shows up to three dictionary suggestions for unedited alphabetic drafts. Choosing one clears confirmation. Full-page scans skip the search. No new network request, database field or model is required.
+For explicit single selections, Android may return `word` from the plain scan and a transient `letters` array for 4–22 ASCII letters. Each of at most 80 frames contains the blank probability followed by 26 summed upper/lowercase probabilities in alphabet order. Missing or invalid evidence yields no choices. The context pass drops the scores after use. The review shows up to three dictionary suggestions for unedited alphabetic drafts. Choosing one clears confirmation. Full-page scans use the separate word spans below. No new network request, database field or model is required.
+
+### Word evidence in full lines
+
+The winning plain or enhanced scan can include a transient `spans` map keyed by unique ASCII tokens of 5–22 letters. Each value uses the same 27 probabilities per frame. Limit each line to six tokens and 144 frames in total. Discard scores before storing review state. A unique close candidate already present in the first draft of the page can change the unconfirmed draft. Other close matches can appear as optional edits. Preserve original scans and require confirmation.

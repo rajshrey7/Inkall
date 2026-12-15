@@ -157,3 +157,26 @@ test('a word candidate stays optional and selecting it resets confirmation', () 
   expect(result.text).toBe(readPage([source])[0].text);
   expect(confirmed([editLine({ ...result, checked: true }, 'letter')])).toBe('');
 });
+
+test('full-line visual recovery requires corroboration and keeps the original and numbers', () => {
+  const raw = { ...row('3.6 g prokin'), spans: { prokin: frames('protein') } };
+  const [alone] = readPage([raw]);
+  expect(alone.text).toBe(raw.text);
+  expect(alone.visualHints).toEqual([{ from: 'prokin', to: 'protein' }]);
+  const [fixed] = readPage([raw, row('protein content')]);
+  expect(fixed.text).toBe('3.6 g protein');
+  expect(fixed.readings[0]).toBe(raw.text);
+  expect(fixed.spans).toBeUndefined();
+  expect(fixed.checked).toBe(false);
+  expect(fixed.uncertain).toBe(true);
+});
+test('visual recovery respects custom terms and repeated or malformed evidence', () => {
+  const raw = { ...row('3.6 g prokin'), spans: { prokin: frames('protein') } };
+  const other = row('protein content');
+  expect(readPage([raw, other], 'prokin')[0].text).toBe(raw.text);
+  for (const r of [
+    { ...raw, text: 'prokin prokin' },
+    { ...raw, spans: { prokin: [NaN] } },
+  ])
+    expect(readPage([r, other])[0].text).toBe(r.text);
+});

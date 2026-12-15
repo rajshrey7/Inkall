@@ -1,4 +1,4 @@
-import { wordChoices } from './wordChoices';
+import { wordChoices, recoverWords } from './wordChoices';
 import { measurements } from './measurements';
 import { alignWords, joinFragments } from './evidence';
 import type { Line } from './service';
@@ -171,23 +171,29 @@ export function readPage(rows: Line[], vocabulary = ''): Line[] {
     Array.from(new Set([r.text, r.alternative, r.close ?? '', r.detail ?? ''].filter(Boolean))),
   );
   const { labels, observed } = pageEvidence(rows, sources, dict);
-  const resolve = resolver({ dict, terms, observed });
-  return rows.map((row, i) => {
+  const ctx = { dict, terms, observed };
+  const resolve = resolver(ctx);
+  const drafts = rows.map((row, i) => {
     const readings = sources[i];
     const known = (w: string) =>
       dict.known.has(w) || terms.has(w) || (w.endsWith('s') && dict.known.has(w.slice(0, -1)));
     const joined = joinFragments(row.text, readings.slice(1), known);
     const suggested = propose(repairLabel(joined, labels), resolve);
-    const aligned = alignWords(suggested, readings.slice(1), known, resolve);
-    const { text, changes } = measurements(aligned, readings.slice(1));
+    return alignWords(suggested, readings.slice(1), known, resolve);
+  });
+  const seen = new Set(drafts.flatMap(words).filter((w) => dict.known.has(w)));
+  const search = (key: string, scores: number[]) =>
+    wordChoices(key, scores, (sortedWords ??= Array.from(dict.known.keys()).sort()), dictionaryWord);
+  return rows.map((row, i) => {
+    const readings = sources[i];
+    const recovered = recoverWords(drafts[i], row, terms, seen, dictionaryWord, search, protectedWord);
+    const { text, changes } = measurements(recovered.text, readings.slice(1));
     const wordOptions =
-      row.word && row.letters?.length && /^[a-z]{4,22}$/i.test(text)
-        ? wordChoices(row.word, row.letters, (sortedWords ??= Array.from(dict.known.keys()).sort()), (w) =>
-            dict.known.has(w),
-          )
-        : [];
+      row.word && row.letters?.length && /^[a-z]+$/i.test(text) ? search(row.word, row.letters) : [];
     return {
       ...row,
+      spans: undefined,
+      visualHints: recovered.hints,
       letters: undefined,
       wordOptions,
       text,
@@ -195,7 +201,7 @@ export function readPage(rows: Line[], vocabulary = ''): Line[] {
       changes,
       readings,
       checked: false,
-      uncertain: wordOptions.length > 0 || row.uncertain || text !== row.text,
+      uncertain: recovered.hints.length > 0 || wordOptions.length > 0 || row.uncertain || text !== row.text,
     };
   });
 }

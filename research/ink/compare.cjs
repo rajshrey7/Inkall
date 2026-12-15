@@ -27,9 +27,20 @@ function read(path) {
   if (lines.length > 40) throw Error();
   const rows = lines.map((line) => {
     const cells = line.split('\t');
-    if (cells.length !== 4 || line.length > 16384) throw Error();
+    if (line.length > 131072) throw Error();
+    const encoded = cells.length === 5 ? cells.shift() : '';
+    const spans = Object.fromEntries(
+      encoded
+        .split(';')
+        .filter(Boolean)
+        .map((t) => {
+          const [key, values] = t.split('=');
+          return [key, values.split(',').map(Number)];
+        }),
+    );
+    if (cells.length !== 4 || cells.join('').length > 16384) throw Error();
     const [text, alternative, close, detail] = cells.map((s) => Buffer.from(s, 'base64').toString('utf8'));
-    return { text, alternative, close, detail };
+    return { text, alternative, close, detail, spans };
   });
   return normalize(
     readPage(rows)

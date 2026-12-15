@@ -25,6 +25,7 @@ fun main(args: Array<String>) {
   VisualModel.run(listOf(File(args[0]),File(args[1]))) { model ->
     for (b in bands) {
       val r = model.read(page.pixels(b),b.w,b.h) {}
+      print(r.spans.entries.joinToString(";"){it.key+"="+it.value.joinToString(",")}+"\t")
       println(listOf(r.text,r.alternative,r.close,r.detail).joinToString("\t") {
         Base64.getEncoder().encodeToString(it.toByteArray())
       })

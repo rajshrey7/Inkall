@@ -50,3 +50,7 @@ Select one word in the handwriting preview and enable Single word or line. Check
 The reader now flags standalone nines after decimals even when every view agrees. For an unsigned leading-dot decimal it can offer a value from another scan with the same fraction, unit and following word. Verify the photo before accepting. This replaces only the selected numeric span and clears confirmation. Conflicting candidates suppress the option.
 
 Desktop replay of 266 cached lines across 11 pages left drafts byte-identical. Five ambiguous units and one supported leading-digit option appeared on the development notebook page. No prompts appeared on the other ten pages, which do not establish measurement accuracy. The recognition weights are unchanged.
+
+### Full-line handwriting
+
+The existing reader now checks individual words within full lines without an additional neural pass. Use a fresh native build. Verify spelling suggestions, raw comparison and confirmation on device. Desktop replay on 35 lines of a development photo recovered four word occurrences and proposed three more. On 46 lines of two previously studied AP English pages the draft stayed unchanged. Some optional suggestions were wrong. These examples cannot establish general accuracy or phone latency.
